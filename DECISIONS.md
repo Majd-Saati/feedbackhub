@@ -1,0 +1,224 @@
+# Decisions
+
+The technical decisions behind FeedbackHub, and why we made them.
+
+Each section starts with the **decision**, followed by its context, the options, the reasons and the trade-offs.
+
+| # | Area | Decision | Main reason |
+|---|---|---|---|
+| [1](#1-backend-nodejs-and-nestjs) | Backend | Node.js and NestJS 11 | One language, clear structure |
+| [2](#2-architecture-modular-monolith) | Architecture | Modular monolith | Simple to run, with clear boundaries |
+| [3](#3-frontend-angular-21) | Frontend | Angular 21 | Required; version fits our Node.js |
+| [4](#4-database-postgresql) | Database | PostgreSQL | Relational data, search and `JSONB` |
+| [5](#5-orm-prisma) | ORM | Prisma | Readable schema, strong types |
+| [6](#6-authentication-keycloak) | Authentication | Keycloak | No authentication code of our own |
+| [7](#7-local-environment-docker) | Local environment | Docker, infrastructure first | Reproducible, with fast development |
+
+All decisions are agreed, but not all are implemented yet. See the [README](README.md) for current status.
+
+---
+
+## 1. Backend: Node.js and NestJS
+
+> **Decision:** Node.js (22.12+ in the 22.x line, or 24+) with NestJS 11.
+
+**Context:** The brief prefers Node.js. We need clear module boundaries and authorization enforced on the server.
+
+### Why Node.js
+
+| Platform | Strength | Why not here |
+|---|---|---|
+| .NET (ASP.NET Core) | Fast, mature, strong typing | Second language next to Angular |
+| Java (Spring Boot) | Mature enterprise ecosystem | Second language, more setup than we need |
+| Python (Django, FastAPI) | Quick to build, strong for data and AI | Second language, no data or AI work here |
+
+- **One language:** TypeScript on both sides means less context switching and shared tooling.
+- **Fits the workload:** the API mostly waits on the database and network, which Node.js handles efficiently.
+- **Matches the brief:** no requirement justifies choosing something else.
+
+### Why NestJS
+
+| Framework | Strength | Weakness |
+|---|---|---|
+| Express | Minimal and flexible | We would invent our own structure and conventions |
+| Fastify | Faster than Express | Same structural gap |
+| **NestJS** | Modules, guards and validation included | More boilerplate |
+
+- **Modules** map directly to our architecture (decision 2).
+- **Guards** give authorization one consistent, testable place.
+- **Familiar style:** dependency injection and decorators work much like Angular's.
+
+### Why not the latest versions
+
+| Framework | Required Node.js version |
+|---|---|
+| Angular 22 and NestJS 12 (latest) | `^22.22.3`, `^24.15.0` or `>=26` |
+| Angular 21 | `^20.19`, `^22.12` or `>=24` |
+
+Our development environment runs Node.js 22.14. Angular 21 and NestJS 11 avoid a forced upgrade and work on more reviewer machines.
+
+### Trade-offs
+
+- More boilerplate than Express, in exchange for consistency.
+- Node.js is weaker for CPU-heavy work, which we do not have.
+- Both frameworks are one major version behind. Moving up requires upgrading Node.js first.
+
+---
+
+## 2. Architecture: modular monolith
+
+> **Decision:** One NestJS application, split into modules with clear boundaries.
+
+**Context:** One small domain with strongly related data.
+
+### Options
+
+| Option | Strength | Weakness |
+|---|---|---|
+| Microservices | Independent scaling and deployment | Network calls, distributed consistency, more operations work |
+| Unstructured monolith | Fastest to start | Boundaries erode quickly |
+| **Modular monolith** | One deployment with explicit boundaries | Modules cannot scale independently |
+
+### Modules
+
+| Module | Owns |
+|---|---|
+| `users` | Local profiles and preferences |
+| `requests` | Feedback requests and votes |
+| `comments` | Discussion and moderation |
+| `taxonomy` | Categories and statuses |
+| `settings` | Application settings and feature flags |
+| `notifications` | Email notifications |
+
+**Boundary rule:** a module uses another module only through its exported services, never through its tables.
+
+### Why
+
+- **Simple:** one application to run, test, debug and deploy.
+- **Consistent data:** one database transaction can cover a whole operation.
+- **Clear ownership:** each module owns its data and logic, mirroring the frontend features.
+- **Testable:** business rules live in services, independent of HTTP.
+
+### Trade-offs
+
+- Modules cannot be scaled independently, which is acceptable at this size.
+- Boundaries rely on discipline and review, since all modules share one process.
+- If we ever split, `notifications` goes first because its work is asynchronous.
+
+---
+
+## 3. Frontend: Angular 21
+
+> **Decision:** Angular 21, with standalone components, signals and one folder per feature.
+
+**Context:** The brief requires Angular; the version is our choice. Version 22 does not support our Node.js version (see [decision 1](#why-not-the-latest-versions)).
+
+### Why this structure
+
+- **Easy to navigate:** each product area maps to one folder.
+- **Lighter for users:** the admin area is lazy-loaded and guarded, so regular users do not download it. The API still enforces authorization.
+- **Testable:** data access is separate from UI, so each is tested in isolation.
+- **Simple state:** signals cover what we need; NgRx would add ceremony without a clear benefit.
+- **Few dependencies:** the router, forms and HTTP client are built in.
+
+### Trade-offs
+
+- Without NgRx, keeping state organized depends on our own conventions.
+
+---
+
+## 4. Database: PostgreSQL
+
+> **Decision:** PostgreSQL.
+
+**Context:** Users, requests, votes and comments are relational. The request list combines filtering, sorting, text search and pagination.
+
+### Options
+
+| Need | **PostgreSQL** | MySQL | MongoDB |
+|---|---|---|---|
+| One vote per user per request | Composite primary key | Composite primary key | Unique index |
+| Referential integrity | Foreign keys | Foreign keys | Mostly application code |
+| Partial-word search | `pg_trgm` index | ngram full-text index | Depends on hosting |
+| Flexible settings | Indexable `JSONB` | JSON, less direct indexing | Native |
+| Schema changes in a transaction | Mostly supported | Not across statements | Not applicable |
+
+### Why
+
+- **Safe rules:** the database itself enforces one vote per user, even under concurrent requests.
+- **One data store:** it covers relational data, search and flexible settings.
+- **Over MySQL:** both would work, but its search and `JSONB` support fit better.
+- **Over MongoDB:** schema flexibility solves a problem we mostly do not have.
+
+### Trade-offs
+
+- Schema changes require migrations.
+- A dedicated search engine may be needed if the data grows far beyond this scope.
+
+---
+
+## 5. ORM: Prisma
+
+> **Decision:** Prisma.
+
+**Context:** Most of our work is CRUD, filtering and sorting.
+
+### Options
+
+| Option | Strength | Weakness |
+|---|---|---|
+| **Prisma** | Readable schema, strong types, reviewable SQL migrations | Some PostgreSQL features need raw SQL |
+| Drizzle | Close to SQL, strong for complex queries | More manual NestJS setup |
+| TypeORM | Official NestJS integration | Weaker type safety |
+
+### Why
+
+- **Self-documenting:** one schema file describes the whole data model.
+- **Early errors:** many mistakes appear at compile time instead of runtime.
+
+### Trade-offs
+
+- Features such as `pg_trgm` indexes need hand-written SQL in migrations.
+
+---
+
+## 6. Authentication: Keycloak
+
+> **Decision:** Keycloak handles accounts, passwords, social sign-in and tokens. Our API handles permissions.
+
+**Context:** The brief requires an open-source identity solution with email/password and a social provider, and forbids implementing authentication primitives.
+
+### How it works
+
+1. Angular sends the user to Keycloak to sign in (Authorization Code flow with PKCE).
+2. Keycloak issues a token, which Angular sends with each API request.
+3. The API validates the token with an established library: signature (JWKS), `iss`, `aud` and `exp`.
+4. The API checks the user's role and ownership before doing anything.
+
+### Why
+
+- **No password handling:** we store only the Keycloak user ID (`sub`), profile and preferences.
+- **Real enforcement:** permissions are checked in the API; the UI only reflects them.
+- **Reproducible:** realm configuration will be versioned and imported at startup.
+
+### Trade-offs
+
+- One more service to run, with noticeable memory use and initial configuration.
+- Social provider secrets must be supplied separately, because they stay outside Git.
+
+---
+
+## 7. Local environment: Docker
+
+> **Decision:** Run PostgreSQL and Keycloak in Docker from the start. Containerize Angular and NestJS once the first full feature works.
+
+**Context:** The whole system must eventually start with documented commands, but development needs fast feedback.
+
+### Why
+
+- **Reproducible:** everyone uses the same infrastructure versions.
+- **Fast development:** Angular and NestJS run directly on the host, with quick reload and easy debugging.
+
+### Trade-offs
+
+- Container networking problems could surface late, so we build application images early rather than at the end.
