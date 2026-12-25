@@ -27,6 +27,7 @@ _To be added: three non-trivial parts, with prompt, output and changes._
 ## 4. Failures
 
 - **Version mismatch:** the AI's first proposal named no exact framework versions. Checking `engines` before scaffolding showed that Angular 22 and NestJS 12 do not support the installed Node 22.14, so we used Angular 21 and NestJS 11.
+- **Incomplete demo accounts:** the AI created the demo users without Keycloak's default role. Its automated checks passed, but I got an error on the account page while testing sign-in by hand. The AI traced it to a 401 and fixed the configuration. Lesson: a successful sign-in is not enough; also open what comes after it.
 
 ## 5. Rejections
 
