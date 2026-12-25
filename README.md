@@ -51,7 +51,13 @@ docker compose down -v
 docker compose up -d --wait
 ```
 
-**GitHub sign-in (optional).** Create a GitHub OAuth app with the callback URL `http://localhost:8080/realms/feedbackhub/broker/github/endpoint`. Put its ID and secret in `.env`, set `GITHUB_LOGIN_ENABLED=true`, then reset as above.
+**Google sign-in (optional).** The Google button stays hidden until you add your own keys:
+
+1. In [Google Cloud Console](https://console.cloud.google.com), open **Google Auth Platform** and create an **External** app.
+2. Under **Audience**, add your Google account as a test user.
+3. Under **Clients**, create a **Web application** with this redirect URI: `http://localhost:8080/realms/feedbackhub/broker/google/endpoint`
+4. In `.env`, set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_LOGIN_ENABLED=true`.
+5. Reset as above.
 
 ### 2. Applications
 
@@ -88,13 +94,13 @@ npm test -- --watch=false
 
 - Both starter applications build, run and pass their generated tests.
 - PostgreSQL, Keycloak and Mailpit start with one command.
-- Keycloak supports email/password sign-in, registration with email confirmation, and optional GitHub sign-in.
+- Keycloak supports email/password sign-in, registration with email confirmation, and optional Google sign-in.
 
 ## What does not work yet
 
 - Product features, database schema and deployment.
 - The applications are not connected to Keycloak, the database or each other.
-- GitHub sign-in is configured but has not been tested with a real GitHub OAuth app.
+- Google sign-in is configured but has not been tested with real keys.
 
 ## AI attribution
 
