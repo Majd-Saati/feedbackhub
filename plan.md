@@ -1,0 +1,88 @@
+# Implementation Plan
+
+**Order:** infrastructure → API foundation → admin API → user API → API hardening → frontend → delivery.
+
+The API comes first so the business logic is proven before any UI depends on it. Each feature is tested in Postman before moving on.
+
+| Phase | Focus | Status |
+|---|---|---|
+| 1 | Infrastructure | Not started |
+| 2 | API foundation | Not started |
+| 3 | Admin features (API) | Not started |
+| 4 | User features (API) | Not started |
+| 5 | API hardening | Not started |
+| 6 | Frontend | Not started |
+| 7 | Delivery | Not started |
+
+Already done: repository, Angular and NestJS starter projects, and initial decisions.
+
+## Phase 1: Infrastructure
+
+1. Run PostgreSQL, Keycloak and a test mail server in Docker.
+2. Set up environment variables, with an example file that contains no secrets.
+3. Version the Keycloak configuration, with a demo user and a demo admin.
+
+**Done when:** everything starts with one command.
+
+## Phase 2: API foundation
+
+4. Design the full database schema, with sample requests and comments.
+5. Standardize input validation, error responses and API documentation (OpenAPI).
+6. Validate tokens, roles and the registration policy.
+7. Add a single startup request that returns the user, settings and taxonomy.
+8. Create the Postman collection, with sign-in ready for the user and the admin.
+
+**Done when:** requests without a token are rejected, and users cannot reach admin routes.
+
+## Phase 3: Admin features (API)
+
+9. Manage categories and statuses.
+10. Change a request's status and pin it.
+11. Moderate requests and comments.
+12. Manage application settings: registration policy, comment approval, submission limit and a feature flag.
+
+**Done when:** the full admin journey passes in Postman.
+
+## Phase 4: User features (API)
+
+13. List requests with search, filters, sorting and pagination.
+14. Create, edit and delete own requests, with the submission limit applied.
+15. Vote and withdraw a vote.
+16. Add, edit and delete own comments, with comment approval applied.
+17. Manage profile, preferences and account deletion.
+18. Send email notifications.
+
+**Done when:** the full user journey passes in Postman, and admin settings visibly take effect.
+
+## Phase 5: API hardening
+
+19. Review security and test every permission rule.
+20. Export the final Postman collection, with an environment file that contains no secrets.
+21. Run the API in Docker.
+
+**Done when:** the whole Postman collection passes with one command.
+
+## Phase 6: Frontend
+
+22. Build the layout, theme, sign-in and shared components.
+23. Build the user screens.
+24. Build the admin screens.
+25. Review keyboard access, mobile layout, and loading, empty and error states.
+
+**Done when:** both journeys work in the browser.
+
+## Phase 7: Delivery
+
+26. Add the frontend to Docker, then write Kubernetes manifests and test them locally.
+27. Complete the documentation and test the project from a clean clone.
+
+**Done when:** a new clone runs using only the README.
+
+## Ordering risks
+
+- **Admin before user features:** admin work needs existing requests and comments, so it relies on the sample data from step 4. The submission limit and comment approval are configured in phase 3 and take effect in phase 4.
+- **Frontend last:** UI time could be squeezed, and user experience is part of the evaluation. No new API features are added after phase 5.
+
+## If time runs short
+
+Simplify email notifications, invite-only registration and multiple languages first, and record it in `SCOPE.md`. Never cut permissions, tests or documentation.

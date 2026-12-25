@@ -11,6 +11,7 @@ An internal product feedback board. Employees submit requests, vote and comment;
 | `frontend/` | Angular 21 application |
 | `backend/` | NestJS 11 API |
 | [`DECISIONS.md`](DECISIONS.md) | Technology and architecture decisions |
+| [`plan.md`](plan.md) | Implementation plan and progress |
 | [`SCOPE.md`](SCOPE.md) | Scope and assumptions (to be written) |
 | [`AI_COLLABORATION.md`](AI_COLLABORATION.md) | How AI is used in this project |
 

@@ -8,57 +8,17 @@ A short working log, updated as the project progresses.
 - **AI:** compares options, drafts code and docs, runs checks.
 - **Me:** make the final decisions, set the scope of each step, review the output.
 
-## 2. Working method
+## 2. Your working method
 
-Plan first, then build one full feature at a time (database, API, UI, tests).
+I planned first, then generated code against the plan.
 
-For each step:
-1. Agree on the plan before writing code.
-2. Review and understand the code before accepting it.
-3. Test the feature, especially permissions.
-4. Commit in small steps and mark AI-heavy commits.
-5. Log what was asked, changed or rejected.
-
-**Context given to the model:** the full assignment brief, then focused questions on each technology before any file was created.
-
-### Agreed plan
-
-**Phase 1: Foundation**
-1. Git repository and folder structure
-2. Documentation files and initial decisions
-3. PostgreSQL and Keycloak in Docker
-4. Angular and NestJS projects
-
-**Phase 2: Data and sign-in**
-
-5. Database schema and seed data
-6. Sign-in and token validation
-7. Roles: user and admin
-8. Single startup request for user and settings
-
-**Phase 3: User features**
-
-9. Request list: search, filter, sort, pagination
-10. Create, edit and delete requests
-11. Vote and withdraw vote
-12. Comments
-13. Profile, preferences and account deletion
-
-**Phase 4: Admin features**
-
-14. Status changes, pinning and moderation
-15. Categories and statuses
-16. Application settings and a feature flag
-17. Email notifications
-
-**Phase 5: Delivery**
-
-18. Full Docker setup (first version after step 9)
-19. Kubernetes manifests, tested locally
-20. Security and UX review
-21. Final docs and a clean-clone test
-
-**If time runs short:** simplify email notifications and invite-only registration first. Never cut permissions, tests or documentation.
+1. **Shared the requirements:** I sent the full assignment brief to the AI and asked focused questions about each technology.
+2. **Asked for a plan:** the AI drafted a phased implementation plan.
+3. **Changed the plan:**
+   - Moved the frontend to the end, to prove the logic first.
+   - Moved admin features before user features.
+   - Added a Postman collection to test the API.
+4. **Approved the plan:** the final version is in [`plan.md`](plan.md), and we follow it step by step.
 
 ## 3. Worked examples
 
