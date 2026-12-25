@@ -13,6 +13,7 @@ Each section starts with the **decision**, followed by its context, the options,
 | [5](#5-orm-prisma) | ORM | Prisma | Readable schema, strong types |
 | [6](#6-authentication-keycloak) | Authentication | Keycloak | No authentication code of our own |
 | [7](#7-local-environment-docker) | Local environment | Docker, infrastructure first | Reproducible, with fast development |
+| [8](#8-data-model) | Data model | Rules enforced by the database | Correct even if the code has a bug |
 
 All decisions are agreed, but not all are implemented yet. See the [README](README.md) for current status.
 
@@ -222,3 +223,27 @@ Our development environment runs Node.js 22.14. Angular 21 and NestJS 11 avoid a
 ### Trade-offs
 
 - Container networking problems could surface late, so we build application images early rather than at the end.
+
+---
+
+## 8. Data model
+
+> **Decision:** PostgreSQL enforces the important rules itself, and derived values are calculated instead of stored.
+
+**Context:** Validation in the API can be bypassed by a bug or by two requests arriving together. The database cannot.
+
+### Main choices
+
+| Topic | Choice | Trade-off |
+|---|---|---|
+| Voting | The key is user + request, so a second vote is impossible | None significant |
+| Vote and comment counts | Calculated when needed, so they are always correct | Slower on very large data; can be stored later |
+| Removing a category or status | Retired, not deleted, once it is in use | Retired values still exist in the table |
+| Deleting a request | Permanent, with its votes and comments | Cannot be undone, and no longer counts toward the submission limit |
+| Deleting an account | Requests and comments stay as "Deleted user"; votes and personal data are removed | Some vote counts go down |
+| Application settings | Only changed values are stored; defaults live in code | Reading a setting needs both places |
+
+### Consequences
+
+- Prisma cannot express every rule, so some are written as SQL in the migration.
+- Rules are covered by tests that run against a real PostgreSQL database.

@@ -1,0 +1,2 @@
+# Do not edit. Prisma uses this file to detect the database provider.
+provider = "postgresql"

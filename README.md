@@ -2,7 +2,7 @@
 
 An internal product feedback board. Employees submit requests, vote and comment; admins triage and moderate.
 
-> **Status:** starter applications and local infrastructure only. No product features are implemented yet.
+> **Status:** local infrastructure and database only. No product features are implemented yet.
 
 ## Structure
 
@@ -66,8 +66,12 @@ Backend, at http://localhost:3000:
 ```bash
 cd backend
 npm ci
+npm run db:migrate
+npm run db:seed
 npm run start:dev
 ```
+
+`db:migrate` creates the tables. `db:seed` adds categories, statuses and sample content, and is safe to run again.
 
 Frontend, in a second terminal, at http://localhost:4200:
 
@@ -85,6 +89,8 @@ npm test
 npm run test:e2e
 ```
 
+`test:e2e` needs the infrastructure running and the tables created. Its database changes are rolled back.
+
 ```bash
 cd frontend
 npm test -- --watch=false
@@ -94,12 +100,13 @@ npm test -- --watch=false
 
 - Both starter applications build, run and pass their generated tests.
 - PostgreSQL, Keycloak and Mailpit start with one command.
+- The database schema and sample data are in place, with tests for the main data rules.
 - Keycloak supports email/password sign-in, registration with email confirmation, and optional Google sign-in (tested with a real Google account).
 
 ## What does not work yet
 
-- Product features, database schema and deployment.
-- The applications are not connected to Keycloak, the database or each other.
+- Product features and deployment.
+- The API does not use the database or Keycloak yet, and the frontend is not connected to the API.
 
 ## AI attribution
 

@@ -13,4 +13,9 @@ SQL
 }
 
 create_database "$APP_DB_NAME" "$APP_DB_USER" "$APP_DB_PASSWORD"
+# Prisma needs a temporary database to create migrations during development.
+psql -v ON_ERROR_STOP=1 -v role="$APP_DB_USER" --username "$POSTGRES_USER" --dbname postgres <<'SQL'
+ALTER ROLE :"role" CREATEDB;
+SQL
+
 create_database "$KEYCLOAK_DB_NAME" "$KEYCLOAK_DB_USER" "$KEYCLOAK_DB_PASSWORD"
