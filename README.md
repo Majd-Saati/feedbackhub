@@ -94,13 +94,12 @@ npm test -- --watch=false
 
 - Both starter applications build, run and pass their generated tests.
 - PostgreSQL, Keycloak and Mailpit start with one command.
-- Keycloak supports email/password sign-in, registration with email confirmation, and optional Google sign-in.
+- Keycloak supports email/password sign-in, registration with email confirmation, and optional Google sign-in (tested with a real Google account).
 
 ## What does not work yet
 
 - Product features, database schema and deployment.
 - The applications are not connected to Keycloak, the database or each other.
-- Google sign-in is configured but has not been tested with real keys.
 
 ## AI attribution
 
