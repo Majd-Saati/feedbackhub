@@ -74,7 +74,7 @@ Already done: repository, Angular and NestJS starter projects, and initial decis
     - [x] 4. API errors shown as toasts
     - [x] 5. Startup data, with loading and retry states
     - [x] 6. App shell, lazy routes and guards
-    - [ ] 7. Shared components and form fields
+    - [x] 7. Shared components and form fields
     - [ ] 8. Documentation and a full browser check
 
 23. Build the user screens.
