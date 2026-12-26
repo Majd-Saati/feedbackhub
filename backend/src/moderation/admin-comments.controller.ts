@@ -1,4 +1,5 @@
 import {
+  Body,
   Controller,
   Delete,
   Get,
@@ -19,6 +20,7 @@ import { AdminOnly } from '../auth/auth.decorators';
 import { CommentModerationService } from '../comments/comment-moderation.service';
 import { ApiErrors } from '../common/errors/api-errors.decorator';
 import { PageQueryDto } from '../common/pagination/page-query.dto';
+import { ApproveCommentDto } from './dto/approve-comment.dto';
 import { PendingCommentsPageDto } from './dto/pending-comments-page.dto';
 import { PendingCommentsService } from './pending-comments.service';
 
@@ -41,11 +43,14 @@ export class AdminCommentsController {
 
   @Put(':id/approval')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Approve a comment, so everyone can see it' })
+  @ApiOperation({ summary: 'Approve the comment you read, for everyone' })
   @ApiNoContentResponse()
-  @ApiErrors(HttpStatus.BAD_REQUEST, HttpStatus.NOT_FOUND)
-  approve(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
-    return this.moderation.approve(id);
+  @ApiErrors(HttpStatus.BAD_REQUEST, HttpStatus.NOT_FOUND, HttpStatus.CONFLICT)
+  approve(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() { updatedAt }: ApproveCommentDto,
+  ): Promise<void> {
+    return this.moderation.approve(id, updatedAt);
   }
 
   @Delete(':id')

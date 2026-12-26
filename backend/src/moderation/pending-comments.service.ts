@@ -23,14 +23,12 @@ export class PendingCommentsService {
     ]);
 
     const items = comments.flatMap<PendingCommentDto>((comment) => {
-      const { id, body, createdAt, authorId, requestId } = comment;
+      const { authorId, requestId, ...details } = comment;
       const author = authors.get(authorId);
       const title = titles.get(requestId);
       // The request may have been deleted since the comments were read.
       if (!author || title === undefined) return [];
-      return [
-        { id, body, createdAt, author, request: { id: requestId, title } },
-      ];
+      return [{ ...details, author, request: { id: requestId, title } }];
     });
     return { items, total, page: query.page, pageSize: query.pageSize };
   }

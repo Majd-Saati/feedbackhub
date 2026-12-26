@@ -6,6 +6,7 @@ import type { TestApp } from './support/test-app';
 interface Comment {
   id: string;
   body: string;
+  updatedAt: string;
 }
 
 describe('Comments', () => {
@@ -133,7 +134,9 @@ describe('Comments', () => {
       expect(before.body).toMatchObject({ commentCount: 0 });
 
       const path = `/api/admin/comments/${comment.id}/approval`;
-      await testApp.send('put', path, adminToken).expect(204);
+      await testApp
+        .send('put', path, adminToken, { updatedAt: comment.updatedAt })
+        .expect(204);
       expect(await seenBy(otherToken)).toEqual(['Waiting']);
     });
 

@@ -117,8 +117,9 @@ describe('Moderation', () => {
   it('approves a comment without marking it as edited', async () => {
     const comment = await addComment('Hello');
     const path = `${COMMENTS}/${comment.id}/approval`;
-    await testApp.send('put', path, adminToken).expect(204);
-    await testApp.send('put', path, adminToken).expect(204);
+    const version = { updatedAt: comment.updatedAt };
+    await testApp.send('put', path, adminToken, version).expect(204);
+    await testApp.send('put', path, adminToken, version).expect(204);
 
     const { isApproved, updatedAt } = await prisma.comment.findUniqueOrThrow({
       where: { id: comment.id },
@@ -127,6 +128,23 @@ describe('Moderation', () => {
       isApproved: true,
       updatedAt: comment.updatedAt,
     });
+  });
+
+  it('does not approve text that the admin has not read', async () => {
+    const comment = await addComment('Harmless');
+    const path = `${COMMENTS}/${comment.id}/approval`;
+    await prisma.comment.update({
+      where: { id: comment.id },
+      data: { body: 'Spam', updatedAt: new Date(Date.now() + 1000) },
+    });
+
+    const version = { updatedAt: comment.updatedAt };
+    const response = await testApp
+      .send('put', path, adminToken, version)
+      .expect(409);
+    expect(response.body).toMatchObject({ code: 'COMMENT_CHANGED' });
+    await testApp.send('put', path, adminToken).expect(400);
+    expect(await prisma.comment.count({ where: { isApproved: true } })).toBe(0);
   });
 
   it('deletes any comment and keeps the request', async () => {
@@ -155,6 +173,7 @@ describe('Moderation', () => {
     await removeAsAdmin(`${COMMENTS}/${id}`).expect(404);
     await removeAsAdmin(`/api/admin/requests/${id}`).expect(404);
     const path = `${COMMENTS}/${id}/approval`;
-    await testApp.send('put', path, adminToken).expect(404);
+    const version = { updatedAt: new Date() };
+    await testApp.send('put', path, adminToken, version).expect(404);
   });
 });

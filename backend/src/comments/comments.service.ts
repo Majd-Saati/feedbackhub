@@ -120,10 +120,11 @@ export class CommentsService {
     const authors = await this.users.getAuthors(
       rows.map(({ authorId }) => authorId),
     );
-    return rows.map(({ authorId, updatedAt, ...comment }) => {
+    return rows.map(({ authorId, ...comment }) => {
       const author = authors.get(authorId);
       if (!author) throw new Error(`Comment ${comment.id} has no author.`);
-      return { ...comment, author, isEdited: updatedAt > comment.createdAt };
+      const isEdited = comment.updatedAt > comment.createdAt;
+      return { ...comment, author, isEdited };
     });
   }
 }

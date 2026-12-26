@@ -19,6 +19,7 @@ export enum ApiErrorCode {
   AlreadyRegistered = 'ALREADY_REGISTERED',
   SubmissionLimitReached = 'SUBMISSION_LIMIT_REACHED',
   VotingDisabled = 'VOTING_DISABLED',
+  CommentChanged = 'COMMENT_CHANGED',
   NameAlreadyUsed = 'NAME_ALREADY_USED',
   InUse = 'IN_USE',
   LastActiveCategory = 'LAST_ACTIVE_CATEGORY',

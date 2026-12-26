@@ -38,7 +38,7 @@ describe('Comment emails', () => {
   async function comment(as: string, body = 'Good idea') {
     const path = `/api/requests/${requestId}/comments`;
     const response = await testApp.send('post', path, as, { body }).expect(201);
-    return (response.body as { id: string }).id;
+    return response.body as { id: string; updatedAt: string };
   }
 
   const sent = () => testApp.mailer.send.mock.calls.map(([email]) => email);
@@ -102,14 +102,14 @@ describe('Comment emails', () => {
     await testApp.prisma.appSetting.create({
       data: { key: 'comments.requireApproval', value: true },
     });
-    const id = await comment(commenter, 'Waiting');
+    const { id, updatedAt } = await comment(commenter, 'Waiting');
     await pause(200);
     expect(sent()).toHaveLength(0);
 
     const admin = await testApp.tokens.issue(testApp.newClaims(adminRole));
     const path = `/api/admin/comments/${id}/approval`;
-    await testApp.send('put', path, admin).expect(204);
-    await testApp.send('put', path, admin).expect(204);
+    await testApp.send('put', path, admin, { updatedAt }).expect(204);
+    await testApp.send('put', path, admin, { updatedAt }).expect(204);
     await waitForEmails(1);
     await pause(200);
     expect(sent()).toHaveLength(1);

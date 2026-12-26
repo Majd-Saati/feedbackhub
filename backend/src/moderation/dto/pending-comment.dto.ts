@@ -19,6 +19,9 @@ export class PendingCommentDto {
   @ApiProperty()
   createdAt!: Date;
 
+  @ApiProperty({ description: 'Send it back to approve this version.' })
+  updatedAt!: Date;
+
   @ApiProperty({ type: AuthorDto })
   author!: AuthorDto;
 
