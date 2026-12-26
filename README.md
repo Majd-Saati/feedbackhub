@@ -120,6 +120,7 @@ npm test -- --watch=false
 - Users can comment, and edit or delete their own comments. With approval on, others see a comment only after an admin approves it.
 - Users can change their name, avatar and preferences, and delete their account.
 - The author of a request gets an email about new comments, in their language, unless they switch it off.
+- Every API route is listed in a permission test, which fails when a new route is added without deciding who may use it.
 - PostgreSQL, Keycloak and Mailpit start with one command.
 - The database schema and sample data are in place, with tests for the main data rules.
 - Keycloak supports email/password sign-in, registration with email confirmation, and optional Google sign-in (tested with a real Google account).

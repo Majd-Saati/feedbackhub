@@ -16,6 +16,7 @@ Each section starts with the **decision**, followed by its context, the options,
 | [8](#8-data-model) | Data model | Rules enforced by the database | Correct even if the code has a bug |
 | [9](#9-settings-and-startup) | Settings | One startup request, resolved by the API | Fast start, rules in one place |
 | [10](#10-user-features) | User features | Limits, approval, deletion and email | Rules hold even when requests overlap |
+| [11](#11-security-review) | Security | Permissions tested for every route | A forgotten rule fails a test |
 
 All decisions are agreed, but not all are implemented yet. See the [README](README.md) for current status.
 
@@ -340,3 +341,26 @@ Voting was chosen because switching it off has a visible effect. The API refuses
 - `comments` announces the event and `notifications` listens, so neither the comment nor its author waits for the mail server.
 - A failed email is logged and not repeated. A stored queue would fix that, but is more than this scope needs.
 - An approved comment that is edited and approved again sends a second email.
+
+---
+
+## 11. Security review
+
+> **Decision:** Every route is listed in one permission test, and known limits are written down instead of hidden.
+
+**Context:** Before building the web app, we reviewed sign-in, permissions, input, logs, secrets and dependencies.
+
+### Found and fixed
+
+| Problem | Fix |
+|---|---|
+| An author could change a waiting comment just before an admin approved it, so unread text went public | The admin approves the version they read. A changed comment is refused with `COMMENT_CHANGED` |
+| Prisma puts query values, such as email addresses, into error messages, which reached the logs | Only the error code and the stack are logged for database errors |
+| Prisma's tools depended on two packages with known vulnerabilities | `overrides` in `package.json` selects the fixed versions, until Prisma does |
+
+### Known limits
+
+- Only submissions are limited. A general request limit belongs in the proxy in front of the API, because several copies of the API would each count separately.
+- Avatars load from an address the user chose, so that server can see who views them. Hosting images ourselves would avoid it.
+- Some development tools, such as Jest, still have reported vulnerabilities. They are not part of the running application.
+- The local Keycloak has a client for API tests that accepts passwords directly. It must not exist in a deployed environment.
