@@ -1,0 +1,62 @@
+/*
+ * Every color in the app. Text has a contrast of at least 4.5:1 on background,
+ * card and accent, and --input and --ring at least 3:1. --border only separates
+ * content, so it never outlines a control.
+ */
+:root {
+  color-scheme: light;
+
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
+  --radius: 0.5rem;
+
+  --background: #f6f7f9;
+  --foreground: #1b2430;
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --muted: #eceff3;
+  --muted-foreground: #566171;
+  --accent: var(--muted);
+  --accent-foreground: var(--foreground);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+
+  --primary: #0f6674;
+  --primary-hover: #0b505c;
+  --primary-soft: #e0f0f2;
+  --primary-foreground: #ffffff;
+  --destructive: #b3261e;
+  --destructive-hover: #8f1d17;
+  --destructive-foreground: #ffffff;
+  --success: #1c6b3c;
+  --warning: #855300;
+
+  --border: #dce1e7;
+  --input: #7c8796;
+  --ring: var(--primary);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: #12171d;
+  --foreground: #e6eaef;
+  --card: #1a2129;
+  --muted: #252e38;
+  --muted-foreground: #a3aebb;
+
+  --primary: #6cc5d3;
+  --primary-hover: #8ed5e0;
+  --primary-soft: #173a42;
+  --primary-foreground: #08262c;
+  --destructive: #ff9d94;
+  --destructive-hover: #ffb8b1;
+  --destructive-foreground: #1a2129;
+  --success: #7fd0a0;
+  --warning: #f0bd62;
+
+  --border: #303b47;
+  --input: #75828f;
+}

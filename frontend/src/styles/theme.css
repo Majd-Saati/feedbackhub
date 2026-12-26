@@ -1,0 +1,31 @@
+/*
+ * What Tailwind may generate. Its own palette and font sizes are removed, so a
+ * class outside the design system, such as bg-blue-500 or text-4xl, does nothing.
+ * Spacing keeps Tailwind's 4px steps: use 1, 2, 3, 4, 6, 8 and 12.
+ */
+@theme inline {
+  --color-*: initial;
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-destructive-hover: var(--destructive-hover);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+
+  --text-*: initial;
+  /* Dates and secondary details */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.4;
+  /* Labels and buttons */
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.4;
+  /* Body and fields */
+  --text-base: 1rem;
+  --text-base--line-height: 1.6;
+  /* Section title */
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.4;
+  /* Page title */
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 1.3;
+}
