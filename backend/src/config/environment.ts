@@ -53,6 +53,15 @@ export class Environment {
 
   @IsNotEmpty()
   KEYCLOAK_CLIENT_SECRET!: string;
+
+  @Matches(/^smtps?:\/\/\S+$/, {
+    message: 'SMTP_URL must be an SMTP address, like smtp://localhost:1025',
+  })
+  SMTP_URL!: string;
+
+  /** The sender of every email. */
+  @IsNotEmpty()
+  MAIL_FROM!: string;
 }
 
 /** Stops the API at startup when a setting is missing or invalid. */

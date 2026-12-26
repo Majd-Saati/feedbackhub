@@ -1,10 +1,11 @@
 import type { UserPreferences } from '../generated/prisma/client';
+import { Language } from '../settings/setting-definitions';
 import type { SettingValue } from '../settings/setting-definitions';
 
 /** Preferences that have an application-wide default. */
 export interface PreferenceDefaults {
   theme: SettingValue<'preferences.theme'>;
-  language: string;
+  language: Language;
   defaultSort: SettingValue<'preferences.defaultSort'>;
   notifyOnComment: boolean;
 }
@@ -26,6 +27,10 @@ export interface EffectivePreferences extends PreferenceDefaults {
   customized: InheritablePreference[];
 }
 
+/** The database stores a language as text, so the type must be checked. */
+const isLanguage = (value: unknown): value is Language =>
+  Object.values<unknown>(Language).includes(value);
+
 /** The user's own choice wins. An empty value follows the application. */
 export function resolvePreferences(
   stored: StoredPreferences | null,
@@ -33,7 +38,9 @@ export function resolvePreferences(
 ): EffectivePreferences {
   return {
     theme: stored?.theme ?? defaults.theme,
-    language: stored?.language ?? defaults.language,
+    language: isLanguage(stored?.language)
+      ? stored.language
+      : defaults.language,
     defaultSort: stored?.defaultSort ?? defaults.defaultSort,
     notifyOnComment: stored?.notifyOnComment ?? defaults.notifyOnComment,
     defaultCategoryId: stored?.defaultCategoryId ?? null,

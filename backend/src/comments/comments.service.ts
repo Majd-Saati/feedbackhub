@@ -10,6 +10,7 @@ import { PrismaService } from '../database/prisma.service';
 import type { Prisma } from '../generated/prisma/client';
 import { SettingsService } from '../settings/settings.service';
 import { UsersService } from '../users/users.service';
+import { CommentEvents } from './comment-events';
 import { isApprovedAfterEdit, isApprovedOnCreate } from './comment-rules';
 import { CommentDto } from './dto/comment.dto';
 import { CommentsPageDto } from './dto/comments-page.dto';
@@ -31,6 +32,7 @@ export class CommentsService {
     private readonly prisma: PrismaService,
     private readonly settings: SettingsService,
     private readonly users: UsersService,
+    private readonly events: CommentEvents,
   ) {}
 
   /** Oldest first, so a discussion reads from top to bottom. */
@@ -73,6 +75,7 @@ export class CommentsService {
         },
         select: commentFields,
       });
+      if (row.isApproved) this.events.publish({ requestId, authorId, body });
       return await this.toDto(row);
     } catch (error) {
       if (!isForeignKeyViolation(error)) throw error;

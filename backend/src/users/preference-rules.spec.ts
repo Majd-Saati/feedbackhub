@@ -1,9 +1,10 @@
+import { Language } from '../settings/setting-definitions';
 import { resolvePreferences } from './preference-rules';
 import type { PreferenceDefaults, StoredPreferences } from './preference-rules';
 
 const defaults: PreferenceDefaults = {
   theme: 'SYSTEM',
-  language: 'en',
+  language: Language.English,
   defaultSort: 'NEWEST',
   notifyOnComment: true,
 };
@@ -38,17 +39,17 @@ describe('resolvePreferences', () => {
     };
     expect(resolvePreferences(stored, defaults)).toMatchObject({
       theme: 'DARK',
-      language: 'en',
+      language: Language.English,
       notifyOnComment: false,
       customized: ['theme', 'notifyOnComment'],
     });
   });
 
   it('keeps a choice that equals the default as a choice', () => {
-    const stored = { ...nothingChosen, language: 'en' };
-    const newDefaults = { ...defaults, language: 'ar' };
+    const stored = { ...nothingChosen, language: Language.English };
+    const newDefaults = { ...defaults, language: Language.Arabic };
     expect(resolvePreferences(stored, newDefaults)).toMatchObject({
-      language: 'en',
+      language: Language.English,
       customized: ['language'],
     });
   });

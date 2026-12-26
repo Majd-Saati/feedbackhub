@@ -7,6 +7,7 @@ import { BootstrapModule } from './bootstrap/bootstrap.module';
 import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
 import { ModerationModule } from './moderation/moderation.module';
+import { NotificationsModule } from './notifications/notifications.module';
 import { RequestsModule } from './requests/requests.module';
 
 @Module({
@@ -23,6 +24,7 @@ import { RequestsModule } from './requests/requests.module';
     RequestsModule,
     ModerationModule,
     AccountModule,
+    NotificationsModule,
     HealthModule,
   ],
 })

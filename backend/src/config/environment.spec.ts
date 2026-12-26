@@ -6,6 +6,8 @@ describe('validateEnvironment', () => {
     WEB_ORIGIN: 'http://localhost:4200',
     KEYCLOAK_ISSUER_URL: 'http://localhost:8080/realms/feedbackhub',
     KEYCLOAK_CLIENT_SECRET: 'secret',
+    SMTP_URL: 'smtp://localhost:1025',
+    MAIL_FROM: 'no-reply@app.test',
   };
 
   it('applies defaults and converts the port to a number', () => {
@@ -28,7 +30,7 @@ describe('validateEnvironment', () => {
 
   it('names every missing setting', () => {
     expect(() => validateEnvironment({})).toThrow(
-      /DATABASE_URL[\s\S]*WEB_ORIGIN[\s\S]*KEYCLOAK_ISSUER_URL[\s\S]*KEYCLOAK_CLIENT_SECRET/,
+      /DATABASE_URL[\s\S]*WEB_ORIGIN[\s\S]*KEYCLOAK_ISSUER_URL[\s\S]*KEYCLOAK_CLIENT_SECRET[\s\S]*SMTP_URL[\s\S]*MAIL_FROM/,
     );
   });
 

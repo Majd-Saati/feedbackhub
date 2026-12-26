@@ -35,6 +35,14 @@ export class RequestsService {
     return new Map(requests.map(({ id, title }) => [id, title]));
   }
 
+  /** For notifications. Returns null when the request was deleted. */
+  getAuthorAndTitle(id: string) {
+    return this.prisma.feedbackRequest.findUnique({
+      where: { id },
+      select: { authorId: true, title: true },
+    });
+  }
+
   /** Returns the ID of the new request. */
   async create(input: CreateRequestDto, authorId: string): Promise<string> {
     const { title, description, categoryId } = input;

@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { RequestSort, Theme } from '../../generated/prisma/enums';
+import { Language } from '../../settings/setting-definitions';
 import { inheritablePreferences } from '../preference-rules';
 import type {
   EffectivePreferences,
@@ -10,8 +11,8 @@ export class EffectivePreferencesDto implements EffectivePreferences {
   @ApiProperty({ enum: Theme, enumName: 'Theme' })
   theme!: Theme;
 
-  @ApiProperty({ example: 'en' })
-  language!: string;
+  @ApiProperty({ enum: Language, enumName: 'Language' })
+  language!: Language;
 
   @ApiProperty({ enum: RequestSort, enumName: 'RequestSort' })
   defaultSort!: RequestSort;

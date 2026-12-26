@@ -90,6 +90,15 @@ export class UsersService {
     return new Map(authors.map((author) => [author.id, author]));
   }
 
+  /** Only for sending email. Deleted accounts have no address. */
+  async getEmail(id: string): Promise<string | null> {
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+      select: { email: true },
+    });
+    return user?.email ?? null;
+  }
+
   private async register(identity: Identity): Promise<UserId> {
     const { keycloakId, email, displayName, isAdmin } = identity;
     // After an account is deleted, its last token stays valid for minutes.

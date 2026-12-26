@@ -8,6 +8,8 @@ import { TOKEN_KEYS } from '../../src/auth/token-verifier';
 import { configureApp } from '../../src/configure-app';
 import { PrismaService } from '../../src/database/prisma.service';
 import { KeycloakAccountsService } from '../../src/identity/keycloak-accounts.service';
+import { MailerService } from '../../src/mail/mailer.service';
+import type { Email } from '../../src/mail/mailer.service';
 import { settingDefinitions } from '../../src/settings/setting-definitions';
 import type {
   SettingKey,
@@ -34,12 +36,17 @@ export async function createTestApp(
     exists: jest.fn<Promise<boolean>, [string]>(() => Promise.resolve(true)),
     remove: jest.fn<Promise<void>, [string]>(() => Promise.resolve()),
   };
+  const mailer = {
+    send: jest.fn<Promise<void>, [Email]>(() => Promise.resolve()),
+  };
   const module = await Test.createTestingModule({
     imports: [AppModule],
     controllers,
   })
     .overrideProvider(KeycloakAccountsService)
     .useValue(keycloakAccounts)
+    .overrideProvider(MailerService)
+    .useValue(mailer)
     .overrideProvider(TOKEN_KEYS)
     .useValue(tokens.keys)
     .compile();
@@ -58,6 +65,7 @@ export async function createTestApp(
     prisma,
     tokens,
     keycloakAccounts,
+    mailer,
     get: (path: string, token: string) =>
       request(server).get(path).set('Authorization', `Bearer ${token}`),
     send: (
