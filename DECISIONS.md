@@ -18,6 +18,7 @@ Each section starts with the **decision**, followed by its context, the options,
 | [10](#10-user-features) | User features | Limits, approval, deletion and email | Rules hold even when requests overlap |
 | [11](#11-security-review) | Security | Permissions tested for every route | A forgotten rule fails a test |
 | [12](#12-ui-stack-tailwind-css-and-spartan-ui) | UI stack | Tailwind CSS and Spartan UI | Ready components whose code we own |
+| [13](#13-web-app-foundation) | Web app foundation | `keycloak-js`, tokens in memory | Small, official and hard to leak |
 
 All decisions are agreed, but not all are implemented yet. See the [README](README.md) for current status.
 
@@ -394,3 +395,42 @@ Voting was chosen because switching it off has a visible effect. The API refuses
 - We added more dependencies than decision 3 aimed for, in exchange for tested keyboard and focus behavior.
 - Fixes to Spartan's styled components do not reach us automatically.
 - Spartan's website lists Angular 21 support until November 2026. Later versions may require upgrading Angular and Node.js first.
+
+---
+
+## 13. Web app foundation
+
+> **Decision:** Sign in with `keycloak-js`, keep tokens in memory only, and check access before downloading a page.
+
+**Context:** Every page depends on sign-in, startup data, errors and forms, so each of these is solved once.
+
+### Sign-in library
+
+| Option | Strength | Weakness |
+|---|---|---|
+| **`keycloak-js`** | Official, small, PKCE included | Works with Keycloak only |
+| `keycloak-angular` | Ready Angular guards and interceptor | One more package around code we can write in a few lines |
+| `angular-auth-oidc-client` | Works with any provider | More settings than we need |
+
+- **Tokens in memory:** a script or extension cannot read them from browser storage later. After a reload, Keycloak signs the user in again without a password.
+- **Only our API gets the token:** the address is parsed and compared, so a look-alike address does not receive it.
+- **Ended session:** the page stays open and offers to sign in again, so typed text is not lost.
+
+### Pages and access
+
+- Guards wait for sign-in and the startup data, then decide. The admin check runs before the admin code is downloaded.
+- A refused or failed page keeps its address, so a reload tries it again.
+- Guards only improve the experience. The API checks every permission.
+
+### Errors and forms
+
+- **Errors:** one interceptor shows the API's message as a toast, except field errors, which belong to the form, and 401, which belongs to sign-in.
+- **Forms:** `ngx-valdemort` 15 decides which message to show. All messages are in one component that every field uses. Version 16 requires Angular 22.
+- **Theme:** the theme saved in the account wins over the one saved in the browser.
+
+### Trade-offs
+
+- A reload takes a short trip through Keycloak.
+- `keycloak-js` needs HTTPS everywhere except on `localhost`.
+- The addresses of the API and Keycloak are fixed when the app is built. Deployment needs a build for each environment, or a settings file loaded at startup.
+- The first download is about 460 kB (127 kB compressed). Pages are loaded separately, and the build warns above 500 kB.

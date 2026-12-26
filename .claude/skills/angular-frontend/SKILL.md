@@ -23,7 +23,9 @@ src/app/
 │   ├── errors/          # error interceptor, API error model
 │   ├── notifications/   # toast wrapper
 │   ├── startup/         # user, settings and taxonomy loading
-│   └── layout/          # shell, header, navigation
+│   ├── theme/           # light, dark and system themes
+│   ├── layout/          # shell, header, navigation
+│   └── pages/           # signed out, access denied, not found
 ├── shared/              # reusable, no business logic, no API calls
 │   ├── ui/              # Spartan components: button, dialog, avatar, ...
 │   └── forms/           # unified fields, default messages, server errors
@@ -103,13 +105,7 @@ export const routes: Routes = [
 
 ## Libraries
 
-Install when first needed, from `frontend/`:
-
-```bash
-npm install ngx-valdemort@^15.1.0
-```
-
-Version 16 requires Angular 22, so do not install `latest`. Never use `--force` or `--legacy-peer-deps`. Record new libraries in `DECISIONS.md`.
+`ngx-valdemort` stays on 15, because version 16 requires Angular 22. Install a library only when it is first needed. Never use `--force` or `--legacy-peer-deps`. Record new libraries in `DECISIONS.md`.
 
 ## Backend errors and toasts (Spartan Sonner)
 
@@ -153,30 +149,26 @@ Use typed reactive forms everywhere. Do not mix in template-driven or signal for
 <app-text-field label="Title" [control]="form.controls.title" />
 ```
 
-- The fields wrap Spartan's controls and `hlmField`.
+- The fields extend `Field` and wrap Spartan's controls. `FieldLabel` and `FieldMessages` are shared by all of them.
 - Features never use raw `<input>`, `<textarea>` or `<select>`, and never write their own error markup.
 - Every field shares the same label, required mark, hint, error position, sizes and states.
 - Each field handles a unique `id`, linked `<label>`, `aria-invalid` and `aria-describedby`.
-- Each field renders its errors once: `<val-errors [control]="control()" [label]="label()" />`.
-- **OnPush:** touching or invalidating a control from outside does not refresh the field by itself. Listen to `control.events` inside the field and trigger an update. Put this logic in one shared place and test it.
+- **OnPush:** touching or invalidating a control from outside does not refresh the field by itself. `FieldMessages` listens to `control.events` for this.
 
 ### Messages
-Define default messages once with `<val-default-errors>`, in a component rendered at the app root:
+Every validation message is defined once, in `shared/forms/field-messages.ts`:
 
 ```html
-<val-default-errors>
+<val-errors [control]="control()" [label]="label()">
   <ng-template valError="required" let-label>{{ label }} is required.</ng-template>
-  <ng-template valError="maxlength" let-label let-error="error">
-    {{ label }} must be at most {{ error.requiredLength }} characters.
-  </ng-template>
-  <ng-template valError="server" let-error="error">{{ error }}</ng-template>
-</val-default-errors>
+  ...
+</val-errors>
 ```
 
-Add a message for each validator used. Configure `ValdemortConfig` once to show one error per field, after it is touched.
+Add a message there for each new validator. A field shows one error at a time, after it is touched. Nothing is needed at the app root, which keeps forms out of the first download.
 
 ### Submitting
-1. If invalid, call `markAllAsTouched()`, focus the first invalid field and stop.
+1. Use `<form [formGroup]="form" (appValidSubmit)="save()">` instead of `(ngSubmit)`. It runs only when the form is valid. Otherwise it shows every error and focuses the first invalid field.
 2. Prevent double submission and show progress.
 3. On success, show a short toast and navigate or reset.
 4. On failure, keep the user's input and pass `errors[]` to the shared `applyServerErrors(form, errors)`.

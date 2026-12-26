@@ -2,7 +2,7 @@
 
 An internal product feedback board. Employees submit requests, vote and comment; admins triage and moderate.
 
-> **Status:** the API covers all user and admin features. The web app and deployment are not ready yet.
+> **Status:** the API covers all user and admin features. The web app has sign-in, navigation and themes, but its pages are still placeholders. Deployment is not ready yet.
 
 ## Structure
 
@@ -88,6 +88,10 @@ npm ci
 npm start
 ```
 
+Sign in with one of the demo accounts above. Use port 4200, because Keycloak and the API accept no other address for the web app.
+
+If the browser reports a CORS error during sign-in, try a private window. Extensions that change CORS headers cause this.
+
 ## Tests
 
 ```bash
@@ -106,6 +110,10 @@ npm test -- --watch=false
 ## What works
 
 - Both applications build, run and pass their tests.
+- The web app signs in and out through Keycloak, renews the session while it is used, and offers to sign in again when it ends.
+- The web app loads its startup data with one request, and offers a retry when that fails.
+- The web app works on phones and desktops, in light, dark and system themes. The chosen theme is saved in the account.
+- The admin area is hidden from other users, and its code is not downloaded for them.
 - The API validates its settings and all input, and returns every error in one shape.
 - Every API route requires a valid Keycloak token unless marked public, and admin routes require the admin role.
 - The first sign-in creates a local profile, following the registration policy.
@@ -129,7 +137,8 @@ npm test -- --watch=false
 
 - Deployment: only the infrastructure runs in Docker, not the API or the web app.
 - Invitations are not sent by email. The admin has to tell the person.
-- The frontend is not connected to the API.
+- The requests, profile and admin pages of the web app are placeholders.
+- The web app is in English only, although the account can store Arabic as the language.
 
 ## AI attribution
 
