@@ -7,8 +7,8 @@ The API comes first so the business logic is proven before any UI depends on it.
 | Phase | Focus | Status |
 |---|---|---|
 | 1 | Infrastructure | Done |
-| 2 | API foundation | In progress (steps 4-7 done) |
-| 3 | Admin features (API) | Not started |
+| 2 | API foundation | Done |
+| 3 | Admin features (API) | In progress (step 9 done) |
 | 4 | User features (API) | Not started |
 | 5 | API hardening | Not started |
 | 6 | Frontend | Not started |

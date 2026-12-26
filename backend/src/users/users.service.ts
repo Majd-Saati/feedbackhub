@@ -2,8 +2,8 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import type { AuthenticatedUser, Identity } from '../auth/authenticated-user';
 import { ApiErrorCode } from '../common/errors/api-error.dto';
 import { ApiException } from '../common/errors/api.exception';
+import { isUniqueViolation } from '../database/prisma-errors';
 import { PrismaService } from '../database/prisma.service';
-import { Prisma } from '../generated/prisma/client';
 import type { User } from '../generated/prisma/client';
 import { SettingsService } from '../settings/settings.service';
 import { CurrentUserDto } from './dto/current-user.dto';
@@ -83,7 +83,7 @@ export class UsersService {
       ]);
       return user;
     } catch (error) {
-      if (!isDuplicate(error)) throw error;
+      if (!isUniqueViolation(error)) throw error;
       return this.resolveDuplicate(identity);
     }
   }
@@ -103,11 +103,4 @@ export class UsersService {
       'This email already belongs to another account. Contact an admin.',
     );
   }
-}
-
-function isDuplicate(error: unknown): boolean {
-  return (
-    error instanceof Prisma.PrismaClientKnownRequestError &&
-    error.code === 'P2002'
-  );
 }

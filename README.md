@@ -96,7 +96,7 @@ npm test
 npm run test:e2e
 ```
 
-`test:e2e` needs the infrastructure running and the tables created. It signs its own test tokens, and removes the data it creates.
+`test:e2e` needs the infrastructure running. It uses a separate database, created automatically next to the local one, and signs its own test tokens.
 
 ```bash
 cd frontend
@@ -110,6 +110,7 @@ npm test -- --watch=false
 - Every API route requires a valid Keycloak token unless marked public, and admin routes require the admin role.
 - The first sign-in creates a local profile, following the registration policy.
 - One startup request, `GET /api/bootstrap`, returns the user, preferences, public settings, categories and statuses.
+- Admins can add, edit, reorder, retire, restore and delete categories and statuses, and choose the default status.
 - PostgreSQL, Keycloak and Mailpit start with one command.
 - The database schema and sample data are in place, with tests for the main data rules.
 - Keycloak supports email/password sign-in, registration with email confirmation, and optional Google sign-in (tested with a real Google account).

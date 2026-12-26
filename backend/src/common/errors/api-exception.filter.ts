@@ -57,6 +57,7 @@ function toApiError(exception: unknown): ApiErrorDto {
       status: exception.getStatus(),
       code: exception.code,
       message: exception.message,
+      errors: exception.fieldErrors,
     };
   }
   if (exception instanceof HttpException) {

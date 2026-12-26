@@ -15,6 +15,12 @@ export enum ApiErrorCode {
   EmailNotVerified = 'EMAIL_NOT_VERIFIED',
   EmailAlreadyUsed = 'EMAIL_ALREADY_USED',
   RegistrationNotAllowed = 'REGISTRATION_NOT_ALLOWED',
+  NameAlreadyUsed = 'NAME_ALREADY_USED',
+  InUse = 'IN_USE',
+  LastActiveCategory = 'LAST_ACTIVE_CATEGORY',
+  DefaultStatusRequired = 'DEFAULT_STATUS_REQUIRED',
+  StatusRetired = 'STATUS_RETIRED',
+  ListOutdated = 'LIST_OUTDATED',
 }
 
 export class FieldErrorDto {

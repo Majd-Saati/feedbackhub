@@ -248,6 +248,7 @@ Our development environment runs Node.js 22.14. Angular 21 and NestJS 11 avoid a
 | Voting | The key is user + request, so a second vote is impossible | None significant |
 | Vote and comment counts | Calculated when needed, so they are always correct | Slower on very large data; can be stored later |
 | Removing a category or status | Retired, not deleted, once it is in use | Retired values still exist in the table |
+| Keeping requests possible | One category always stays active, and the default status cannot be retired. Admins' changes are processed one at a time | A short wait when two admins act together |
 | Deleting a request | Permanent, with its votes and comments | Cannot be undone, and no longer counts toward the submission limit |
 | Deleting an account | Requests and comments stay as "Deleted user"; votes and personal data are removed | Some vote counts go down |
 | Application settings | Only changed values are stored; defaults live in code | Reading a setting needs both places |
