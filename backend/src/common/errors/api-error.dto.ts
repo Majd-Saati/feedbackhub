@@ -1,0 +1,38 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
+/** Stable codes that clients can rely on. Messages may change. */
+export enum ApiErrorCode {
+  BadRequest = 'BAD_REQUEST',
+  ValidationFailed = 'VALIDATION_FAILED',
+  Unauthenticated = 'UNAUTHENTICATED',
+  Forbidden = 'FORBIDDEN',
+  NotFound = 'NOT_FOUND',
+  Conflict = 'CONFLICT',
+  PayloadTooLarge = 'PAYLOAD_TOO_LARGE',
+  TooManyRequests = 'TOO_MANY_REQUESTS',
+  InternalError = 'INTERNAL_ERROR',
+  ServiceUnavailable = 'SERVICE_UNAVAILABLE',
+}
+
+export class FieldErrorDto {
+  @ApiProperty({ example: 'title' })
+  field!: string;
+
+  @ApiProperty({ example: 'Enter a title.' })
+  message!: string;
+}
+
+/** The body of every error response. */
+export class ApiErrorDto {
+  @ApiProperty({ example: 400 })
+  status!: number;
+
+  @ApiProperty({ enum: ApiErrorCode, enumName: 'ApiErrorCode' })
+  code!: ApiErrorCode;
+
+  @ApiProperty({ example: 'Some fields need your attention.' })
+  message!: string;
+
+  @ApiPropertyOptional({ type: [FieldErrorDto] })
+  errors?: FieldErrorDto[];
+}

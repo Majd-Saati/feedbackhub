@@ -2,7 +2,7 @@
 
 An internal product feedback board. Employees submit requests, vote and comment; admins triage and moderate.
 
-> **Status:** local infrastructure and database only. No product features are implemented yet.
+> **Status:** infrastructure, database and API foundation only. No product features are implemented yet.
 
 ## Structure
 
@@ -71,6 +71,13 @@ npm run db:seed
 npm run start:dev
 ```
 
+| Address | Purpose |
+|---|---|
+| http://localhost:3000/api/docs | Interactive API documentation (not available in production) |
+| http://localhost:3000/api/openapi.json | OpenAPI file |
+| http://localhost:3000/health/live | Is the process running? |
+| http://localhost:3000/health/ready | Can it reach the database? |
+
 `db:migrate` creates the tables. `db:seed` adds categories, statuses and sample content, and is safe to run again.
 
 Frontend, in a second terminal, at http://localhost:4200:
@@ -98,7 +105,8 @@ npm test -- --watch=false
 
 ## What works
 
-- Both starter applications build, run and pass their generated tests.
+- Both applications build, run and pass their tests.
+- The API validates its settings and all input, and returns every error in one shape.
 - PostgreSQL, Keycloak and Mailpit start with one command.
 - The database schema and sample data are in place, with tests for the main data rules.
 - Keycloak supports email/password sign-in, registration with email confirmation, and optional Google sign-in (tested with a real Google account).
@@ -106,7 +114,7 @@ npm test -- --watch=false
 ## What does not work yet
 
 - Product features and deployment.
-- The API does not use the database or Keycloak yet, and the frontend is not connected to the API.
+- The API does not check sign-in yet, and the frontend is not connected to it.
 
 ## AI attribution
 

@@ -1,0 +1,51 @@
+import { ValidationPipe } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import helmet from 'helmet';
+import { ApiExceptionFilter } from './common/errors/api-exception.filter';
+import { ValidationFailedException } from './common/validation/validation-failed.exception';
+import { Environment, NodeEnvironment } from './config/environment';
+
+/** Shared by the real server and the tests, so both behave the same. */
+export function configureApp(app: NestExpressApplication) {
+  const config = app.get<ConfigService<Environment, true>>(ConfigService);
+
+  app.use(helmet());
+  app.enableCors({ origin: config.get('WEB_ORIGIN', { infer: true }) });
+  app.enableShutdownHooks();
+  app.setGlobalPrefix('api', { exclude: ['health/live', 'health/ready'] });
+
+  app.useGlobalPipes(
+    new ValidationPipe({
+      transform: true,
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      stopAtFirstError: true,
+      exceptionFactory: (errors) =>
+        ValidationFailedException.fromValidationErrors(errors),
+    }),
+  );
+  app.useGlobalFilters(new ApiExceptionFilter());
+
+  if (config.get('NODE_ENV', { infer: true }) !== NodeEnvironment.Production) {
+    setUpApiDocs(app);
+  }
+}
+
+/** Interactive docs at /api/docs, and the OpenAPI file at /api/openapi.json. */
+function setUpApiDocs(app: NestExpressApplication) {
+  const document = SwaggerModule.createDocument(
+    app,
+    new DocumentBuilder()
+      .setTitle('FeedbackHub API')
+      .setDescription(
+        'Every error uses the same body: status, code, message and, for invalid input, a list of fields.',
+      )
+      .setVersion('1.0')
+      .build(),
+  );
+  SwaggerModule.setup('api/docs', app, document, {
+    jsonDocumentUrl: 'api/openapi.json',
+  });
+}
