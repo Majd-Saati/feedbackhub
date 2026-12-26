@@ -81,7 +81,7 @@ Already done: repository, Angular and NestJS starter projects, and initial decis
 
     Built in 6 parts, with one commit each:
 
-    - [ ] 1. Request list, with search, filters, sorting and pages
+    - [x] 1. Request list, with search, filters, sorting and pages
     - [ ] 2. Request details and voting
     - [ ] 3. Submit, edit and delete a request
     - [ ] 4. Comments

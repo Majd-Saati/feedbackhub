@@ -1,0 +1,96 @@
+<h1 class="text-2xl font-semibold">Requests</h1>
+
+<app-request-filters [query]="query()" [taxonomy]="taxonomy()" (changed)="applyFilters($event)" />
+
+@if (state().error) {
+  <app-load-failure
+    message="The requests could not be loaded. Check your connection and try again."
+    [isRetrying]="state().isLoading"
+    (retried)="retry()"
+  />
+} @else if (state().value; as page) {
+  <section
+    class="space-y-4 transition-opacity"
+    aria-label="Results"
+    [class.opacity-60]="state().isLoading"
+    [attr.aria-busy]="state().isLoading"
+  >
+    <div class="flex min-h-9 flex-wrap items-center gap-x-4 gap-y-1">
+      <p #summary class="text-sm text-muted-foreground" role="status" tabindex="-1">
+        {{ page.total }} {{ page.total === 1 ? 'request' : 'requests' }}
+      </p>
+      @if (isFiltered()) {
+        <a
+          hlmBtn
+          variant="ghost"
+          size="sm"
+          routerLink="."
+          [queryParams]="clearedParams()"
+          (click)="focusSummary()"
+        >
+          Clear filters
+        </a>
+      }
+    </div>
+
+    @if (page.items.length) {
+      <ul class="space-y-3">
+        @for (request of page.items; track request.id) {
+          <li>
+            <app-request-item
+              [request]="request"
+              [status]="startup.findStatus(request.statusId)"
+              [categoryName]="startup.findCategory(request.categoryId)?.name"
+            />
+          </li>
+        }
+      </ul>
+      <app-pager
+        [page]="page.page"
+        [pageSize]="page.pageSize"
+        [total]="page.total"
+        (followed)="focusSummary()"
+      />
+    } @else if (page.total) {
+      <hlm-empty>
+        <hlm-empty-header>
+          <h2 hlmEmptyTitle>This page is empty</h2>
+          <p hlmEmptyDescription>There are fewer requests than before.</p>
+        </hlm-empty-header>
+        <a
+          hlmBtn
+          variant="outline"
+          routerLink="."
+          queryParamsHandling="merge"
+          [queryParams]="{ page: null }"
+        >
+          Go to the first page
+        </a>
+      </hlm-empty>
+    } @else if (isFiltered()) {
+      <hlm-empty>
+        <hlm-empty-header>
+          <h2 hlmEmptyTitle>No results</h2>
+          <p hlmEmptyDescription>Try other words, or clear the filters.</p>
+        </hlm-empty-header>
+      </hlm-empty>
+    } @else {
+      <hlm-empty>
+        <hlm-empty-header>
+          <h2 hlmEmptyTitle>No requests yet</h2>
+          <p hlmEmptyDescription>Requests appear here once someone submits one.</p>
+        </hlm-empty-header>
+      </hlm-empty>
+    }
+  </section>
+} @else {
+  <div class="space-y-3" role="status">
+    <span class="sr-only">Loading requests…</span>
+    @for (placeholder of placeholders; track placeholder) {
+      <div class="space-y-3 rounded-lg border bg-card p-4" aria-hidden="true">
+        <hlm-skeleton class="h-5 w-3/4" />
+        <hlm-skeleton class="h-4 w-1/2" />
+      </div>
+    }
+  </div>
+}

@@ -1,11 +1,11 @@
 import { HttpClient, HttpContext } from '@angular/common/http';
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { readApiError } from '../errors/api-error';
 import { SKIP_ERROR_TOAST } from '../errors/error.interceptor';
 import { Theme, ThemeService } from '../theme/theme.service';
-import { Preferences, StartupData } from './startup.models';
+import { Category, Preferences, StartupData, Status } from './startup.models';
 
 export interface StartupFailure {
   message: string;
@@ -31,6 +31,12 @@ export class StartupStore {
   private markReady!: () => void;
 
   readonly data = this.loadedData.asReadonly();
+  /** For pages behind `authGuard`, which waits for the data. */
+  readonly loaded = computed(() => {
+    const data = this.loadedData();
+    if (!data) throw new Error('The startup data is not loaded yet.');
+    return data;
+  });
   /** Stays set while trying again, so the page does not jump. */
   readonly failure = this.lastFailure.asReadonly();
   readonly isLoading = this.loading.asReadonly();
@@ -41,6 +47,15 @@ export class StartupStore {
   load(): Promise<void> {
     this.currentLoad ??= this.request().finally(() => (this.currentLoad = undefined));
     return this.currentLoad;
+  }
+
+  /** Undefined for a category that an admin added after the app was opened. */
+  findCategory(id: string): Category | undefined {
+    return this.loaded().taxonomy.categories.find((category) => category.id === id);
+  }
+
+  findStatus(id: string): Status | undefined {
+    return this.loaded().taxonomy.statuses.find((status) => status.id === id);
   }
 
   /** Shows the theme at once, and goes back if the account cannot be updated. */

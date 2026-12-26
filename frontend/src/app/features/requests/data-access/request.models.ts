@@ -1,0 +1,38 @@
+import { RequestSort } from '../../../core/startup/startup.models';
+
+export interface Author {
+  id: string;
+  displayName: string;
+  avatarUrl: string | null;
+}
+
+export interface RequestSummary {
+  id: string;
+  title: string;
+  categoryId: string;
+  statusId: string;
+  isPinned: boolean;
+  author: Author;
+  voteCount: number;
+  hasVoted: boolean;
+  /** Approved comments only. */
+  commentCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Page<T> {
+  items: T[];
+  /** On all pages. */
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface RequestListQuery {
+  search?: string;
+  categoryId?: string;
+  statusId?: string;
+  sort: RequestSort;
+  page: number;
+}
