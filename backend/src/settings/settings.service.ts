@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
+import type { Prisma } from '../generated/prisma/client';
 import { settingDefinitions } from './setting-definitions';
 import type {
   SettingKey,
@@ -17,8 +18,11 @@ export class SettingsService {
   }
 
   /** Reads several settings with one query. */
-  async getMany<K extends SettingKey>(keys: K[]): Promise<SettingValues<K>> {
-    const rows = await this.prisma.appSetting.findMany({
+  async getMany<K extends SettingKey>(
+    keys: K[],
+    client: Prisma.TransactionClient = this.prisma,
+  ): Promise<SettingValues<K>> {
+    const rows = await client.appSetting.findMany({
       where: { key: { in: keys } },
       select: { key: true, value: true },
     });

@@ -289,6 +289,12 @@ Our development environment runs Node.js 22.14. Angular 21 and NestJS 11 avoid a
 - **Fast:** the API reads all parts in parallel.
 - **Limited exposure:** admin-only settings, such as allowed email domains, are not included.
 
+### Changing settings
+
+- A change applies from the next request, because the API reads settings from the database and does not cache them.
+- Combinations that would block everyone are refused: limiting registration to domains requires at least one domain.
+- Users can submit 5 requests within 24 hours by default. Admins can change the limit.
+
 ### Feature flag: voting
 
 Voting was chosen because switching it off has a visible effect. The API will enforce it, not only the interface.

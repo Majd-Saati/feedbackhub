@@ -15,6 +15,8 @@ export enum ApiErrorCode {
   EmailNotVerified = 'EMAIL_NOT_VERIFIED',
   EmailAlreadyUsed = 'EMAIL_ALREADY_USED',
   RegistrationNotAllowed = 'REGISTRATION_NOT_ALLOWED',
+  AlreadyInvited = 'ALREADY_INVITED',
+  AlreadyRegistered = 'ALREADY_REGISTERED',
   NameAlreadyUsed = 'NAME_ALREADY_USED',
   InUse = 'IN_USE',
   LastActiveCategory = 'LAST_ACTIVE_CATEGORY',

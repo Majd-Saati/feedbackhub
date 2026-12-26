@@ -31,6 +31,9 @@ describe('SettingsService', () => {
     ['features.voting', 'false'],
     ['features.voting', null],
     ['preferences.theme', 'BLUE'],
+    ['submissions.dailyLimit', 0],
+    ['submissions.dailyLimit', 2.5],
+    ['submissions.dailyLimit', '5'],
   ] as const)('rejects an invalid %s: %p', async (key, value) => {
     const { service } = createService([{ key, value }]);
     await expect(service.get(key)).rejects.toThrow('invalid');

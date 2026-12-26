@@ -1,5 +1,11 @@
 import { Module } from '@nestjs/common';
+import { AdminSettingsController } from './admin-settings.controller';
+import { AdminSettingsService } from './admin-settings.service';
 import { SettingsService } from './settings.service';
 
-@Module({ providers: [SettingsService], exports: [SettingsService] })
+@Module({
+  controllers: [AdminSettingsController],
+  providers: [SettingsService, AdminSettingsService],
+  exports: [SettingsService],
+})
 export class SettingsModule {}

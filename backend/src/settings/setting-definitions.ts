@@ -11,6 +11,8 @@ export enum Language {
   Arabic = 'ar',
 }
 
+export const MAX_DAILY_SUBMISSIONS = 100;
+
 interface SettingDefinition<T> {
   defaultValue: T;
   isValid: (value: unknown) => value is T;
@@ -34,6 +36,18 @@ function toggle(defaultValue: boolean): SettingDefinition<boolean> {
   };
 }
 
+function wholeNumber(
+  min: number,
+  max: number,
+  defaultValue: number,
+): SettingDefinition<number> {
+  return {
+    defaultValue,
+    isValid: (value): value is number =>
+      Number.isInteger(value) && Number(value) >= min && Number(value) <= max,
+  };
+}
+
 function textList(defaultValue: string[]): SettingDefinition<string[]> {
   return {
     defaultValue,
@@ -50,6 +64,7 @@ export const settingDefinitions = {
   ),
   'registration.allowedDomains': textList([]),
   'comments.requireApproval': toggle(false),
+  'submissions.dailyLimit': wholeNumber(1, MAX_DAILY_SUBMISSIONS, 5),
   'features.voting': toggle(true),
   // Used for people who have not chosen their own value.
   'preferences.theme': oneOf<Theme>(Theme, Theme.SYSTEM),
@@ -63,6 +78,7 @@ export const settingDefinitions = {
 
 type Definitions = typeof settingDefinitions;
 export type SettingKey = keyof Definitions;
+export const settingKeys = Object.keys(settingDefinitions) as SettingKey[];
 export type SettingValue<K extends SettingKey> = Definitions[K]['defaultValue'];
 export type SettingValues<K extends SettingKey> = {
   [Key in K]: SettingValue<Key>;

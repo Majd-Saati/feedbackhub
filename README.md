@@ -113,6 +113,7 @@ npm test -- --watch=false
 - Admins can add, edit, reorder, retire, restore and delete categories and statuses, and choose the default status.
 - Admins can change the status of a request, and pin or unpin it.
 - Admins can review pending comments, approve or delete them, and delete any request.
+- Admins can change the application settings, and invite people by email address.
 - PostgreSQL, Keycloak and Mailpit start with one command.
 - The database schema and sample data are in place, with tests for the main data rules.
 - Keycloak supports email/password sign-in, registration with email confirmation, and optional Google sign-in (tested with a real Google account).
@@ -120,7 +121,9 @@ npm test -- --watch=false
 ## What does not work yet
 
 - Product features and deployment.
-- Settings and preferences are read, but cannot be changed through the API yet. Code defaults apply.
+- Users cannot change their preferences through the API yet.
+- The submission limit and comment approval can be set, but nothing applies them yet.
+- Invitations are not sent by email. The admin has to tell the person.
 - The voting switch is reported to the client, but there is no voting yet.
 - The frontend is not connected to the API.
 
