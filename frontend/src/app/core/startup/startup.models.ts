@@ -18,6 +18,12 @@ export interface CurrentUser {
 
 export type RequestSort = 'NEWEST' | 'MOST_VOTED' | 'RECENTLY_UPDATED';
 
+export const sortLabels: Record<RequestSort, string> = {
+  NEWEST: 'Newest',
+  MOST_VOTED: 'Most voted',
+  RECENTLY_UPDATED: 'Recently updated',
+};
+
 export interface Preferences {
   theme: Theme;
   language: 'en' | 'ar';
@@ -28,6 +34,13 @@ export interface Preferences {
   /** Chosen by the user. The others follow the application default. */
   customized: ('theme' | 'language' | 'defaultSort' | 'notifyOnComment')[];
 }
+
+/** Null means "follow the application default" or "no filter". */
+export type PreferenceChanges = {
+  [Name in Exclude<keyof Preferences, 'customized'>]?: Preferences[Name] | null;
+};
+
+export type ProfileChanges = Partial<Pick<CurrentUser, 'displayName' | 'avatarUrl'>>;
 
 export interface PublicSettings {
   commentsRequireApproval: boolean;

@@ -5,7 +5,15 @@ import { environment } from '../../../environments/environment';
 import { readApiError } from '../errors/api-error';
 import { SKIP_ERROR_TOAST } from '../errors/error.interceptor';
 import { Theme, ThemeService } from '../theme/theme.service';
-import { Category, Preferences, StartupData, Status } from './startup.models';
+import {
+  Category,
+  CurrentUser,
+  PreferenceChanges,
+  Preferences,
+  ProfileChanges,
+  StartupData,
+  Status,
+} from './startup.models';
 
 export interface StartupFailure {
   message: string;
@@ -64,14 +72,34 @@ export class StartupStore {
     if (theme === previous) return;
     this.theme.use(theme);
     try {
-      const preferences = await firstValueFrom(
-        this.http.patch<Preferences>(`${environment.apiUrl}/users/me/preferences`, { theme }),
-      );
-      this.loadedData.update((data) => data && { ...data, preferences });
+      await this.patchPreferences({ theme });
     } catch {
       // The interceptor explains the error. A newer choice stays.
       if (this.theme.theme() === theme) this.theme.use(previous);
     }
+  }
+
+  /** Rejects on failure, so the form can show the errors. */
+  async savePreferences(changes: PreferenceChanges): Promise<Preferences> {
+    const preferences = await this.patchPreferences(changes);
+    this.theme.use(preferences.theme);
+    return preferences;
+  }
+
+  async saveProfile(changes: ProfileChanges): Promise<CurrentUser> {
+    const user = await firstValueFrom(
+      this.http.patch<CurrentUser>(`${environment.apiUrl}/users/me`, changes),
+    );
+    this.loadedData.update((data) => data && { ...data, user });
+    return user;
+  }
+
+  private async patchPreferences(changes: PreferenceChanges): Promise<Preferences> {
+    const preferences = await firstValueFrom(
+      this.http.patch<Preferences>(`${environment.apiUrl}/users/me/preferences`, changes),
+    );
+    this.loadedData.update((data) => data && { ...data, preferences });
+    return preferences;
   }
 
   private async request(): Promise<void> {

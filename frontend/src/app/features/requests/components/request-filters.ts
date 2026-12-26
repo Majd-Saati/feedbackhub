@@ -11,10 +11,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { debounceTime, merge, map } from 'rxjs';
-import { RequestSort, Taxonomy } from '../../../core/startup/startup.models';
+import { RequestSort, Taxonomy, sortLabels } from '../../../core/startup/startup.models';
 import { SelectField, SelectOption } from '../../../shared/forms/select-field';
 import { TextField } from '../../../shared/forms/text-field';
-import { MAX_SEARCH_LENGTH, sortLabels } from '../data-access/request-list-query';
+import { MAX_SEARCH_LENGTH } from '../data-access/request-list-query';
 import { isSameQuery } from '../data-access/request-list.store';
 import { RequestListQuery } from '../data-access/request.models';
 

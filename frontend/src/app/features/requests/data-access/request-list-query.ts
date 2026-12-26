@@ -1,16 +1,15 @@
 import { ParamMap, Params } from '@angular/router';
-import { Preferences, RequestSort, Taxonomy } from '../../../core/startup/startup.models';
+import {
+  Preferences,
+  RequestSort,
+  Taxonomy,
+  sortLabels,
+} from '../../../core/startup/startup.models';
 import { RequestListQuery } from './request.models';
 
 // The same limits as the API.
 export const MAX_SEARCH_LENGTH = 100;
 const MAX_PAGE = 10_000;
-
-export const sortLabels: Record<RequestSort, string> = {
-  NEWEST: 'Newest',
-  MOST_VOTED: 'Most voted',
-  RECENTLY_UPDATED: 'Recently updated',
-};
 
 /** Reads the list's state from the address. Anything invalid is ignored. */
 export function parseListQuery(params: ParamMap, taxonomy: Taxonomy): RequestListQuery {
