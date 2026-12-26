@@ -1,4 +1,22 @@
-<main class="p-6">
+<main class="space-y-4 p-6">
   <h1 class="text-2xl font-semibold">FeedbackHub</h1>
+  @switch (status()) {
+    @case ('signed-in') {
+      <p>You are signed in.</p>
+      <button hlmBtn variant="outline" type="button" (click)="signOut()">Sign out</button>
+    }
+    @case ('failed') {
+      <p role="alert">Sign-in could not be completed. Please try again.</p>
+      <button hlmBtn type="button" (click)="signIn()">Sign in</button>
+    }
+    @case ('expired') {
+      <p role="alert">Your session has ended.</p>
+      <button hlmBtn type="button" (click)="signIn()">Sign in again</button>
+    }
+    @default {
+      <p>Sign in to continue.</p>
+      <button hlmBtn type="button" (click)="signIn()">Sign in</button>
+    }
+  }
 </main>
 <router-outlet />

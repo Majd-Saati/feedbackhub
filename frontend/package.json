@@ -24,6 +24,7 @@
     "@spartan-ng/brain": "1.11.3",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
+    "keycloak-js": "^26.2.5",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

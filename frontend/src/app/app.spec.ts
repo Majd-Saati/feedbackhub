@@ -1,11 +1,30 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { App } from './app';
+import { AuthService, SessionStatus } from './core/auth/auth.service';
 
 describe('App', () => {
-  it('shows the product name', async () => {
+  const auth = { status: signal<SessionStatus>('signed-out'), signIn: vi.fn(), signOut: vi.fn() };
+
+  const showWith = async (status: SessionStatus) => {
+    auth.status.set(status);
+    TestBed.configureTestingModule({ providers: [{ provide: AuthService, useValue: auth }] });
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
-    const page = fixture.nativeElement as HTMLElement;
-    expect(page.querySelector('h1')?.textContent).toBe('FeedbackHub');
+    return (fixture.nativeElement as HTMLElement).querySelector('button')!;
+  };
+
+  it.each<[SessionStatus, string]>([
+    ['signed-out', 'Sign in'],
+    ['failed', 'Sign in'],
+    ['expired', 'Sign in again'],
+    ['signed-in', 'Sign out'],
+  ])('offers the right action when %s', async (status, label) => {
+    expect((await showWith(status)).textContent).toBe(label);
+  });
+
+  it('returns to the current page after sign-in', async () => {
+    (await showWith('signed-out')).click();
+    expect(auth.signIn).toHaveBeenCalledWith('/');
   });
 });
