@@ -1,9 +1,15 @@
 import { Module } from '@nestjs/common';
+import { SettingsModule } from '../settings/settings.module';
+import { UsersModule } from '../users/users.module';
 import { CommentCountsService } from './comment-counts.service';
 import { CommentModerationService } from './comment-moderation.service';
+import { CommentsController } from './comments.controller';
+import { CommentsService } from './comments.service';
 
 @Module({
-  providers: [CommentModerationService, CommentCountsService],
+  imports: [SettingsModule, UsersModule],
+  controllers: [CommentsController],
+  providers: [CommentsService, CommentModerationService, CommentCountsService],
   exports: [CommentModerationService, CommentCountsService],
 })
 export class CommentsModule {}
