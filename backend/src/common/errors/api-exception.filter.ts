@@ -11,6 +11,7 @@ import { Prisma } from '../../generated/prisma/client';
 import { ValidationFailedException } from '../validation/validation-failed.exception';
 import { ApiErrorCode, ApiErrorDto } from './api-error.dto';
 import { ApiException } from './api.exception';
+import { describeError } from './describe-error';
 
 const codesByStatus: Partial<Record<number, ApiErrorCode>> = {
   [HttpStatus.UNAUTHORIZED]: ApiErrorCode.Unauthenticated,
@@ -32,9 +33,7 @@ export class ApiExceptionFilter implements ExceptionFilter {
     const error = toApiError(exception);
 
     if (error.status >= 500) {
-      this.logger.error(
-        exception instanceof Error ? exception.stack : String(exception),
-      );
+      this.logger.error(describeError(exception));
     }
     if (error.status === Number(HttpStatus.UNAUTHORIZED)) {
       response.setHeader('WWW-Authenticate', 'Bearer');
