@@ -18,6 +18,7 @@ export enum ApiErrorCode {
   AlreadyInvited = 'ALREADY_INVITED',
   AlreadyRegistered = 'ALREADY_REGISTERED',
   SubmissionLimitReached = 'SUBMISSION_LIMIT_REACHED',
+  VotingDisabled = 'VOTING_DISABLED',
   NameAlreadyUsed = 'NAME_ALREADY_USED',
   InUse = 'IN_USE',
   LastActiveCategory = 'LAST_ACTIVE_CATEGORY',

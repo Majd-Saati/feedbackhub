@@ -8,11 +8,18 @@ import { RequestReaderService } from './request-reader.service';
 import { RequestsController } from './requests.controller';
 import { RequestsService } from './requests.service';
 import { TriageService } from './triage.service';
+import { VotesController } from './votes.controller';
+import { VotesService } from './votes.service';
 
 @Module({
   imports: [CommentsModule, SettingsModule, TaxonomyModule, UsersModule],
-  controllers: [RequestsController, AdminRequestsController],
-  providers: [RequestReaderService, RequestsService, TriageService],
+  controllers: [RequestsController, VotesController, AdminRequestsController],
+  providers: [
+    RequestReaderService,
+    RequestsService,
+    TriageService,
+    VotesService,
+  ],
   exports: [RequestsService],
 })
 export class RequestsModule {}
