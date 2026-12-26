@@ -14,7 +14,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { NotificationService } from '../../../core/notifications/notification.service';
 import { Category } from '../../../core/startup/startup.models';
 import { SelectField } from '../../../shared/forms/select-field';
-import { submitForm } from '../../../shared/forms/submit-form';
+import { submitForm } from '../../../core/errors/submit-form';
 import { TextField } from '../../../shared/forms/text-field';
 import { TextareaField } from '../../../shared/forms/textarea-field';
 import { ValidSubmit } from '../../../shared/forms/valid-submit';

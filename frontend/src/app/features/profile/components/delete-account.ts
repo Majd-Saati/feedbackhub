@@ -1,9 +1,8 @@
-import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, output, signal } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { firstValueFrom } from 'rxjs';
-import { environment } from '../../../../environments/environment';
 import { ConfirmService } from '../../../shared/ui/confirm/confirm.service';
+import { AccountApi } from '../data-access/account.api';
 
 @Component({
   selector: 'app-delete-account',
@@ -27,7 +26,7 @@ import { ConfirmService } from '../../../shared/ui/confirm/confirm.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DeleteAccount {
-  private readonly http = inject(HttpClient);
+  private readonly api = inject(AccountApi);
   private readonly confirm = inject(ConfirmService);
 
   readonly deleted = output();
@@ -44,7 +43,7 @@ export class DeleteAccount {
     if (!isConfirmed) return;
     this.isDeleting.set(true);
     try {
-      await firstValueFrom(this.http.delete<void>(`${environment.apiUrl}/users/me`));
+      await firstValueFrom(this.api.remove());
       this.deleted.emit();
     } catch {
       // The interceptor explains the error.

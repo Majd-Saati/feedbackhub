@@ -13,7 +13,7 @@
           @if (editingId() === comment.id) {
             <app-comment-form
               isEditing
-              label="Edit your comment"
+              label="Your comment"
               submitLabel="Save comment"
               [hint]="approvalHint()"
               [initialBody]="comment.body"
@@ -47,7 +47,7 @@
     <p class="text-muted-foreground">No comments yet.</p>
   }
   <app-comment-form
-    label="Add a comment"
+    label="Your comment"
     submitLabel="Add comment"
     [hint]="approvalHint()"
     [save]="add"

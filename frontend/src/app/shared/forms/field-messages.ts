@@ -13,6 +13,9 @@ import { switchMap } from 'rxjs';
 function showOneErrorAtATime(): ValdemortConfig {
   const config = new ValdemortConfig();
   config.displayMode = DisplayMode.ONE;
+  // By default, a form that was sent once shows errors even after a reset. An invalid submit
+  // touches every field, so this is enough.
+  config.shouldDisplayErrors = (control) => control.touched;
   return config;
 }
 

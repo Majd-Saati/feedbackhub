@@ -1,6 +1,6 @@
 import { FormGroup } from '@angular/forms';
-import { readApiError } from '../../core/errors/api-error';
-import { applyServerErrors } from './server-errors';
+import { readApiError } from './api-error';
+import { applyServerErrors } from '../../shared/forms/server-errors';
 
 /**
  * Runs a request for a form and shows its field errors next to the fields. The interceptor

@@ -19,7 +19,7 @@ import { StartupStore } from '../../../core/startup/startup.store';
 import { Theme } from '../../../core/theme/theme.service';
 import { CheckboxField } from '../../../shared/forms/checkbox-field';
 import { SelectField, SelectOption } from '../../../shared/forms/select-field';
-import { submitForm } from '../../../shared/forms/submit-form';
+import { submitForm } from '../../../core/errors/submit-form';
 import { ValidSubmit } from '../../../shared/forms/valid-submit';
 import { WarnUnsaved } from '../../../shared/forms/warn-unsaved';
 

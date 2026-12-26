@@ -3,7 +3,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { NotificationService } from '../../../core/notifications/notification.service';
 import { StartupStore } from '../../../core/startup/startup.store';
-import { submitForm } from '../../../shared/forms/submit-form';
+import { submitForm } from '../../../core/errors/submit-form';
 import { TextField } from '../../../shared/forms/text-field';
 import { ValidSubmit } from '../../../shared/forms/valid-submit';
 import { WarnUnsaved } from '../../../shared/forms/warn-unsaved';

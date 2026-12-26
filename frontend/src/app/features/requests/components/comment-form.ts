@@ -13,7 +13,7 @@ import {
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { NotificationService } from '../../../core/notifications/notification.service';
-import { submitForm } from '../../../shared/forms/submit-form';
+import { submitForm } from '../../../core/errors/submit-form';
 import { TextareaField } from '../../../shared/forms/textarea-field';
 import { ValidSubmit } from '../../../shared/forms/valid-submit';
 import { WarnUnsaved } from '../../../shared/forms/warn-unsaved';

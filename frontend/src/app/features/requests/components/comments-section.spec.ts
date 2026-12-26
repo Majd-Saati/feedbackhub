@@ -95,6 +95,8 @@ describe('CommentsSection', () => {
       'Your comment is waiting for approval.',
     );
     expect(page.query<HTMLTextAreaElement>('textarea')!.value).toBe('');
+    // The empty form is ready for another comment, not a mistake.
+    expect(page.text()).not.toContain('is required');
   });
 
   it('lets only the author edit, and returns the focus', async () => {
