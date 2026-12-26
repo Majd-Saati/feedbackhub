@@ -32,6 +32,17 @@ export interface VoteResult {
   hasVoted: boolean;
 }
 
+export interface Comment {
+  id: string;
+  body: string;
+  author: Author;
+  /** While false, only the author and admins see it. */
+  isApproved: boolean;
+  isEdited: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface Page<T> {
   items: T[];
   /** On all pages. */

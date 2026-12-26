@@ -7,6 +7,7 @@ import {
   inject,
   input,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
@@ -16,8 +17,10 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { toPageTitle } from '../../../core/layout/app-title.strategy';
 import { NotificationService } from '../../../core/notifications/notification.service';
 import { StartupStore } from '../../../core/startup/startup.store';
+import { HasUnsavedChanges } from '../../../shared/forms/unsaved-changes.guard';
 import { ConfirmService } from '../../../shared/ui/confirm/confirm.service';
 import { UserAvatar } from '../../../shared/ui/user-avatar/user-avatar';
+import { CommentsSection } from '../components/comments-section';
 import { RequestLoadState } from '../components/request-load-state';
 import { StatusBadge } from '../components/status-badge';
 import { VoteControl } from '../components/vote-control';
@@ -28,6 +31,7 @@ import { RequestListStore } from '../data-access/request-list.store';
 @Component({
   selector: 'app-request-page',
   imports: [
+    CommentsSection,
     DatePipe,
     HlmButtonImports,
     NgIcon,
@@ -42,10 +46,13 @@ import { RequestListStore } from '../data-access/request-list.store';
   host: { class: 'block max-w-3xl space-y-6' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class RequestPage {
+export class RequestPage implements HasUnsavedChanges {
   private readonly router = inject(Router);
   private readonly confirm = inject(ConfirmService);
   private readonly notifications = inject(NotificationService);
+
+  private readonly comments = viewChild(CommentsSection);
+  private isDeleted = false;
 
   /** From the address. */
   readonly id = input.required<string>();
@@ -74,6 +81,10 @@ export class RequestPage {
     });
   }
 
+  hasUnsavedChanges(): boolean {
+    return !this.isDeleted && (this.comments()?.hasUnsavedChanges() ?? false);
+  }
+
   protected async remove(): Promise<void> {
     const isConfirmed = await this.confirm.ask({
       title: 'Delete this request?',
@@ -81,6 +92,7 @@ export class RequestPage {
       confirmLabel: 'Delete request',
     });
     if (!isConfirmed || !(await this.store.remove())) return;
+    this.isDeleted = true;
     this.notifications.success('Your request was deleted.');
     void this.router.navigate(['/requests'], { queryParams: this.listParams, replaceUrl: true });
   }

@@ -48,6 +48,7 @@
       </div>
     }
   </article>
+  <app-comments-section [requestId]="request.id" />
 } @else {
   <app-request-load-state [store]="store" (retried)="store.load(id())" />
 }

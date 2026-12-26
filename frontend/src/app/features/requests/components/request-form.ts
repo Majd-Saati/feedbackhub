@@ -18,6 +18,7 @@ import { submitForm } from '../../../shared/forms/submit-form';
 import { TextField } from '../../../shared/forms/text-field';
 import { TextareaField } from '../../../shared/forms/textarea-field';
 import { ValidSubmit } from '../../../shared/forms/valid-submit';
+import { WarnUnsaved } from '../../../shared/forms/warn-unsaved';
 import { RequestDetails, RequestInput } from '../data-access/request.models';
 
 // The same limits as the API.
@@ -35,9 +36,10 @@ const MAX_DESCRIPTION_LENGTH = 5000;
     TextField,
     TextareaField,
     ValidSubmit,
+    WarnUnsaved,
   ],
   template: `
-    <form class="space-y-4" [formGroup]="form" (appValidSubmit)="submit()">
+    <form class="space-y-4" appWarnUnsaved [formGroup]="form" (appValidSubmit)="submit()">
       <app-text-field label="Title" [control]="form.controls.title" />
       <app-select-field
         label="Category"
@@ -58,7 +60,7 @@ const MAX_DESCRIPTION_LENGTH = 5000;
       </div>
     </form>
   `,
-  host: { class: 'block', '(window:beforeunload)': 'warnBeforeClosing($event)' },
+  host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RequestForm implements OnInit {
@@ -118,9 +120,5 @@ export class RequestForm implements OnInit {
     if (!request) return;
     this.isDone = true;
     this.saved.emit(request);
-  }
-
-  protected warnBeforeClosing(event: BeforeUnloadEvent): void {
-    if (this.hasUnsavedChanges()) event.preventDefault();
   }
 }

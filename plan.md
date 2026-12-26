@@ -84,7 +84,7 @@ Already done: repository, Angular and NestJS starter projects, and initial decis
     - [x] 1. Request list, with search, filters, sorting and pages
     - [x] 2. Request details and voting
     - [x] 3. Submit, edit and delete a request
-    - [ ] 4. Comments
+    - [x] 4. Comments
     - [ ] 5. Profile, preferences and account deletion
     - [ ] 6. Documentation and a full browser check
 

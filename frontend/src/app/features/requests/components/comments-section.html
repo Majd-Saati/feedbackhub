@@ -1,0 +1,68 @@
+<h2 #heading class="text-lg font-semibold" tabindex="-1">
+  Comments
+  @if (store.comments()) {
+    ({{ store.total() }})
+  }
+</h2>
+
+@if (store.comments(); as comments) {
+  @if (comments.length) {
+    <ul class="space-y-6">
+      @for (comment of comments; track comment.id) {
+        <li>
+          @if (editingId() === comment.id) {
+            <app-comment-form
+              isEditing
+              label="Edit your comment"
+              submitLabel="Save comment"
+              [hint]="approvalHint()"
+              [initialBody]="comment.body"
+              [save]="updateOf(comment.id)"
+              (saved)="closeEditor(comment.id); announceSaved($event)"
+              (cancelled)="closeEditor(comment.id)"
+            />
+          } @else {
+            <app-comment-item
+              [comment]="comment"
+              [isOwn]="comment.author.id === userId()"
+              (edited)="editingId.set(comment.id)"
+              (removed)="remove(comment.id)"
+            />
+          }
+        </li>
+      }
+    </ul>
+    @if (store.hasMore()) {
+      <button
+        hlmBtn
+        variant="outline"
+        type="button"
+        [attr.aria-disabled]="store.isLoading()"
+        (click)="store.loadMore()"
+      >
+        {{ store.isLoading() ? 'Loading…' : 'Show more comments' }}
+      </button>
+    }
+  } @else {
+    <p class="text-muted-foreground">No comments yet.</p>
+  }
+  <app-comment-form
+    label="Add a comment"
+    submitLabel="Add comment"
+    [hint]="approvalHint()"
+    [save]="add"
+    (saved)="announceSaved($event)"
+  />
+} @else if (store.hasFailed()) {
+  <app-load-failure
+    message="The comments could not be loaded."
+    [isRetrying]="store.isLoading()"
+    (retried)="store.loadMore()"
+  />
+} @else {
+  <div class="space-y-3" role="status">
+    <span class="sr-only">Loading comments…</span>
+    <hlm-skeleton class="h-5 w-1/3" />
+    <hlm-skeleton class="h-12" />
+  </div>
+}

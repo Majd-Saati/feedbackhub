@@ -26,6 +26,7 @@ export const requestRoutes: Routes = [
   {
     path: ':id',
     title: 'Request',
+    canDeactivate: [unsavedChangesGuard],
     loadComponent: () => import('./pages/request-page').then((m) => m.RequestPage),
   },
 ];
