@@ -169,9 +169,9 @@ Add a message there for each new validator. A field shows one error at a time, a
 
 ### Submitting
 1. Use `<form [formGroup]="form" (appValidSubmit)="save()">` instead of `(ngSubmit)`. It runs only when the form is valid. Otherwise it shows every error and focuses the first invalid field.
-2. Prevent double submission and show progress.
+2. Prevent double submission and show progress. Add `appWarnUnsaved` to the form, and `unsavedChangesGuard` to the route.
 3. On success, show a short toast and navigate or reset.
-4. On failure, keep the user's input and pass `errors[]` to the shared `applyServerErrors(form, errors)`.
+4. Send through `submitForm` from `core/errors`. On failure it keeps the user's input and passes `errors[]` to the shared `applyServerErrors(form, errors)`.
 
 `applyServerErrors` finds each control by `field`, sets `{ server: message }` and marks it touched. It returns errors that match no control, and the caller must display them. Editing a field clears its server error.
 
@@ -182,7 +182,8 @@ Client validation mirrors the API limits but never replaces them.
 - Debounce search and cancel old requests with `switchMap`.
 - Track `@for` by ID, and paginate on the server.
 - Load startup data with the single startup request.
-- Every data view handles loading, empty, error and success.
+- Every data view handles loading, empty, error and success. Use `toLoadable` from `core/http` and `app-load-failure`.
+- Ask before deleting with `ConfirmService` from `shared/ui/confirm`.
 - Optimistic updates, such as votes, roll back on failure.
 
 ## Tests (Vitest)

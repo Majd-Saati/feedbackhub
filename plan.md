@@ -86,7 +86,7 @@ Already done: repository, Angular and NestJS starter projects, and initial decis
     - [x] 3. Submit, edit and delete a request
     - [x] 4. Comments
     - [x] 5. Profile, preferences and account deletion
-    - [ ] 6. Documentation and a full browser check
+    - [x] 6. Documentation and a full browser check
 
 24. Build the admin screens.
 25. Review keyboard access, mobile layout, and loading, empty and error states.

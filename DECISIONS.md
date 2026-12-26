@@ -19,6 +19,7 @@ Each section starts with the **decision**, followed by its context, the options,
 | [11](#11-security-review) | Security | Permissions tested for every route | A forgotten rule fails a test |
 | [12](#12-ui-stack-tailwind-css-and-spartan-ui) | UI stack | Tailwind CSS and Spartan UI | Ready components whose code we own |
 | [13](#13-web-app-foundation) | Web app foundation | `keycloak-js`, tokens in memory | Small, official and hard to leak |
+| [14](#14-user-screens) | User screens | State in the address, forms that keep text | Links work, and nothing is lost by accident |
 
 All decisions are agreed, but not all are implemented yet. See the [README](README.md) for current status.
 
@@ -434,3 +435,29 @@ Voting was chosen because switching it off has a visible effect. The API refuses
 - `keycloak-js` needs HTTPS everywhere except on `localhost`.
 - The addresses of the API and Keycloak are fixed when the app is built. Deployment needs a build for each environment, or a settings file loaded at startup.
 - The first download is about 460 kB (127 kB compressed). Pages are loaded separately, and the build warns above 500 kB.
+
+---
+
+## 14. User screens
+
+> **Decision:** The address holds the state of the request list, and no action loses the user's text without asking.
+
+**Context:** People share links, press Back, and write long texts on unreliable connections.
+
+### Main choices
+
+| Topic | Choice | Trade-off |
+|---|---|---|
+| Request list | Search, filters, sorting and page are in the address | The address is longer |
+| Saved filters | Apply when the list is opened from the menu. **Clear filters** shows everything | A saved filter can hide new requests, so the filters are always visible |
+| Filters | One category and one status at a time, although the API accepts several | Comparing two categories takes two searches |
+| Returning to the list | Shows the last result at once, then refreshes it | It can be out of date for a moment |
+| Voting | Shown at once, and undone if the API refuses | The count can change twice |
+| Comments | **Show more** instead of page numbers, because a discussion reads from top to bottom | Long discussions need several clicks |
+| Deleting | Always asks first, and the safe button has the focus | One more step |
+| Preferences | Only changed ones are sent, so the others keep following the application default | The value of the default is shown only while the user follows it |
+
+### Trade-offs
+
+- Categories, statuses and settings are loaded once at startup, so changes by an admin appear after a reload. The API still refuses anything that is no longer allowed.
+- Text is kept while the page is open, but not after a reload. The browser warns first.

@@ -2,7 +2,7 @@
 
 An internal product feedback board. Employees submit requests, vote and comment; admins triage and moderate.
 
-> **Status:** the API covers all user and admin features. The web app has sign-in, navigation and themes, but its pages are still placeholders. Deployment is not ready yet.
+> **Status:** the API covers all user and admin features. The web app covers all user features. Its admin pages and deployment are not ready yet.
 
 ## Structure
 
@@ -113,6 +113,9 @@ npm test -- --watch=false
 - The web app signs in and out through Keycloak, renews the session while it is used, and offers to sign in again when it ends.
 - The web app loads its startup data with one request, and offers a retry when that fails.
 - The web app works on phones and desktops, in light, dark and system themes. The chosen theme is saved in the account.
+- In the web app, users can search, filter, sort and page through requests, and share the result as a link.
+- They can submit, edit and delete their own requests, vote, and comment. The app asks before unsaved text is lost and before anything is deleted.
+- They can change their name, avatar and preferences, and delete their account.
 - The admin area is hidden from other users, and its code is not downloaded for them.
 - The API validates its settings and all input, and returns every error in one shape.
 - Every API route requires a valid Keycloak token unless marked public, and admin routes require the admin role.
@@ -137,8 +140,8 @@ npm test -- --watch=false
 
 - Deployment: only the infrastructure runs in Docker, not the API or the web app.
 - Invitations are not sent by email. The admin has to tell the person.
-- The requests, profile and admin pages of the web app are placeholders.
-- The web app is in English only, although the account can store Arabic as the language.
+- The admin pages of the web app are placeholders. Admins can use the API meanwhile.
+- The web app is in English only, although the account can store Arabic, which is used for emails.
 
 ## AI attribution
 
