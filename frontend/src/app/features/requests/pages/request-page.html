@@ -1,0 +1,63 @@
+<a
+  class="inline-flex items-center text-sm font-medium text-primary underline-offset-4 hover:underline pointer-coarse:min-h-11"
+  routerLink="/requests"
+  [queryParams]="listParams"
+>
+  Back to requests
+</a>
+
+@if (store.request(); as request) {
+  <article class="space-y-6">
+    <header class="space-y-3">
+      <h1 class="text-2xl font-semibold wrap-anywhere">{{ request.title }}</h1>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        @if (request.isPinned) {
+          <span class="flex items-center gap-1 font-medium text-primary">
+            <ng-icon aria-hidden="true" name="lucidePin" />
+            Pinned
+          </span>
+        }
+        @if (startup.findStatus(request.statusId); as status) {
+          <app-status-badge [status]="status" />
+        }
+        <span class="min-w-0 wrap-anywhere">
+          {{ startup.findCategory(request.categoryId)?.name }}
+        </span>
+      </div>
+      <div class="flex items-center gap-3">
+        <app-user-avatar [user]="request.author" />
+        <div class="min-w-0 text-sm">
+          <p class="font-medium wrap-anywhere">{{ request.author.displayName }}</p>
+          <p class="text-xs text-muted-foreground">
+            <time [attr.datetime]="request.createdAt">{{ request.createdAt | date }}</time>
+          </p>
+        </div>
+      </div>
+    </header>
+    <p class="wrap-anywhere whitespace-pre-wrap">{{ request.description }}</p>
+    <app-vote-control
+      [count]="request.voteCount"
+      [hasVoted]="request.hasVoted"
+      [isEnabled]="isVotingEnabled()"
+      (toggled)="store.toggleVote()"
+    />
+  </article>
+} @else if (store.isMissing()) {
+  <div class="space-y-2">
+    <h1 class="text-2xl font-semibold">Request not found</h1>
+    <p>This request does not exist, or it was deleted.</p>
+  </div>
+} @else if (store.hasFailed()) {
+  <app-load-failure
+    message="The request could not be loaded. Check your connection and try again."
+    [isRetrying]="store.isLoading()"
+    (retried)="store.load(id())"
+  />
+} @else {
+  <div class="space-y-4" role="status">
+    <span class="sr-only">Loading the request…</span>
+    <hlm-skeleton class="h-7 w-3/4" />
+    <hlm-skeleton class="h-5 w-1/2" />
+    <hlm-skeleton class="h-24" />
+  </div>
+}

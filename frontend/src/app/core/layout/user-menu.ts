@@ -1,15 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideLogOut, lucideUser } from '@ng-icons/lucide';
-import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
+import { UserAvatar } from '../../shared/ui/user-avatar/user-avatar';
 import { CurrentUser } from '../startup/startup.models';
 
 @Component({
   selector: 'app-user-menu',
-  imports: [HlmAvatarImports, HlmButtonImports, HlmDropdownMenuImports, NgIcon, RouterLink],
+  imports: [HlmButtonImports, HlmDropdownMenuImports, NgIcon, RouterLink, UserAvatar],
   providers: [provideIcons({ lucideLogOut, lucideUser })],
   template: `
     <button
@@ -22,12 +22,7 @@ import { CurrentUser } from '../startup/startup.models';
       aria-label="Your account"
       [hlmDropdownMenuTrigger]="menu"
     >
-      <hlm-avatar>
-        @if (user().avatarUrl; as url) {
-          <img hlmAvatarImage alt="" referrerpolicy="no-referrer" [src]="url" />
-        }
-        <span hlmAvatarFallback aria-hidden="true">{{ initials() }}</span>
-      </hlm-avatar>
+      <app-user-avatar [user]="user()" />
     </button>
     <ng-template #menu>
       <div hlmDropdownMenu class="w-64 max-w-[calc(100vw-2rem)]" aria-label="Your account">
@@ -52,17 +47,4 @@ import { CurrentUser } from '../startup/startup.models';
 export class UserMenu {
   readonly user = input.required<CurrentUser>();
   readonly signOut = output();
-
-  protected readonly initials = computed(() => toInitials(this.user().displayName));
-}
-
-/** The first letters of the first and last name. */
-export function toInitials(name: string): string {
-  const words = name.trim().split(/\s+/);
-  const chosen = words.length > 1 ? [words[0], words[words.length - 1]] : words;
-  // Spread instead of an index, so an emoji is not cut in half.
-  return chosen
-    .map((word) => [...word][0] ?? '')
-    .join('')
-    .toUpperCase();
 }

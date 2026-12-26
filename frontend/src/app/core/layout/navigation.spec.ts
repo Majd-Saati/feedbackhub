@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Navigation } from './navigation';
-import { toInitials } from './user-menu';
+import { toInitials } from '../../shared/ui/user-avatar/user-avatar';
 
 describe('Navigation', () => {
   it.each([

@@ -21,6 +21,15 @@ export interface RequestSummary {
   updatedAt: string;
 }
 
+export interface RequestDetails extends RequestSummary {
+  description: string;
+}
+
+export interface VoteResult {
+  voteCount: number;
+  hasVoted: boolean;
+}
+
 export interface Page<T> {
   items: T[];
   /** On all pages. */

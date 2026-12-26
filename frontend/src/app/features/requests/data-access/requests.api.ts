@@ -3,7 +3,13 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { SKIP_ERROR_TOAST } from '../../../core/errors/error.interceptor';
-import { Page, RequestListQuery, RequestSummary } from './request.models';
+import {
+  Page,
+  RequestDetails,
+  RequestListQuery,
+  RequestSummary,
+  VoteResult,
+} from './request.models';
 
 /** For loading a page, which shows its own error with a retry. */
 const shownByPage = () => new HttpContext().set(SKIP_ERROR_TOAST, true);
@@ -25,5 +31,22 @@ export class RequestsApi {
       },
       context: shownByPage(),
     });
+  }
+
+  get(id: string): Observable<RequestDetails> {
+    return this.http.get<RequestDetails>(this.urlOf(id), { context: shownByPage() });
+  }
+
+  vote(id: string): Observable<VoteResult> {
+    return this.http.put<VoteResult>(`${this.urlOf(id)}/vote`, null);
+  }
+
+  withdrawVote(id: string): Observable<VoteResult> {
+    return this.http.delete<VoteResult>(`${this.urlOf(id)}/vote`);
+  }
+
+  /** The ID can come from the address, so it must not change the path. */
+  private urlOf(id: string): string {
+    return `${this.url}/${encodeURIComponent(id)}`;
   }
 }
