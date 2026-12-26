@@ -22,11 +22,42 @@ I planned first, then generated code against the plan.
 
 ### Project skills
 
-Before building the frontend, I had the AI turn my requirements into reusable skills, so every session follows the same rules.
+Skills are instruction files that the AI loads when a task needs them. I use them so that every session follows the same rules without repeating them in each prompt.
 
-- **My requirements:** the architecture, guards, lazy loading, shared components, unified form fields, toasts for API errors, and the UI/UX rules.
-- **AI's part:** drafted the text, and chose toast and validation libraries that support Angular 21.
-- **My changes:** I added the UI/UX rules after the first draft, and rejected a four-file split in favor of one frontend skill and one UI/UX skill.
+**How they are organized**
+
+| Skill | Covers |
+|---|---|
+| [`clean-code`](.claude/skills/clean-code/SKILL.md) | General code rules, backend, database and tests |
+| [`angular-frontend`](.claude/skills/angular-frontend/SKILL.md) | Frontend structure, routes, forms and API errors |
+| [`ui-ux`](.claude/skills/ui-ux/SKILL.md) | Layout, colors, typography, workflow and accessibility |
+
+Each skill has one subject, and `angular-frontend` points to the other two.
+
+**How they were written**
+
+1. **I set the requirements.** For code: clean, fast, scalable, with one responsibility per file. For the frontend: the agreed architecture, route guards, lazy loading for pages, code and images, and a shared folder for reusable components.
+2. **The AI drafted the text** from these requirements, the decisions in [`DECISIONS.md`](DECISIONS.md) and the existing code.
+3. **I reviewed the drafts** and asked for the changes below.
+
+**What I added**
+
+- One set of form fields used by every form, with a library for validation messages.
+- A library that shows backend errors as toasts.
+- Detailed UI/UX rules, barely covered in the first draft: all screen sizes, long text, consistent colors and fonts, no strong shadows or distracting motion, a clear workflow and no clutter.
+
+**What I changed**
+
+- The AI first put the UI/UX rules inside the frontend skill. I asked for them to be separate.
+- It then split the frontend into four skills. I rejected that and kept one for the frontend and one for UI/UX.
+
+**What was checked**
+
+- Library versions were compared with npm. The latest `ngx-valdemort` needs Angular 22, so the skill pins version 15.1.
+- The error format in the skill was taken from the API code, not assumed.
+- After each reorganization, the old and new files were compared to make sure no rule was lost.
+
+The frontend skills have not been tested on real screens yet. I will update them if building the frontend shows a gap.
 
 ## 3. Worked examples
 
@@ -39,4 +70,4 @@ _To be added: three non-trivial parts, with prompt, output and changes._
 
 ## 5. Rejections
 
-_None so far._
+- **Four frontend skills:** the AI split the frontend rules into architecture, errors, forms and UI. I rejected this because I wanted only two: one for the frontend and one for UI/UX. The AI merged errors and forms back into the frontend skill.
