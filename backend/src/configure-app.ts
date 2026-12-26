@@ -43,6 +43,8 @@ function setUpApiDocs(app: NestExpressApplication) {
         'Every error uses the same body: status, code, message and, for invalid input, a list of fields.',
       )
       .setVersion('1.0')
+      .addBearerAuth()
+      .addSecurityRequirements('bearer')
       .build(),
   );
   SwaggerModule.setup('api/docs', app, document, {

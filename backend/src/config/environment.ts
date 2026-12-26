@@ -2,6 +2,7 @@ import { plainToInstance, Transform } from 'class-transformer';
 import {
   IsEnum,
   IsInt,
+  IsNotEmpty,
   IsUrl,
   Matches,
   Max,
@@ -34,6 +35,17 @@ export class Environment {
   /** The only website allowed to call the API from a browser. */
   @IsUrl({ require_tld: false, require_protocol: true })
   WEB_ORIGIN!: string;
+
+  /** Must match the issuer inside the tokens exactly. */
+  @IsUrl({ require_tld: false, require_protocol: true })
+  KEYCLOAK_ISSUER_URL!: string;
+
+  /** Defaults to the issuer. Containers may need a different address. */
+  @IsUrl({ require_tld: false, require_protocol: true })
+  KEYCLOAK_JWKS_URL!: string;
+
+  @IsNotEmpty()
+  KEYCLOAK_AUDIENCE: string = 'feedbackhub-api';
 }
 
 /** Stops the API at startup when a setting is missing or invalid. */
@@ -43,6 +55,8 @@ export function validateEnvironment(
   const environment = plainToInstance(Environment, values, {
     exposeDefaultValues: true,
   });
+  environment.KEYCLOAK_JWKS_URL ||= `${environment.KEYCLOAK_ISSUER_URL}/protocol/openid-connect/certs`;
+
   const problems = validateSync(environment).flatMap((error) =>
     Object.values(error.constraints ?? {}),
   );

@@ -12,6 +12,9 @@ export enum ApiErrorCode {
   TooManyRequests = 'TOO_MANY_REQUESTS',
   InternalError = 'INTERNAL_ERROR',
   ServiceUnavailable = 'SERVICE_UNAVAILABLE',
+  EmailNotVerified = 'EMAIL_NOT_VERIFIED',
+  EmailAlreadyUsed = 'EMAIL_ALREADY_USED',
+  RegistrationNotAllowed = 'REGISTRATION_NOT_ALLOWED',
 }
 
 export class FieldErrorDto {

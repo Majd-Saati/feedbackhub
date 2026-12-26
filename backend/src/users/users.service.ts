@@ -1,0 +1,103 @@
+import { HttpStatus, Injectable } from '@nestjs/common';
+import type { Identity } from '../auth/authenticated-user';
+import { ApiErrorCode } from '../common/errors/api-error.dto';
+import { ApiException } from '../common/errors/api.exception';
+import { PrismaService } from '../database/prisma.service';
+import { Prisma } from '../generated/prisma/client';
+import type { User } from '../generated/prisma/client';
+import { SettingsService } from '../settings/settings.service';
+import { isRegistrationAllowed } from './registration-rules';
+
+type UserId = Pick<User, 'id'>;
+type UserProfile = Pick<User, 'displayName' | 'avatarUrl'>;
+
+@Injectable()
+export class UsersService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly settings: SettingsService,
+  ) {}
+
+  /** The registration policy applies to new users only. */
+  async findOrRegister(identity: Identity): Promise<UserId> {
+    const { keycloakId, email } = identity;
+    const user = await this.prisma.user.findUnique({
+      where: { keycloakId },
+      select: { id: true, email: true },
+    });
+    if (!user) return this.register(identity);
+    if (user.email === email) return user;
+
+    return this.prisma.user.update({
+      where: { keycloakId },
+      data: { email },
+      select: { id: true },
+    });
+  }
+
+  getProfile(id: string): Promise<UserProfile> {
+    return this.prisma.user.findUniqueOrThrow({
+      where: { id },
+      select: { displayName: true, avatarUrl: true },
+    });
+  }
+
+  private async register(identity: Identity): Promise<UserId> {
+    const { keycloakId, email, displayName, isAdmin } = identity;
+    const openInvitation = { email, acceptedAt: null };
+    const [policy, allowedDomains, invitations] = await Promise.all([
+      this.settings.get('registration.policy'),
+      this.settings.get('registration.allowedDomains'),
+      this.prisma.invitation.count({ where: openInvitation }),
+    ]);
+
+    const attempt = { email, isAdmin, isInvited: invitations > 0 };
+    if (!isRegistrationAllowed(attempt, policy, allowedDomains)) {
+      throw new ApiException(
+        HttpStatus.FORBIDDEN,
+        ApiErrorCode.RegistrationNotAllowed,
+        'Registration is limited. Ask an admin for an invitation.',
+      );
+    }
+
+    try {
+      const [user] = await this.prisma.$transaction([
+        this.prisma.user.create({
+          data: { keycloakId, email, displayName },
+          select: { id: true },
+        }),
+        this.prisma.invitation.updateMany({
+          where: openInvitation,
+          data: { acceptedAt: new Date() },
+        }),
+      ]);
+      return user;
+    } catch (error) {
+      if (!isDuplicate(error)) throw error;
+      return this.resolveDuplicate(identity);
+    }
+  }
+
+  /** The first page load can send several requests, which register together. */
+  private async resolveDuplicate({ keycloakId }: Identity): Promise<UserId> {
+    const user = await this.prisma.user.findUnique({
+      where: { keycloakId },
+      select: { id: true },
+    });
+    if (user) return user;
+
+    // Linking by email could hand an old account to a new owner of the address.
+    throw new ApiException(
+      HttpStatus.CONFLICT,
+      ApiErrorCode.EmailAlreadyUsed,
+      'This email already belongs to another account. Contact an admin.',
+    );
+  }
+}
+
+function isDuplicate(error: unknown): boolean {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === 'P2002'
+  );
+}

@@ -6,6 +6,7 @@ import { IsInt, IsNotEmpty, ValidateNested } from 'class-validator';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
+import { Public } from '../src/auth/auth.decorators';
 import { configureApp } from '../src/configure-app';
 import { PrismaService } from '../src/database/prisma.service';
 
@@ -29,6 +30,7 @@ class PageDto {
   page!: number;
 }
 
+@Public()
 @Controller('sample')
 class SampleController {
   constructor(private readonly prisma: PrismaService) {}

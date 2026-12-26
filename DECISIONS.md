@@ -196,6 +196,13 @@ Our development environment runs Node.js 22.14. Angular 21 and NestJS 11 avoid a
 3. The API validates the token with an established library: signature (JWKS), `iss`, `aud` and `exp`.
 4. The API checks the user's role and ownership before doing anything.
 
+### Access rules
+
+- **Closed by default:** every route requires sign-in unless it is explicitly marked public.
+- **Registration policy:** the API applies it at the first sign-in, when it creates the local profile. Existing users are not affected by later changes.
+- **Exceptions:** admins can always join, so a strict policy cannot lock them out. An invitation works under any policy.
+- **Email:** it must be confirmed. Accounts are matched by Keycloak ID, never by email, so a new owner of an address cannot take over an old account.
+
 ### Why
 
 - **No password handling:** we store only the Keycloak user ID (`sub`), profile and preferences.
@@ -206,6 +213,8 @@ Our development environment runs Node.js 22.14. Angular 21 and NestJS 11 avoid a
 
 - One more service to run, with noticeable memory use and initial configuration.
 - Social provider secrets must be supplied separately, because they stay outside Git.
+- Someone refused by the policy still has a Keycloak account, but cannot use the API.
+- A removed admin role takes effect when the current token expires, within five minutes.
 
 ---
 
