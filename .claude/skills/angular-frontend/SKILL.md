@@ -25,7 +25,7 @@ src/app/
 │   ├── startup/         # user, settings and taxonomy loading
 │   └── layout/          # shell, header, navigation
 ├── shared/              # reusable, no business logic, no API calls
-│   ├── ui/              # button, dialog, pagination, avatar, empty state
+│   ├── ui/              # Spartan components: button, dialog, avatar, ...
 │   └── forms/           # unified fields, default messages, server errors
 └── features/
     ├── requests/
@@ -87,6 +87,14 @@ export const routes: Routes = [
 - Include not-found and access-denied pages.
 - Use `@defer` for heavy content below the fold, with a placeholder that reserves its space. Do not defer small components.
 
+## UI components (Tailwind CSS and Spartan UI)
+- Style with Tailwind utilities and the theme variables in `src/styles.css`. Global styles are plain CSS, because Tailwind 4 does not support Sass.
+- `shared/ui` holds Spartan's styled code (`helm`), one folder per component. Import it as `@spartan-ng/helm/<name>`. Its behavior comes from `@spartan-ng/brain`.
+- Look for a Spartan component before writing one. Add only those needed, in the `nova` style set in `components.json`.
+- The copied code is ours: adapt it to `ui-ux`, such as touch size, focus ring and solid colors, and review it like any other code.
+- Keep `@spartan-ng/brain` pinned to the version the components were copied from. Upgrade both together.
+- `@angular/cdk` stays on 21 and `@ng-icons/*` on 32. Newer majors require Angular 22 or are not accepted by Spartan 1.11.
+
 ## Images
 - Use `NgOptimizedImage` (`ngSrc`) with `width` and `height`, or `fill` in a sized, positioned parent. It lazy-loads by default.
 - Add `priority` only to the main image visible on load.
@@ -98,12 +106,12 @@ export const routes: Routes = [
 Install when first needed, from `frontend/`:
 
 ```bash
-npm install ngx-toastr@^20.0.5 ngx-valdemort@^15.1.0
+npm install ngx-valdemort@^15.1.0
 ```
 
-These versions support Angular 21. `ngx-valdemort` 16 requires Angular 22, so do not install `latest`. Never use `--force` or `--legacy-peer-deps`. Record both libraries in `DECISIONS.md`.
+Version 16 requires Angular 22, so do not install `latest`. Never use `--force` or `--legacy-peer-deps`. Record new libraries in `DECISIONS.md`.
 
-## Backend errors and toasts (ngx-toastr)
+## Backend errors and toasts (Spartan Sonner)
 
 The API returns every error in this shape:
 
@@ -116,11 +124,7 @@ interface ApiError {
 }
 ```
 
-Set up once in `app.config.ts`, and add `node_modules/ngx-toastr/toastr.css` to `styles` in `angular.json`:
-
-```ts
-provideToastr({ positionClass: 'toast-top-right', preventDuplicates: true, maxOpened: 3 }),
-```
+Render `<hlm-toaster />` once, at the app root.
 
 One functional interceptor in `core/errors` decides what happens, then **always rethrows**:
 
@@ -132,11 +136,11 @@ One functional interceptor in `core/errors` decides what happens, then **always 
 | Any other API error | Toast with `message` |
 | Unknown body | Generic toast |
 
-- Only `NotificationService` in `core/notifications` imports `ToastrService`.
+- Only `NotificationService` in `core/notifications` imports `toast` from `@spartan-ng/brain/sonner`.
 - Components do not show a second toast for an error the interceptor handled.
 - Use an `HttpContextToken` such as `SKIP_ERROR_TOAST` when the page shows the error itself, for example a failed page load with a retry button.
 - Compare `code`, never message text.
-- Keep `enableHtml` off, and never show raw technical errors.
+- Pass toasts plain text only, and never show raw technical errors.
 
 ## Forms and validation (ngx-valdemort)
 
@@ -149,6 +153,7 @@ Use typed reactive forms everywhere. Do not mix in template-driven or signal for
 <app-text-field label="Title" [control]="form.controls.title" />
 ```
 
+- The fields wrap Spartan's controls and `hlmField`.
 - Features never use raw `<input>`, `<textarea>` or `<select>`, and never write their own error markup.
 - Every field shares the same label, required mark, hint, error position, sizes and states.
 - Each field handles a unique `id`, linked `<label>`, `aria-invalid` and `aria-describedby`.

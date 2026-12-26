@@ -17,6 +17,7 @@ Each section starts with the **decision**, followed by its context, the options,
 | [9](#9-settings-and-startup) | Settings | One startup request, resolved by the API | Fast start, rules in one place |
 | [10](#10-user-features) | User features | Limits, approval, deletion and email | Rules hold even when requests overlap |
 | [11](#11-security-review) | Security | Permissions tested for every route | A forgotten rule fails a test |
+| [12](#12-ui-stack-tailwind-css-and-spartan-ui) | UI stack | Tailwind CSS and Spartan UI | Ready components whose code we own |
 
 All decisions are agreed, but not all are implemented yet. See the [README](README.md) for current status.
 
@@ -364,3 +365,32 @@ Voting was chosen because switching it off has a visible effect. The API refuses
 - Avatars load from an address the user chose, so that server can see who views them. Hosting images ourselves would avoid it.
 - Some development tools, such as Jest, still have reported vulnerabilities. They are not part of the running application.
 - The local Keycloak has a client for API tests that accepts passwords directly. It must not exist in a deployed environment.
+
+---
+
+## 12. UI stack: Tailwind CSS and Spartan UI
+
+> **Decision:** Tailwind CSS 4 for styling, and Spartan UI 1.11 for components.
+
+**Context:** The web app needs accessible, consistent components quickly, without being locked into a ready-made look.
+
+### Options
+
+| Option | Strength | Weakness |
+|---|---|---|
+| **Tailwind CSS and Spartan UI** | Accessible behavior is ready, and we own the styled code | More packages, and copied code to maintain |
+| Angular Material | Mature, made by the Angular team | Strong Material look that is hard to change |
+| Our own components | Fewest dependencies | Slow to build, and accessibility is easy to get wrong |
+
+### How it is set up
+
+- **Two layers:** `@spartan-ng/brain` provides behavior as a package. The styled part is copied into `frontend/src/app/shared/ui`, where we adapt it.
+- **Plain CSS:** global styles moved from SCSS to CSS, because Tailwind 4 does not support Sass.
+- **Fixed versions:** `brain` is pinned to the version the components were copied from. Angular CDK stays on 21 and `@ng-icons` on 32, because newer versions do not fit Angular 21 or Spartan.
+- **No generator in the project:** Spartan's CLI installs all of Nx. Components were created once from the CLI's own templates, so nobody else has to install it.
+
+### Trade-offs
+
+- We added more dependencies than decision 3 aimed for, in exchange for tested keyboard and focus behavior.
+- Fixes to Spartan's styled components do not reach us automatically.
+- Spartan's website lists Angular 21 support until November 2026. Later versions may require upgrading Angular and Node.js first.

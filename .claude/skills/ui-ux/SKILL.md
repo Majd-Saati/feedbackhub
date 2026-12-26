@@ -24,7 +24,9 @@ The interface is a calm, clear work tool. Content comes first, and every element
 
 ## Colors
 - Define all colors once as CSS variables in the global styles. Components never contain raw color values.
-- Name variables by role: `--color-bg`, `--color-surface`, `--color-text`, `--color-text-muted`, `--color-border`, `--color-primary`, `--color-danger`, `--color-success`, `--color-warning`.
+- Name variables by role, using Spartan's names so there is only one set: `--background`, `--foreground`, `--card`, `--popover`, `--muted`, `--muted-foreground`, `--accent`, `--primary`, `--destructive`, `--border`, `--input`, `--ring`. We add `--primary-hover`, `--primary-soft`, `--success` and `--warning`.
+- `--border` only separates content. Controls use `--input`, which has enough contrast.
+- Do not use see-through colors, such as `bg-primary/80`, for text, controls or focus rings. Their contrast depends on what is behind them.
 - Use neutral colors for most of the interface and one primary color for main actions, links and selection.
 - Every color has a light and a dark value. Contrast is at least 4.5:1 for text and 3:1 for control borders, icons and focus rings.
 - Never communicate by color alone. Statuses always show their name.

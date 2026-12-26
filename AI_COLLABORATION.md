@@ -59,6 +59,22 @@ Each skill has one subject, and `angular-frontend` points to the other two.
 
 The frontend skills have not been tested on real screens yet. I will update them if building the frontend shows a gap.
 
+### Frontend UI stack
+
+For phase 6, the AI first planned to write the shared components and styles by hand. **I changed the plan to use Tailwind CSS and Spartan UI.**
+
+| Choice | Why I chose it |
+|---|---|
+| Tailwind CSS | Fast development, flexible and responsive styling, consistent design and optimized CSS |
+| Spartan UI | Reusable Angular components built on Angular CDK, with full control over their code |
+| Both together | Less development time, no rigid predefined design, and easier maintenance |
+
+I also asked the AI to:
+
+- review the existing project and its dependencies before integrating anything
+- follow the recommended Angular setup of both tools, and keep existing functionality working
+- use one design system on every page: clean, responsive and inspired by modern SaaS products such as Linear and Productboard
+
 ## 3. Worked examples
 
 _To be added: three non-trivial parts, with prompt, output and changes._
