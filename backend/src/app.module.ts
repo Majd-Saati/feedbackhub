@@ -5,6 +5,7 @@ import { AuthModule } from './auth/auth.module';
 import { BootstrapModule } from './bootstrap/bootstrap.module';
 import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
+import { ModerationModule } from './moderation/moderation.module';
 import { RequestsModule } from './requests/requests.module';
 
 @Module({
@@ -19,6 +20,7 @@ import { RequestsModule } from './requests/requests.module';
     AuthModule,
     BootstrapModule,
     RequestsModule,
+    ModerationModule,
     HealthModule,
   ],
 })

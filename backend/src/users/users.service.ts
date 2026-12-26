@@ -6,6 +6,7 @@ import { isUniqueViolation } from '../database/prisma-errors';
 import { PrismaService } from '../database/prisma.service';
 import type { User } from '../generated/prisma/client';
 import { SettingsService } from '../settings/settings.service';
+import { AuthorDto } from './dto/author.dto';
 import { CurrentUserDto } from './dto/current-user.dto';
 import { isRegistrationAllowed } from './registration-rules';
 
@@ -42,6 +43,15 @@ export class UsersService {
       select: { displayName: true, avatarUrl: true },
     });
     return { id, email, isAdmin, ...profile };
+  }
+
+  /** Public details only. The email stays private. */
+  async getAuthors(ids: string[]): Promise<Map<string, AuthorDto>> {
+    const authors = await this.prisma.user.findMany({
+      where: { id: { in: ids } },
+      select: { id: true, displayName: true, avatarUrl: true },
+    });
+    return new Map(authors.map((author) => [author.id, author]));
   }
 
   private async register(identity: Identity): Promise<UserId> {

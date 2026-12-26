@@ -91,6 +91,8 @@ Our development environment runs Node.js 22.14. Angular 21 and NestJS 11 avoid a
 | `settings` | Application settings and feature flags |
 | `notifications` | Email notifications |
 
+`bootstrap` and `moderation` own no data. They only combine results from the modules above.
+
 **Boundary rule:** a module uses another module only through its exported services, never through its tables.
 
 ### Why
