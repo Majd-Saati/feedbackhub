@@ -51,6 +51,35 @@ export async function createTestApp(
     tokens,
     get: (path: string, token: string) =>
       request(server).get(path).set('Authorization', `Bearer ${token}`),
+    send: (
+      method: 'post' | 'put' | 'patch' | 'delete',
+      path: string,
+      token: string,
+      body?: object,
+    ) =>
+      request(server)
+        [method](path)
+        .set('Authorization', `Bearer ${token}`)
+        .send(body),
+    /** Adds a request written by a new user. */
+    addRequest: (categoryId: string, statusId: string) => {
+      const id = randomUUID();
+      return prisma.feedbackRequest.create({
+        data: {
+          title: 'Test request',
+          description: 'Test description',
+          category: { connect: { id: categoryId } },
+          status: { connect: { id: statusId } },
+          author: {
+            create: {
+              keycloakId: id,
+              email: `${id}@${emailDomain}`,
+              displayName: 'Author',
+            },
+          },
+        },
+      });
+    },
     newClaims: (changes: Record<string, unknown> = {}) => {
       const id = randomUUID();
       return {

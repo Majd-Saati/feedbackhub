@@ -44,36 +44,13 @@ describe('Category and status management', () => {
     path: string,
     body?: object,
     token = adminToken,
-  ) =>
-    request(testApp.server)
-      [method](path)
-      .set('Authorization', `Bearer ${token}`)
-      .send(body);
+  ) => testApp.send(method, path, token, body);
 
   const addCategory = (name: string, isActive = true) =>
     prisma.category.create({ data: { name, isActive } });
 
   const addStatus = (name: string, data = {}) =>
     prisma.status.create({ data: { name, color: COLOR, ...data } });
-
-  async function addRequest(categoryId: string, statusId: string) {
-    const author = await prisma.user.create({
-      data: {
-        keycloakId: randomUUID(),
-        email: `${randomUUID()}@taxonomy-e2e.test`,
-        displayName: 'Author',
-      },
-    });
-    await prisma.feedbackRequest.create({
-      data: {
-        title: 'Title',
-        description: 'Description',
-        authorId: author.id,
-        categoryId,
-        statusId,
-      },
-    });
-  }
 
   describe('access', () => {
     const id = randomUUID();
@@ -202,7 +179,7 @@ describe('Category and status management', () => {
         addCategory('Unused'),
         addStatus('New'),
       ]);
-      await addRequest(used.id, status.id);
+      await testApp.addRequest(used.id, status.id);
 
       await send('delete', `${CATEGORIES}/${unused.id}`).expect(204);
       await addCategory('Another');
@@ -303,7 +280,7 @@ describe('Category and status management', () => {
     it('can be edited, reordered and deleted while unused', async () => {
       const a = await addStatus('A');
       const b = await addStatus('B');
-      await addRequest((await addCategory('Bug')).id, a.id);
+      await testApp.addRequest((await addCategory('Bug')).id, a.id);
 
       const edited = await send('patch', `${STATUSES}/${b.id}`, {
         color: '#000000',

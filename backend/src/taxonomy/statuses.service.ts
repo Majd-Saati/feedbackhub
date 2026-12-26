@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { ValidationFailedException } from '../common/validation/validation-failed.exception';
 import { PrismaService } from '../database/prisma.service';
 import type { Prisma } from '../generated/prisma/client';
 import { CreateStatusDto } from './dto/create-status.dto';
@@ -29,6 +30,20 @@ export class StatusesService {
       select: statusFields,
       orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }, { id: 'asc' }],
     });
+  }
+
+  /**
+   * Call inside the transaction that uses the status. The lock keeps it from
+   * being retired before that transaction ends.
+   */
+  async assertActive(tx: Prisma.TransactionClient, id: string): Promise<void> {
+    const active = await tx.$queryRaw<{ id: string }[]>`
+      SELECT id FROM statuses WHERE id = ${id}::uuid AND is_active FOR SHARE`;
+    if (active.length === 0) {
+      throw new ValidationFailedException([
+        { field: 'statusId', message: 'Choose an active status.' },
+      ]);
+    }
   }
 
   async create({ name, color }: CreateStatusDto): Promise<StatusDto> {

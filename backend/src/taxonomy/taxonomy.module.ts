@@ -8,6 +8,6 @@ import { TaxonomyService } from './taxonomy.service';
 @Module({
   controllers: [CategoriesController, StatusesController],
   providers: [CategoriesService, StatusesService, TaxonomyService],
-  exports: [TaxonomyService],
+  exports: [TaxonomyService, StatusesService],
 })
 export class TaxonomyModule {}

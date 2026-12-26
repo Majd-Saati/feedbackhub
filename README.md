@@ -111,6 +111,7 @@ npm test -- --watch=false
 - The first sign-in creates a local profile, following the registration policy.
 - One startup request, `GET /api/bootstrap`, returns the user, preferences, public settings, categories and statuses.
 - Admins can add, edit, reorder, retire, restore and delete categories and statuses, and choose the default status.
+- Admins can change the status of a request, and pin or unpin it.
 - PostgreSQL, Keycloak and Mailpit start with one command.
 - The database schema and sample data are in place, with tests for the main data rules.
 - Keycloak supports email/password sign-in, registration with email confirmation, and optional Google sign-in (tested with a real Google account).
