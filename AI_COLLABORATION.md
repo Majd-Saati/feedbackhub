@@ -70,4 +70,4 @@ _To be added: three non-trivial parts, with prompt, output and changes._
 
 ## 5. Rejections
 
-- **Four frontend skills:** the AI split the frontend rules into architecture, errors, forms and UI. I rejected this because I wanted only two: one for the frontend and one for UI/UX. The AI merged errors and forms back into the frontend skill.
+- **Four frontend skills:** the AI split the frontend rules into architecture, errors, forms and UI. I rejected this and kept two, one for the frontend and one for UI/UX, because fewer files are easier to maintain and keep the skills simple. The AI merged errors and forms back into the frontend skill.
