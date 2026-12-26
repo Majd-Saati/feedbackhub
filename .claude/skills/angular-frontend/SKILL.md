@@ -1,0 +1,197 @@
+---
+name: angular-frontend
+description: Angular 21 architecture and code conventions for the FeedbackHub frontend. Use whenever creating, editing or reviewing code in frontend/, including folder structure, pages, reusable components, routes, guards, lazy loading, images, HTTP calls, error toasts, forms, fields, validation messages, stores and tests.
+---
+
+# FeedbackHub Angular Frontend
+
+## Related skills
+- `clean-code`: general code rules.
+- `ui-ux`: layout, colors, typography and user experience. Use it for every visible change.
+
+## Before writing
+1. Read `DECISIONS.md` and the current step in `plan.md`.
+2. Check `shared/` before creating a component or field.
+3. Build only what the task needs. Do not create empty folders or future abstractions.
+
+## Architecture
+
+```text
+src/app/
+├── core/                # one-time, app-wide code
+│   ├── auth/            # auth service, guards, token interceptor
+│   ├── errors/          # error interceptor, API error model
+│   ├── notifications/   # toast wrapper
+│   ├── startup/         # user, settings and taxonomy loading
+│   └── layout/          # shell, header, navigation
+├── shared/              # reusable, no business logic, no API calls
+│   ├── ui/              # button, dialog, pagination, avatar, empty state
+│   └── forms/           # unified fields, default messages, server errors
+└── features/
+    ├── requests/
+    │   ├── requests.routes.ts
+    │   ├── pages/       # route components
+    │   ├── components/  # used only by this feature
+    │   └── data-access/ # API service, store, models
+    ├── profile/
+    └── admin/
+```
+
+- `features` may import `core` and `shared`. `shared` imports neither `core` nor `features`. `core` never imports `features`.
+- Features never import each other's internals.
+- **Page:** connects route, data and UI. **Component:** inputs and outputs only. **API service:** HTTP only. **Store:** state, when shared or complex.
+
+### Where a component goes
+- Used by one feature: keep it in that feature.
+- Used by several features, with no business logic: move it to `shared/ui`.
+- Form fields always live in `shared/forms`.
+- Reusable components receive data through `input()` and report through `output()`. If one needs many boolean inputs, split it or use content projection.
+
+## Angular style
+- Standalone components, `inject()`, `input()`, `output()`, `@if`, `@for`.
+- Explicit `ChangeDetectionStrategy.OnPush`.
+- `signal` for state, `computed` for derived values. No `effect` to copy state.
+- `takeUntilDestroyed` for manual subscriptions.
+- No `any`, and no HTTP calls in components.
+
+## Routes, guards and lazy loading
+- Lazy-load every feature with `loadChildren` and every page with `loadComponent`.
+- Never import a lazy page statically elsewhere; that puts it back in the main bundle.
+
+```ts
+export const routes: Routes = [
+  {
+    path: 'requests',
+    canActivate: [authGuard],
+    loadChildren: () =>
+      import('./features/requests/requests.routes').then((m) => m.requestRoutes),
+  },
+  {
+    path: 'admin',
+    canMatch: [adminGuard],
+    loadChildren: () =>
+      import('./features/admin/admin.routes').then((m) => m.adminRoutes),
+  },
+];
+```
+
+| Guard | Type | Purpose |
+|---|---|---|
+| `authGuard` | `canActivate` | Starts sign-in and keeps the requested URL |
+| `adminGuard` | `canMatch` | Checks sign-in and admin role before downloading admin code |
+| `unsavedChangesGuard` | `canDeactivate` | Protects edited forms |
+
+- Write functional guards. Redirect by returning a `UrlTree` or `RedirectCommand`, not by calling `navigate()`.
+- Guards wait until the session and startup data are ready.
+- **Guards are UX, not security.** The API enforces every permission.
+- Include not-found and access-denied pages.
+- Use `@defer` for heavy content below the fold, with a placeholder that reserves its space. Do not defer small components.
+
+## Images
+- Use `NgOptimizedImage` (`ngSrc`) with `width` and `height`, or `fill` in a sized, positioned parent. It lazy-loads by default.
+- Add `priority` only to the main image visible on load.
+- Use a normal `src` for base64 or blob images, which `ngSrc` does not support.
+- Provide meaningful `alt`, or `alt=""` for decoration. Avatars fall back to initials.
+
+## Libraries
+
+Install when first needed, from `frontend/`:
+
+```bash
+npm install ngx-toastr@^20.0.5 ngx-valdemort@^15.1.0
+```
+
+These versions support Angular 21. `ngx-valdemort` 16 requires Angular 22, so do not install `latest`. Never use `--force` or `--legacy-peer-deps`. Record both libraries in `DECISIONS.md`.
+
+## Backend errors and toasts (ngx-toastr)
+
+The API returns every error in this shape:
+
+```ts
+interface ApiError {
+  status: number;
+  code: string;      // stable: use for logic
+  message: string;   // readable: use for display
+  errors?: { field: string; message: string }[];
+}
+```
+
+Set up once in `app.config.ts`, and add `node_modules/ngx-toastr/toastr.css` to `styles` in `angular.json`:
+
+```ts
+provideToastr({ positionClass: 'toast-top-right', preventDuplicates: true, maxOpened: 3 }),
+```
+
+One functional interceptor in `core/errors` decides what happens, then **always rethrows**:
+
+| Error | Behavior |
+|---|---|
+| Has `errors[]` | No toast; the form shows them on its fields |
+| `401` | Auth flow handles it; avoid redirect loops |
+| Status `0` | Toast: cannot reach the server |
+| Any other API error | Toast with `message` |
+| Unknown body | Generic toast |
+
+- Only `NotificationService` in `core/notifications` imports `ToastrService`.
+- Components do not show a second toast for an error the interceptor handled.
+- Use an `HttpContextToken` such as `SKIP_ERROR_TOAST` when the page shows the error itself, for example a failed page load with a retry button.
+- Compare `code`, never message text.
+- Keep `enableHtml` off, and never show raw technical errors.
+
+## Forms and validation (ngx-valdemort)
+
+Use typed reactive forms everywhere. Do not mix in template-driven or signal forms.
+
+### Unified fields
+`shared/forms` holds the only fields used in the app: `app-text-field`, `app-textarea-field`, `app-select-field`, `app-checkbox-field`. Create each one when first needed.
+
+```html
+<app-text-field label="Title" [control]="form.controls.title" />
+```
+
+- Features never use raw `<input>`, `<textarea>` or `<select>`, and never write their own error markup.
+- Every field shares the same label, required mark, hint, error position, sizes and states.
+- Each field handles a unique `id`, linked `<label>`, `aria-invalid` and `aria-describedby`.
+- Each field renders its errors once: `<val-errors [control]="control()" [label]="label()" />`.
+- **OnPush:** touching or invalidating a control from outside does not refresh the field by itself. Listen to `control.events` inside the field and trigger an update. Put this logic in one shared place and test it.
+
+### Messages
+Define default messages once with `<val-default-errors>`, in a component rendered at the app root:
+
+```html
+<val-default-errors>
+  <ng-template valError="required" let-label>{{ label }} is required.</ng-template>
+  <ng-template valError="maxlength" let-label let-error="error">
+    {{ label }} must be at most {{ error.requiredLength }} characters.
+  </ng-template>
+  <ng-template valError="server" let-error="error">{{ error }}</ng-template>
+</val-default-errors>
+```
+
+Add a message for each validator used. Configure `ValdemortConfig` once to show one error per field, after it is touched.
+
+### Submitting
+1. If invalid, call `markAllAsTouched()`, focus the first invalid field and stop.
+2. Prevent double submission and show progress.
+3. On success, show a short toast and navigate or reset.
+4. On failure, keep the user's input and pass `errors[]` to the shared `applyServerErrors(form, errors)`.
+
+`applyServerErrors` finds each control by `field`, sets `{ server: message }` and marks it touched. It returns errors that match no control, and the caller must display them. Editing a field clears its server error.
+
+Client validation mirrors the API limits but never replaces them.
+
+## Data and performance
+- Keep search, filters, sorting and page number in the URL.
+- Debounce search and cancel old requests with `switchMap`.
+- Track `@for` by ID, and paginate on the server.
+- Load startup data with the single startup request.
+- Every data view handles loading, empty, error and success.
+- Optimistic updates, such as votes, roll back on failure.
+
+## Tests (Vitest)
+Cover guards, stores, the error interceptor (each row of its table, and that it always rethrows), `applyServerErrors` and the shared fields. Field errors must appear after `markAllAsTouched()` and after a server error.
+
+## Before finishing
+1. Run `npm run build` and `npm test -- --watch=false`.
+2. Confirm new pages appear as lazy chunks in the build output.
+3. Report what was verified and what was not.

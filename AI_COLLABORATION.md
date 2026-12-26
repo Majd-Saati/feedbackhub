@@ -20,6 +20,14 @@ I planned first, then generated code against the plan.
    - Added a Postman collection to test the API.
 4. **Approved the plan:** the final version is in [`plan.md`](plan.md), and we follow it step by step.
 
+### Project skills
+
+Before building the frontend, I had the AI turn my requirements into reusable skills, so every session follows the same rules.
+
+- **My requirements:** the architecture, guards, lazy loading, shared components, unified form fields, toasts for API errors, and the UI/UX rules.
+- **AI's part:** drafted the text, and chose toast and validation libraries that support Angular 21.
+- **My changes:** I added the UI/UX rules after the first draft, and rejected a four-file split in favor of one frontend skill and one UI/UX skill.
+
 ## 3. Worked examples
 
 _To be added: three non-trivial parts, with prompt, output and changes._
