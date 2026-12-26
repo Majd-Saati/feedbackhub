@@ -2,13 +2,19 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { App } from './app';
 import { AuthService, SessionStatus } from './core/auth/auth.service';
+import { ThemeService } from './core/theme/theme.service';
 
 describe('App', () => {
   const auth = { status: signal<SessionStatus>('signed-out'), signIn: vi.fn(), signOut: vi.fn() };
 
   const showWith = async (status: SessionStatus) => {
     auth.status.set(status);
-    TestBed.configureTestingModule({ providers: [{ provide: AuthService, useValue: auth }] });
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: AuthService, useValue: auth },
+        { provide: ThemeService, useValue: { isDark: signal(false) } },
+      ],
+    });
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     return (fixture.nativeElement as HTMLElement).querySelector('button')!;

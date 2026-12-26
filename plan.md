@@ -71,7 +71,7 @@ Already done: repository, Angular and NestJS starter projects, and initial decis
     - [x] 1. Tailwind CSS and Spartan UI
     - [x] 2. Theme: colors, typography, spacing, and light, dark and system modes
     - [x] 3. Sign-in and sign-out with Keycloak
-    - [ ] 4. API errors shown as toasts
+    - [x] 4. API errors shown as toasts
     - [ ] 5. Startup data, with loading and retry states
     - [ ] 6. App shell, lazy routes and guards
     - [ ] 7. Shared components and form fields
