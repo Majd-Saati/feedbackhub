@@ -73,11 +73,15 @@ describe('Request triage', () => {
   });
 
   it('pins and unpins without touching the status', async () => {
+    const createdRequest = await findRequest();
     const pinned = await triage({ isPinned: true }).expect(200);
     expect(pinned.body).toMatchObject({
       isPinned: true,
       statusId: initialStatusId,
     });
+    const { updatedAt } = pinned.body as { updatedAt: string };
+    expect(updatedAt).toBe(createdRequest.updatedAt.toISOString());
+
     const unpinned = await triage({ isPinned: false }).expect(200);
     expect(unpinned.body).toMatchObject({ isPinned: false });
   });

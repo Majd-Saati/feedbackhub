@@ -1,13 +1,17 @@
 import { Module } from '@nestjs/common';
+import { CommentsModule } from '../comments/comments.module';
 import { TaxonomyModule } from '../taxonomy/taxonomy.module';
 import { AdminRequestsController } from './admin-requests.controller';
+import { UsersModule } from '../users/users.module';
+import { RequestReaderService } from './request-reader.service';
+import { RequestsController } from './requests.controller';
 import { RequestsService } from './requests.service';
 import { TriageService } from './triage.service';
 
 @Module({
-  imports: [TaxonomyModule],
-  controllers: [AdminRequestsController],
-  providers: [RequestsService, TriageService],
+  imports: [CommentsModule, TaxonomyModule, UsersModule],
+  controllers: [RequestsController, AdminRequestsController],
+  providers: [RequestReaderService, RequestsService, TriageService],
   exports: [RequestsService],
 })
 export class RequestsModule {}

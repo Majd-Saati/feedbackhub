@@ -100,6 +100,22 @@ export async function createTestApp(
         .spyOn(app.get(SettingsService), 'getMany')
         .mockResolvedValue(settings as SettingValues<SettingKey>);
     },
+    addCategory: async (name: string) =>
+      (await prisma.category.create({ data: { name } })).id,
+    addStatus: async (name: string, isDefault = false) => {
+      const data = { name, color: '#123456', isDefault };
+      return (await prisma.status.create({ data })).id;
+    },
+    /** Empties the test database between tests. */
+    reset: async () => {
+      jest.restoreAllMocks();
+      await prisma.feedbackRequest.deleteMany();
+      await prisma.category.deleteMany();
+      await prisma.status.deleteMany();
+      await prisma.appSetting.deleteMany();
+      await prisma.invitation.deleteMany();
+      await prisma.user.deleteMany();
+    },
     removeTestUsers: async () => {
       const where = { email: { endsWith: `@${emailDomain}` } };
       await prisma.invitation.deleteMany({ where });

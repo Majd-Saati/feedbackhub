@@ -114,6 +114,7 @@ npm test -- --watch=false
 - Admins can change the status of a request, and pin or unpin it.
 - Admins can review pending comments, approve or delete them, and delete any request.
 - Admins can change the application settings, and invite people by email address.
+- Everyone signed in can search, filter, sort and page through requests, and open one.
 - PostgreSQL, Keycloak and Mailpit start with one command.
 - The database schema and sample data are in place, with tests for the main data rules.
 - Keycloak supports email/password sign-in, registration with email confirmation, and optional Google sign-in (tested with a real Google account).

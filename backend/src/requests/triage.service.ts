@@ -15,9 +15,14 @@ export class TriageService {
     const { statusId, isPinned } = changes;
     return this.prisma.$transaction(async (tx) => {
       if (statusId) await this.statuses.assertActive(tx, statusId);
+      const { updatedAt } = await tx.feedbackRequest.findUniqueOrThrow({
+        where: { id },
+        select: { updatedAt: true },
+      });
       return tx.feedbackRequest.update({
         where: { id },
-        data: { statusId, isPinned },
+        // Pinning alone must not move the request up as "recently updated".
+        data: { statusId, isPinned, ...(!statusId && { updatedAt }) },
         select: { id: true, statusId: true, isPinned: true, updatedAt: true },
       });
     });
