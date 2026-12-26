@@ -11,7 +11,7 @@ The API comes first so the business logic is proven before any UI depends on it.
 | 3 | Admin features (API) | Done |
 | 4 | User features (API) | Done |
 | 5 | API hardening | In progress |
-| 6 | Frontend | Not started |
+| 6 | Frontend | In progress |
 | 7 | Delivery | Not started |
 
 Already done: repository, Angular and NestJS starter projects, and initial decisions.
@@ -65,6 +65,18 @@ Already done: repository, Angular and NestJS starter projects, and initial decis
 ## Phase 6: Frontend
 
 22. Build the layout, theme, sign-in and shared components.
+
+    Built in 8 parts, with one commit each:
+
+    - [x] 1. Tailwind CSS and Spartan UI
+    - [x] 2. Theme: colors, typography, spacing, and light, dark and system modes
+    - [ ] 3. Sign-in and sign-out with Keycloak
+    - [ ] 4. API errors shown as toasts
+    - [ ] 5. Startup data, with loading and retry states
+    - [ ] 6. App shell, lazy routes and guards
+    - [ ] 7. Shared components and form fields
+    - [ ] 8. Documentation and a full browser check
+
 23. Build the user screens.
 24. Build the admin screens.
 25. Review keyboard access, mobile layout, and loading, empty and error states.
