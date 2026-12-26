@@ -78,6 +78,16 @@ Already done: repository, Angular and NestJS starter projects, and initial decis
     - [x] 8. Documentation and a full browser check
 
 23. Build the user screens.
+
+    Built in 6 parts, with one commit each:
+
+    - [ ] 1. Request list, with search, filters, sorting and pages
+    - [ ] 2. Request details and voting
+    - [ ] 3. Submit, edit and delete a request
+    - [ ] 4. Comments
+    - [ ] 5. Profile, preferences and account deletion
+    - [ ] 6. Documentation and a full browser check
+
 24. Build the admin screens.
 25. Review keyboard access, mobile layout, and loading, empty and error states.
 
