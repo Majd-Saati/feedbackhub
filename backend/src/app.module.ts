@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { validateEnvironment } from './config/environment';
+import { AccountModule } from './account/account.module';
 import { AuthModule } from './auth/auth.module';
 import { BootstrapModule } from './bootstrap/bootstrap.module';
 import { DatabaseModule } from './database/database.module';
@@ -21,6 +22,7 @@ import { RequestsModule } from './requests/requests.module';
     BootstrapModule,
     RequestsModule,
     ModerationModule,
+    AccountModule,
     HealthModule,
   ],
 })

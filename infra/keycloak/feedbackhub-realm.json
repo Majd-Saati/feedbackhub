@@ -91,6 +91,26 @@
           }
         }
       ]
+    },
+    {
+      "clientId": "feedbackhub-api",
+      "name": "FeedbackHub API",
+      "description": "Lets the API check and delete accounts. Nobody signs in through it.",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "${KEYCLOAK_CLIENT_SECRET}",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "defaultClientScopes": [
+        "basic",
+        "roles",
+        "service_account",
+        "kc-admin-api"
+      ],
+      "optionalClientScopes": []
     }
   ],
   "identityProviders": [
@@ -148,6 +168,16 @@
         "default-roles-feedbackhub",
         "admin"
       ]
+    },
+    {
+      "username": "service-account-feedbackhub-api",
+      "enabled": true,
+      "serviceAccountClientId": "feedbackhub-api",
+      "clientRoles": {
+        "realm-management": [
+          "manage-users"
+        ]
+      }
     }
   ]
 }

@@ -17,7 +17,9 @@ import { TOKEN_KEYS, TokenVerifier } from './token-verifier';
       inject: [ConfigService],
       useFactory: (config: ConfigService<Environment, true>) =>
         createRemoteJWKSet(
-          new URL(config.get('KEYCLOAK_JWKS_URL', { infer: true })),
+          new URL(
+            `${config.get('KEYCLOAK_INTERNAL_URL', { infer: true })}/protocol/openid-connect/certs`,
+          ),
         ),
     },
     // Order matters: the admin check needs the authenticated user.

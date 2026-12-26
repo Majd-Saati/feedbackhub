@@ -1,13 +1,15 @@
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable, UnauthorizedException } from '@nestjs/common';
 import type { AuthenticatedUser, Identity } from '../auth/authenticated-user';
 import { ApiErrorCode } from '../common/errors/api-error.dto';
 import { ApiException } from '../common/errors/api.exception';
 import { isUniqueViolation } from '../database/prisma-errors';
 import { PrismaService } from '../database/prisma.service';
-import type { User } from '../generated/prisma/client';
+import type { Prisma, User } from '../generated/prisma/client';
+import { KeycloakAccountsService } from '../identity/keycloak-accounts.service';
 import { SettingsService } from '../settings/settings.service';
 import { AuthorDto } from './dto/author.dto';
 import { CurrentUserDto } from './dto/current-user.dto';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 import { isRegistrationAllowed } from './registration-rules';
 
 type UserId = Pick<User, 'id'>;
@@ -17,6 +19,7 @@ export class UsersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly settings: SettingsService,
+    private readonly keycloakAccounts: KeycloakAccountsService,
   ) {}
 
   /** The registration policy applies to new users only. */
@@ -45,6 +48,39 @@ export class UsersService {
     return { id, email, isAdmin, ...profile };
   }
 
+  async updateProfile(
+    user: AuthenticatedUser,
+    { displayName, avatarUrl }: UpdateProfileDto,
+  ): Promise<CurrentUserDto> {
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { displayName, avatarUrl },
+      select: { id: true },
+    });
+    return this.getCurrentUser(user);
+  }
+
+  /** Keeps the row, so that requests and comments still have an author. */
+  async anonymize(tx: Prisma.TransactionClient, id: string): Promise<void> {
+    const { email } = await tx.user.findUniqueOrThrow({
+      where: { id },
+      select: { email: true },
+    });
+    if (email) await tx.invitation.deleteMany({ where: { email } });
+    await tx.userPreferences.deleteMany({ where: { userId: id } });
+    await tx.user.update({
+      where: { id },
+      data: {
+        keycloakId: null,
+        email: null,
+        displayName: 'Deleted user',
+        avatarUrl: null,
+        deletedAt: new Date(),
+      },
+      select: { id: true },
+    });
+  }
+
   /** Public details only. The email stays private. */
   async getAuthors(ids: string[]): Promise<Map<string, AuthorDto>> {
     const authors = await this.prisma.user.findMany({
@@ -56,6 +92,10 @@ export class UsersService {
 
   private async register(identity: Identity): Promise<UserId> {
     const { keycloakId, email, displayName, isAdmin } = identity;
+    // After an account is deleted, its last token stays valid for minutes.
+    if (!(await this.keycloakAccounts.exists(keycloakId))) {
+      throw new UnauthorizedException('This account no longer exists.');
+    }
     const openInvitation = { email, acceptedAt: null };
     const [settings, invitations] = await Promise.all([
       this.settings.getMany([

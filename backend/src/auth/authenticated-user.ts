@@ -11,6 +11,7 @@ export interface Identity {
 /** The local user behind the request, available after authentication. */
 export interface AuthenticatedUser {
   id: string;
+  keycloakId: string;
   email: string;
   isAdmin: boolean;
 }

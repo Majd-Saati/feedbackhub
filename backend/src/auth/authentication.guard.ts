@@ -34,6 +34,7 @@ export class AuthenticationGuard implements CanActivate {
     const user = await this.users.findOrRegister(identity);
     request.user = {
       id: user.id,
+      keycloakId: identity.keycloakId,
       email: identity.email,
       isAdmin: identity.isAdmin,
     };

@@ -3,6 +3,7 @@ import { ApiErrorCode } from '../common/errors/api-error.dto';
 import { ApiException } from '../common/errors/api.exception';
 import { isForeignKeyViolation } from '../database/prisma-errors';
 import { PrismaService } from '../database/prisma.service';
+import type { Prisma } from '../generated/prisma/client';
 import { SettingsService } from '../settings/settings.service';
 import { VoteResultDto } from './dto/vote-result.dto';
 
@@ -38,6 +39,14 @@ export class VotesService {
   async withdraw(requestId: string, userId: string): Promise<VoteResultDto> {
     await this.prisma.vote.deleteMany({ where: { requestId, userId } });
     return { voteCount: await this.count(requestId), hasVoted: false };
+  }
+
+  /** Part of deleting an account. */
+  async removeAllOf(
+    tx: Prisma.TransactionClient,
+    userId: string,
+  ): Promise<void> {
+    await tx.vote.deleteMany({ where: { userId } });
   }
 
   private async count(requestId: string): Promise<number> {

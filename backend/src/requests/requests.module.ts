@@ -20,6 +20,6 @@ import { VotesService } from './votes.service';
     TriageService,
     VotesService,
   ],
-  exports: [RequestsService],
+  exports: [RequestsService, VotesService],
 })
 export class RequestsModule {}

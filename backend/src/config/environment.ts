@@ -42,10 +42,17 @@ export class Environment {
 
   /** Defaults to the issuer. Containers may need a different address. */
   @IsUrl({ require_tld: false, require_protocol: true })
-  KEYCLOAK_JWKS_URL!: string;
+  KEYCLOAK_INTERNAL_URL!: string;
 
   @IsNotEmpty()
   KEYCLOAK_AUDIENCE: string = 'feedbackhub-api';
+
+  /** The API's own access to Keycloak, used to check and delete accounts. */
+  @IsNotEmpty()
+  KEYCLOAK_CLIENT_ID: string = 'feedbackhub-api';
+
+  @IsNotEmpty()
+  KEYCLOAK_CLIENT_SECRET!: string;
 }
 
 /** Stops the API at startup when a setting is missing or invalid. */
@@ -55,7 +62,7 @@ export function validateEnvironment(
   const environment = plainToInstance(Environment, values, {
     exposeDefaultValues: true,
   });
-  environment.KEYCLOAK_JWKS_URL ||= `${environment.KEYCLOAK_ISSUER_URL}/protocol/openid-connect/certs`;
+  environment.KEYCLOAK_INTERNAL_URL ||= environment.KEYCLOAK_ISSUER_URL;
 
   const problems = validateSync(environment).flatMap((error) =>
     Object.values(error.constraints ?? {}),

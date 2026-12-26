@@ -46,6 +46,7 @@ services:
       KC_HEALTH_ENABLED: "true"
       # Used as placeholders in infra/keycloak/feedbackhub-realm.json
       WEB_ORIGIN: ${WEB_ORIGIN:?Copy .env.example to .env}
+      KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET:?Copy it from .env.example to .env}
       DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:?Copy .env.example to .env}
       DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:?Copy .env.example to .env}
       GOOGLE_LOGIN_ENABLED: ${GOOGLE_LOGIN_ENABLED:-false}

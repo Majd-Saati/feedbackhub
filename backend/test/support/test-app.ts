@@ -7,6 +7,7 @@ import { AppModule } from '../../src/app.module';
 import { TOKEN_KEYS } from '../../src/auth/token-verifier';
 import { configureApp } from '../../src/configure-app';
 import { PrismaService } from '../../src/database/prisma.service';
+import { KeycloakAccountsService } from '../../src/identity/keycloak-accounts.service';
 import { settingDefinitions } from '../../src/settings/setting-definitions';
 import type {
   SettingKey,
@@ -28,10 +29,17 @@ export async function createTestApp(
     issuer: ISSUER,
     audience: AUDIENCE,
   });
+  // Tests do not need a running Keycloak.
+  const keycloakAccounts = {
+    exists: jest.fn<Promise<boolean>, [string]>(() => Promise.resolve(true)),
+    remove: jest.fn<Promise<void>, [string]>(() => Promise.resolve()),
+  };
   const module = await Test.createTestingModule({
     imports: [AppModule],
     controllers,
   })
+    .overrideProvider(KeycloakAccountsService)
+    .useValue(keycloakAccounts)
     .overrideProvider(TOKEN_KEYS)
     .useValue(tokens.keys)
     .compile();
@@ -49,6 +57,7 @@ export async function createTestApp(
     server,
     prisma,
     tokens,
+    keycloakAccounts,
     get: (path: string, token: string) =>
       request(server).get(path).set('Authorization', `Bearer ${token}`),
     send: (

@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
+import { ValidationFailedException } from '../common/validation/validation-failed.exception';
 import { PrismaService } from '../database/prisma.service';
 import { SettingsService } from '../settings/settings.service';
+import { TaxonomyService } from '../taxonomy/taxonomy.service';
+import { UpdatePreferencesDto } from './dto/update-preferences.dto';
 import { resolvePreferences } from './preference-rules';
 import type { EffectivePreferences } from './preference-rules';
 
@@ -9,7 +12,22 @@ export class PreferencesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly settings: SettingsService,
+    private readonly taxonomy: TaxonomyService,
   ) {}
+
+  async update(
+    userId: string,
+    changes: UpdatePreferencesDto,
+  ): Promise<EffectivePreferences> {
+    await this.assertFiltersExist(changes);
+    await this.prisma.userPreferences.upsert({
+      where: { userId },
+      create: { userId, ...changes },
+      update: changes,
+      select: { userId: true },
+    });
+    return this.getEffective(userId);
+  }
 
   async getEffective(userId: string): Promise<EffectivePreferences> {
     const [stored, defaults] = await Promise.all([
@@ -37,5 +55,25 @@ export class PreferencesService {
       defaultSort: defaults['preferences.defaultSort'],
       notifyOnComment: defaults['preferences.notifyOnComment'],
     });
+  }
+
+  /** Retired values are fine here, because filters may still use them. */
+  private async assertFiltersExist(changes: UpdatePreferencesDto) {
+    const { defaultCategoryId, defaultStatusId } = changes;
+    if (!defaultCategoryId && !defaultStatusId) return;
+
+    const { categories, statuses } = await this.taxonomy.getAll();
+    const isMissing = (items: { id: string }[], id?: string | null) =>
+      Boolean(id) && !items.some((item) => item.id === id);
+
+    const errors = [
+      ...(isMissing(categories, defaultCategoryId)
+        ? [{ field: 'defaultCategoryId', message: 'Choose a category.' }]
+        : []),
+      ...(isMissing(statuses, defaultStatusId)
+        ? [{ field: 'defaultStatusId', message: 'Choose a status.' }]
+        : []),
+    ];
+    if (errors.length > 0) throw new ValidationFailedException(errors);
   }
 }
