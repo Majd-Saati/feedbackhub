@@ -2,7 +2,7 @@
 
 An internal product feedback board. Employees submit requests, vote and comment; admins triage and moderate.
 
-> **Status:** infrastructure, database and API foundation only. No product features are implemented yet.
+> **Status:** the API covers all user and admin features. The web app and deployment are not ready yet.
 
 ## Structure
 
@@ -126,7 +126,7 @@ npm test -- --watch=false
 
 ## What does not work yet
 
-- Product features and deployment.
+- Deployment: only the infrastructure runs in Docker, not the API or the web app.
 - Invitations are not sent by email. The admin has to tell the person.
 - The frontend is not connected to the API.
 

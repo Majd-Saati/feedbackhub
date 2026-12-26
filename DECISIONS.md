@@ -14,6 +14,8 @@ Each section starts with the **decision**, followed by its context, the options,
 | [6](#6-authentication-keycloak) | Authentication | Keycloak | No authentication code of our own |
 | [7](#7-local-environment-docker) | Local environment | Docker, infrastructure first | Reproducible, with fast development |
 | [8](#8-data-model) | Data model | Rules enforced by the database | Correct even if the code has a bug |
+| [9](#9-settings-and-startup) | Settings | One startup request, resolved by the API | Fast start, rules in one place |
+| [10](#10-user-features) | User features | Limits, approval, deletion and email | Rules hold even when requests overlap |
 
 All decisions are agreed, but not all are implemented yet. See the [README](README.md) for current status.
 
@@ -91,7 +93,7 @@ Our development environment runs Node.js 22.14. Angular 21 and NestJS 11 avoid a
 | `settings` | Application settings and feature flags |
 | `notifications` | Email notifications |
 
-`bootstrap` and `moderation` own no data. They only combine results from the modules above.
+`bootstrap`, `moderation` and `account` own no data. They only combine the modules above.
 
 **Boundary rule:** a module uses another module only through its exported services, never through its tables.
 
@@ -297,10 +299,44 @@ Our development environment runs Node.js 22.14. Angular 21 and NestJS 11 avoid a
 
 ### Feature flag: voting
 
-Voting was chosen because switching it off has a visible effect. The API will enforce it, not only the interface.
+Voting was chosen because switching it off has a visible effect. The API refuses new votes, not only the interface. Existing votes can still be withdrawn.
 
 ### Trade-offs
 
 - If one part fails, the whole startup request fails, and the frontend must offer a retry.
 - An invalid stored setting causes an error instead of silently using the default, which could open registration by mistake.
 - Changes by an admin reach open pages after a reload.
+
+---
+
+## 10. User features
+
+> **Decision:** The API enforces every limit and permission itself, and slow side effects never block the user.
+
+**Context:** Several requests can arrive together, and Keycloak or the mail server can be unavailable.
+
+### Main choices
+
+| Topic | Choice | Trade-off |
+|---|---|---|
+| Request list | Pinned first, then the chosen order. Pages use page numbers | New requests can shift items between pages |
+| Submission limit | Counted over the last 24 hours, one submission at a time for each user | Deleting a request frees a place |
+| Own content | Only the author can edit it. Admins can delete, but not rewrite someone's words | An admin cannot fix a typo |
+| Editing a comment | With approval on, an edited comment waits again, so approved text cannot be swapped | Small corrections also wait |
+| Comments by admins | Do not wait for approval | None significant |
+
+### Deleting an account
+
+1. The API deletes the Keycloak account first. If that fails, nothing changes.
+2. One database transaction then removes personal data, preferences, votes and the invitation. Requests and comments stay as "Deleted user".
+
+- The last token stays valid for up to five minutes, so the API checks with Keycloak before it creates a profile. Otherwise that token could bring the account back.
+- The API has its own Keycloak client, which can only manage users. Its secret comes from the environment.
+- First sign-in and account deletion need Keycloak to be reachable. Everything else keeps working for signed-in users.
+
+### Email
+
+- The author of a request gets an email when someone else's comment becomes visible to everyone.
+- `comments` announces the event and `notifications` listens, so neither the comment nor its author waits for the mail server.
+- A failed email is logged and not repeated. A stored queue would fix that, but is more than this scope needs.
+- An approved comment that is edited and approved again sends a second email.
