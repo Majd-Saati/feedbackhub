@@ -1,15 +1,16 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { environment } from '../../../environments/environment';
 import { errorInterceptor } from '../errors/error.interceptor';
 import { NotificationService } from '../notifications/notification.service';
-import { ThemeService } from '../theme/theme.service';
+import { Theme, ThemeService } from '../theme/theme.service';
 import { StartupStore } from './startup.store';
 
 describe('StartupStore', () => {
   const url = `${environment.apiUrl}/bootstrap`;
-  const theme = { use: vi.fn() };
+  const theme = { theme: signal<Theme>('LIGHT'), use: (value: Theme) => theme.theme.set(value) };
   const notifications = { error: vi.fn() };
   const data = { user: { displayName: 'Demo User' }, preferences: { theme: 'DARK' } };
   let store: StartupStore;
@@ -17,6 +18,7 @@ describe('StartupStore', () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
+    theme.theme.set('LIGHT');
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(withInterceptors([errorInterceptor])),
@@ -43,7 +45,28 @@ describe('StartupStore', () => {
 
     expect(store.isLoading()).toBe(false);
     expect(store.data()).toEqual(data);
-    expect(theme.use).toHaveBeenCalledExactlyOnceWith('DARK');
+    expect(theme.theme()).toBe('DARK');
+    await store.ready;
+  });
+
+  it('saves a chosen theme in the account', async () => {
+    const change = store.changeTheme('DARK');
+    expect(theme.theme()).toBe('DARK');
+    const save = server.expectOne(`${environment.apiUrl}/users/me/preferences`);
+    expect([save.request.method, save.request.body]).toEqual(['PATCH', { theme: 'DARK' }]);
+    save.flush({ theme: 'DARK' });
+    await change;
+    expect(theme.theme()).toBe('DARK');
+  });
+
+  it('goes back to the previous theme when it cannot be saved', async () => {
+    const change = store.changeTheme('DARK');
+    server
+      .expectOne(`${environment.apiUrl}/users/me/preferences`)
+      .flush(null, { status: 503, statusText: 'Failed' });
+    await change;
+    expect(theme.theme()).toBe('LIGHT');
+    expect(notifications.error).toHaveBeenCalledOnce();
   });
 
   it('shares one request between simultaneous calls', async () => {

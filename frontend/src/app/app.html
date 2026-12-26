@@ -1,27 +1,13 @@
-<main class="space-y-4 p-6">
-  <h1 class="text-2xl font-semibold">FeedbackHub</h1>
-  @switch (status()) {
-    @case ('signed-in') {
-      @if (startupData(); as data) {
-        <p>You are signed in as {{ data.user.displayName }}.</p>
-        <button hlmBtn variant="outline" type="button" (click)="signOut()">Sign out</button>
-      } @else {
-        <app-startup-screen />
-      }
-    }
-    @case ('failed') {
-      <p role="alert">Sign-in could not be completed. Please try again.</p>
-      <button hlmBtn type="button" (click)="signIn()">Sign in</button>
-    }
-    @case ('expired') {
-      <p role="alert">Your session has ended.</p>
-      <button hlmBtn type="button" (click)="signIn()">Sign in again</button>
-    }
-    @default {
-      <p>Sign in to continue.</p>
-      <button hlmBtn type="button" (click)="signIn()">Sign in</button>
-    }
-  }
-</main>
+@if (status() === 'expired') {
+  <div class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b bg-card px-4 py-2" role="alert">
+    <p>Your session has ended. Copy any unsaved text before you sign in again.</p>
+    <button hlmBtn size="sm" type="button" (click)="signIn()">Sign in again</button>
+  </div>
+}
+@if (status() === 'signed-in' && !startupData()) {
+  <app-startup-screen />
+}
 <router-outlet />
-<hlm-toaster closeButton expand [theme]="isDark() ? 'dark' : 'light'" />
+@defer (on idle) {
+  <hlm-toaster closeButton expand [theme]="isDark() ? 'dark' : 'light'" />
+}

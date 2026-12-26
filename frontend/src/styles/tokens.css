@@ -36,6 +36,8 @@
   --border: #dce1e7;
   --input: #7c8796;
   --ring: var(--primary);
+  /* Behind dialogs. The only see-through color, because nothing is read on it. */
+  --overlay: rgb(18 23 29 / 0.5);
 }
 
 .dark {

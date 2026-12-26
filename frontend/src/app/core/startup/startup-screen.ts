@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
+import { SIGNED_OUT_PATH } from '../auth/session.guards';
 import { AuthService } from '../auth/auth.service';
 import { StartupStore } from './startup.store';
 
@@ -9,6 +10,7 @@ import { StartupStore } from './startup.store';
   selector: 'app-startup-screen',
   imports: [HlmButtonImports, HlmSpinnerImports],
   template: `
+    <p class="text-lg font-semibold">FeedbackHub</p>
     @if (startup.failure(); as failure) {
       <p role="alert">{{ failure.message }}</p>
       <div class="flex flex-wrap gap-2">
@@ -32,7 +34,7 @@ import { StartupStore } from './startup.store';
       </p>
     }
   `,
-  host: { class: 'block space-y-4' },
+  host: { class: 'mx-auto block max-w-md space-y-4 px-4 py-12' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StartupScreen {
@@ -40,6 +42,6 @@ export class StartupScreen {
   protected readonly startup = inject(StartupStore);
 
   protected signOut(): void {
-    void this.auth.signOut('/');
+    void this.auth.signOut(SIGNED_OUT_PATH);
   }
 }

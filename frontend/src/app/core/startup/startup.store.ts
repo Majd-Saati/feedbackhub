@@ -4,8 +4,8 @@ import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { readApiError } from '../errors/api-error';
 import { SKIP_ERROR_TOAST } from '../errors/error.interceptor';
-import { ThemeService } from '../theme/theme.service';
-import { StartupData } from './startup.models';
+import { Theme, ThemeService } from '../theme/theme.service';
+import { Preferences, StartupData } from './startup.models';
 
 export interface StartupFailure {
   message: string;
@@ -28,16 +28,35 @@ export class StartupStore {
   private readonly lastFailure = signal<StartupFailure | undefined>(undefined);
   private readonly loading = signal(false);
   private currentLoad?: Promise<void>;
+  private markReady!: () => void;
 
   readonly data = this.loadedData.asReadonly();
   /** Stays set while trying again, so the page does not jump. */
   readonly failure = this.lastFailure.asReadonly();
   readonly isLoading = this.loading.asReadonly();
+  /** Resolves once the data is loaded, even if that takes several tries. */
+  readonly ready = new Promise<void>((resolve) => (this.markReady = resolve));
 
   /** Never rejects: see `failure`. Simultaneous calls share one request. */
   load(): Promise<void> {
     this.currentLoad ??= this.request().finally(() => (this.currentLoad = undefined));
     return this.currentLoad;
+  }
+
+  /** Shows the theme at once, and goes back if the account cannot be updated. */
+  async changeTheme(theme: Theme): Promise<void> {
+    const previous = this.theme.theme();
+    if (theme === previous) return;
+    this.theme.use(theme);
+    try {
+      const preferences = await firstValueFrom(
+        this.http.patch<Preferences>(`${environment.apiUrl}/users/me/preferences`, { theme }),
+      );
+      this.loadedData.update((data) => data && { ...data, preferences });
+    } catch {
+      // The interceptor explains the error. A newer choice stays.
+      if (this.theme.theme() === theme) this.theme.use(previous);
+    }
   }
 
   private async request(): Promise<void> {
@@ -52,6 +71,7 @@ export class StartupStore {
       this.theme.use(data.preferences.theme);
       this.loadedData.set(data);
       this.lastFailure.set(undefined);
+      this.markReady();
     } catch (error) {
       this.lastFailure.set(toFailure(error));
     } finally {

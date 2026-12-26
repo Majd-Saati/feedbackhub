@@ -1,0 +1,60 @@
+@if (user(); as user) {
+  <!-- A button, because a link to #main would leave the page: the base address is "/". -->
+  <button
+    hlmBtn
+    type="button"
+    class="fixed start-4 top-2.5 z-20 not-focus:sr-only"
+    (click)="main.focus()"
+  >
+    Skip to content
+  </button>
+
+  <header class="sticky top-0 z-10 flex h-14 items-center gap-2 border-b bg-card px-4 lg:px-6">
+    <hlm-sheet
+      class="lg:hidden"
+      side="left"
+      [state]="menuState()"
+      (stateChanged)="menuState.set($event)"
+    >
+      <button
+        hlmBtn
+        hlmSheetTrigger
+        variant="ghost"
+        size="icon"
+        type="button"
+        class="-ms-2"
+        aria-label="Open menu"
+      >
+        <ng-icon aria-hidden="true" name="lucideMenu" />
+      </button>
+      <hlm-sheet-content *hlmSheetPortal="let context" closeLabel="Close menu">
+        <hlm-sheet-header>
+          <h2 hlmSheetTitle>FeedbackHub</h2>
+        </hlm-sheet-header>
+        <app-navigation
+          class="px-3"
+          [isAdmin]="user.isAdmin"
+          (followed)="menuState.set('closed')"
+        />
+      </hlm-sheet-content>
+    </hlm-sheet>
+
+    <a class="rounded-md text-lg font-semibold" routerLink="/">FeedbackHub</a>
+
+    <div class="ms-auto flex items-center gap-1">
+      <app-theme-menu [theme]="theme()" (chosen)="changeTheme($event)" />
+      <app-user-menu [user]="user" (signOut)="signOut()" />
+    </div>
+  </header>
+
+  <div class="flex">
+    <aside class="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-56 shrink-0 border-e p-3 lg:block">
+      <app-navigation [isAdmin]="user.isAdmin" />
+    </aside>
+    <main #main tabindex="-1" class="min-w-0 flex-1 px-4 py-6 outline-none lg:px-8">
+      <div class="mx-auto max-w-6xl">
+        <router-outlet />
+      </div>
+    </main>
+  </div>
+}
