@@ -9,15 +9,16 @@ import {
   untracked,
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePin } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { toPageTitle } from '../../../core/layout/app-title.strategy';
+import { NotificationService } from '../../../core/notifications/notification.service';
 import { StartupStore } from '../../../core/startup/startup.store';
-import { LoadFailure } from '../../../shared/ui/load-failure/load-failure';
+import { ConfirmService } from '../../../shared/ui/confirm/confirm.service';
 import { UserAvatar } from '../../../shared/ui/user-avatar/user-avatar';
+import { RequestLoadState } from '../components/request-load-state';
 import { StatusBadge } from '../components/status-badge';
 import { VoteControl } from '../components/vote-control';
 import { RequestDetailsStore } from '../data-access/request-details.store';
@@ -29,9 +30,8 @@ import { RequestListStore } from '../data-access/request-list.store';
   imports: [
     DatePipe,
     HlmButtonImports,
-    HlmSkeletonImports,
-    LoadFailure,
     NgIcon,
+    RequestLoadState,
     RouterLink,
     StatusBadge,
     UserAvatar,
@@ -43,6 +43,10 @@ import { RequestListStore } from '../data-access/request-list.store';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RequestPage {
+  private readonly router = inject(Router);
+  private readonly confirm = inject(ConfirmService);
+  private readonly notifications = inject(NotificationService);
+
   /** From the address. */
   readonly id = input.required<string>();
 
@@ -50,6 +54,9 @@ export class RequestPage {
   protected readonly startup = inject(StartupStore);
   protected readonly isVotingEnabled = computed(
     () => this.startup.loaded().settings.features.voting,
+  );
+  protected readonly isOwn = computed(
+    () => this.store.request()?.author.id === this.startup.loaded().user.id,
   );
   /** Back to the same place in the list. */
   protected readonly listParams = toOptionalParams(inject(RequestListStore).lastQuery());
@@ -65,6 +72,17 @@ export class RequestPage {
       const request = this.store.request();
       if (request) title.setTitle(toPageTitle(request.title));
     });
+  }
+
+  protected async remove(): Promise<void> {
+    const isConfirmed = await this.confirm.ask({
+      title: 'Delete this request?',
+      description: 'Its votes and comments are deleted too. This cannot be undone.',
+      confirmLabel: 'Delete request',
+    });
+    if (!isConfirmed || !(await this.store.remove())) return;
+    this.notifications.success('Your request was deleted.');
+    void this.router.navigate(['/requests'], { queryParams: this.listParams, replaceUrl: true });
   }
 }
 

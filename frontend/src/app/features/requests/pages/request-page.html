@@ -41,23 +41,13 @@
       [isEnabled]="isVotingEnabled()"
       (toggled)="store.toggleVote()"
     />
+    @if (isOwn()) {
+      <div class="flex flex-wrap gap-2 border-t pt-4">
+        <a hlmBtn variant="outline" [routerLink]="['/requests', request.id, 'edit']">Edit</a>
+        <button hlmBtn variant="outline" type="button" (click)="remove()">Delete</button>
+      </div>
+    }
   </article>
-} @else if (store.isMissing()) {
-  <div class="space-y-2">
-    <h1 class="text-2xl font-semibold">Request not found</h1>
-    <p>This request does not exist, or it was deleted.</p>
-  </div>
-} @else if (store.hasFailed()) {
-  <app-load-failure
-    message="The request could not be loaded. Check your connection and try again."
-    [isRetrying]="store.isLoading()"
-    (retried)="store.load(id())"
-  />
 } @else {
-  <div class="space-y-4" role="status">
-    <span class="sr-only">Loading the request…</span>
-    <hlm-skeleton class="h-7 w-3/4" />
-    <hlm-skeleton class="h-5 w-1/2" />
-    <hlm-skeleton class="h-24" />
-  </div>
+  <app-request-load-state [store]="store" (retried)="store.load(id())" />
 }

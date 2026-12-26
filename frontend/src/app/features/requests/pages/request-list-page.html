@@ -1,4 +1,7 @@
-<h1 class="text-2xl font-semibold">Requests</h1>
+<div class="flex flex-wrap items-center justify-between gap-2">
+  <h1 class="text-2xl font-semibold">Requests</h1>
+  <a hlmBtn routerLink="/requests/new">New request</a>
+</div>
 
 <app-request-filters [query]="query()" [taxonomy]="taxonomy()" (changed)="applyFilters($event)" />
 
@@ -78,7 +81,7 @@
       <hlm-empty>
         <hlm-empty-header>
           <h2 hlmEmptyTitle>No requests yet</h2>
-          <p hlmEmptyDescription>Requests appear here once someone submits one.</p>
+          <p hlmEmptyDescription>Send the first one to start the discussion.</p>
         </hlm-empty-header>
       </hlm-empty>
     }

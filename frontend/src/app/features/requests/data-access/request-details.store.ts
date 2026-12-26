@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, firstValueFrom } from 'rxjs';
 import { readApiError } from '../../../core/errors/api-error';
 import { Loadable, toLoadable } from '../../../core/http/loadable';
+import { RequestListStore } from './request-list.store';
 import { RequestDetails } from './request.models';
 import { RequestsApi } from './requests.api';
 
@@ -10,9 +11,12 @@ import { RequestsApi } from './requests.api';
 @Injectable()
 export class RequestDetailsStore {
   private readonly api = inject(RequestsApi);
+  private readonly list = inject(RequestListStore);
   private readonly loads = new Subject<string>();
   private readonly state = signal<Loadable<RequestDetails>>({ isLoading: true });
   private readonly voting = signal(false);
+
+  private removing = false;
 
   readonly request = computed(() => this.state().value);
   readonly isLoading = computed(() => this.state().isLoading);
@@ -52,6 +56,23 @@ export class RequestDetailsStore {
       this.patch(id, { hasVoted, voteCount });
     } finally {
       this.voting.set(false);
+    }
+  }
+
+  /** True once the request is gone. */
+  async remove(): Promise<boolean> {
+    const id = this.request()?.id;
+    if (!id || this.removing) return false;
+    this.removing = true;
+    try {
+      await firstValueFrom(this.api.remove(id));
+      this.list.forgetResults();
+      return true;
+    } catch {
+      // The interceptor explains the error.
+      return false;
+    } finally {
+      this.removing = false;
     }
   }
 

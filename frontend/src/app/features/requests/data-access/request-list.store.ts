@@ -8,7 +8,7 @@ import { RequestsApi } from './requests.api';
 export class RequestListStore {
   private readonly api = inject(RequestsApi);
   private readonly last = signal<
-    { query: RequestListQuery; page: Page<RequestSummary> } | undefined
+    { query: RequestListQuery; page?: Page<RequestSummary> } | undefined
   >(undefined);
 
   load(query: RequestListQuery): Observable<Page<RequestSummary>> {
@@ -18,6 +18,11 @@ export class RequestListStore {
   recall(query: RequestListQuery): Page<RequestSummary> | undefined {
     const last = this.last();
     return last && isSameQuery(last.query, query) ? last.page : undefined;
+  }
+
+  /** Keeps the place, but not the items, because one of them is gone. */
+  forgetResults(): void {
+    this.last.update((last) => last && { query: last.query });
   }
 
   lastQuery(): RequestListQuery | undefined {

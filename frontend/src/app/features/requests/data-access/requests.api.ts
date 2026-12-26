@@ -6,6 +6,7 @@ import { SKIP_ERROR_TOAST } from '../../../core/errors/error.interceptor';
 import {
   Page,
   RequestDetails,
+  RequestInput,
   RequestListQuery,
   RequestSummary,
   VoteResult,
@@ -35,6 +36,18 @@ export class RequestsApi {
 
   get(id: string): Observable<RequestDetails> {
     return this.http.get<RequestDetails>(this.urlOf(id), { context: shownByPage() });
+  }
+
+  create(input: RequestInput): Observable<RequestDetails> {
+    return this.http.post<RequestDetails>(this.url, input);
+  }
+
+  update(id: string, input: RequestInput): Observable<RequestDetails> {
+    return this.http.patch<RequestDetails>(this.urlOf(id), input);
+  }
+
+  remove(id: string): Observable<void> {
+    return this.http.delete<void>(this.urlOf(id));
   }
 
   vote(id: string): Observable<VoteResult> {

@@ -1,0 +1,126 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { NotificationService } from '../../../core/notifications/notification.service';
+import { Category } from '../../../core/startup/startup.models';
+import { SelectField } from '../../../shared/forms/select-field';
+import { submitForm } from '../../../shared/forms/submit-form';
+import { TextField } from '../../../shared/forms/text-field';
+import { TextareaField } from '../../../shared/forms/textarea-field';
+import { ValidSubmit } from '../../../shared/forms/valid-submit';
+import { RequestDetails, RequestInput } from '../data-access/request.models';
+
+// The same limits as the API.
+const MAX_TITLE_LENGTH = 150;
+const MAX_DESCRIPTION_LENGTH = 5000;
+
+/** Used for a new request and for editing one. */
+@Component({
+  selector: 'app-request-form',
+  imports: [
+    HlmButtonImports,
+    ReactiveFormsModule,
+    RouterLink,
+    SelectField,
+    TextField,
+    TextareaField,
+    ValidSubmit,
+  ],
+  template: `
+    <form class="space-y-4" [formGroup]="form" (appValidSubmit)="submit()">
+      <app-text-field label="Title" [control]="form.controls.title" />
+      <app-select-field
+        label="Category"
+        emptyLabel="Choose a category"
+        [options]="options()"
+        [control]="form.controls.categoryId"
+      />
+      <app-textarea-field
+        label="Description"
+        hint="What do you need, and why? Everyone signed in can read this."
+        [control]="form.controls.description"
+      />
+      <div class="flex flex-wrap gap-2">
+        <button hlmBtn type="submit" [attr.aria-disabled]="isSaving()">
+          {{ isSaving() ? 'Saving…' : submitLabel() }}
+        </button>
+        <a hlmBtn variant="outline" [routerLink]="cancelLink()">Cancel</a>
+      </div>
+    </form>
+  `,
+  host: { class: 'block', '(window:beforeunload)': 'warnBeforeClosing($event)' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class RequestForm implements OnInit {
+  private readonly notifications = inject(NotificationService);
+
+  /** Empty for a new request. */
+  readonly request = input<RequestDetails>();
+  readonly categories = input.required<Category[]>();
+  readonly submitLabel = input.required<string>();
+  readonly cancelLink = input.required<string | string[]>();
+  readonly save = input.required<(input: RequestInput) => Promise<RequestDetails>>();
+  readonly saved = output<RequestDetails>();
+
+  protected readonly form = new FormGroup({
+    title: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.maxLength(MAX_TITLE_LENGTH)],
+    }),
+    categoryId: new FormControl<string | null>(null, Validators.required),
+    description: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.maxLength(MAX_DESCRIPTION_LENGTH)],
+    }),
+  });
+  protected readonly isSaving = signal(false);
+  /** A request may keep a category that was retired after it was sent. */
+  protected readonly options = computed(() =>
+    this.categories()
+      .filter(({ id, isActive }) => isActive || id === this.request()?.categoryId)
+      .map(({ id, name }) => ({ value: id, label: name })),
+  );
+
+  private isDone = false;
+
+  ngOnInit(): void {
+    const request = this.request();
+    if (!request) return;
+    const { title, categoryId, description } = request;
+    this.form.setValue({ title, categoryId, description });
+  }
+
+  hasUnsavedChanges(): boolean {
+    return this.form.dirty && !this.isDone;
+  }
+
+  protected async submit(): Promise<void> {
+    if (this.isSaving()) return;
+    this.isSaving.set(true);
+    const { title, categoryId, description } = this.form.getRawValue();
+    const request = await submitForm(
+      this.form,
+      // A valid form always has a category.
+      () => this.save()({ title, categoryId: categoryId!, description }),
+      (message) => this.notifications.error(message),
+    );
+    this.isSaving.set(false);
+    if (!request) return;
+    this.isDone = true;
+    this.saved.emit(request);
+  }
+
+  protected warnBeforeClosing(event: BeforeUnloadEvent): void {
+    if (this.hasUnsavedChanges()) event.preventDefault();
+  }
+}

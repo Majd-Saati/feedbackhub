@@ -25,6 +25,8 @@ export interface RequestDetails extends RequestSummary {
   description: string;
 }
 
+export type RequestInput = Pick<RequestDetails, 'title' | 'description' | 'categoryId'>;
+
 export interface VoteResult {
   voteCount: number;
   hasVoted: boolean;
