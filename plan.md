@@ -72,7 +72,7 @@ Already done: repository, Angular and NestJS starter projects, and initial decis
     - [x] 2. Theme: colors, typography, spacing, and light, dark and system modes
     - [x] 3. Sign-in and sign-out with Keycloak
     - [x] 4. API errors shown as toasts
-    - [ ] 5. Startup data, with loading and retry states
+    - [x] 5. Startup data, with loading and retry states
     - [ ] 6. App shell, lazy routes and guards
     - [ ] 7. Shared components and form fields
     - [ ] 8. Documentation and a full browser check

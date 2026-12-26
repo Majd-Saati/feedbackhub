@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { App } from './app';
 import { AuthService, SessionStatus } from './core/auth/auth.service';
+import { StartupStore } from './core/startup/startup.store';
 import { ThemeService } from './core/theme/theme.service';
 
 describe('App', () => {
@@ -12,6 +13,10 @@ describe('App', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: AuthService, useValue: auth },
+        {
+          provide: StartupStore,
+          useValue: { data: signal({ user: { displayName: 'Demo User' } }) },
+        },
         { provide: ThemeService, useValue: { isDark: signal(false) } },
       ],
     });
