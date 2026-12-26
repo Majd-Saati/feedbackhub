@@ -109,6 +109,7 @@ npm test -- --watch=false
 - The API validates its settings and all input, and returns every error in one shape.
 - Every API route requires a valid Keycloak token unless marked public, and admin routes require the admin role.
 - The first sign-in creates a local profile, following the registration policy.
+- One startup request, `GET /api/bootstrap`, returns the user, preferences, public settings, categories and statuses.
 - PostgreSQL, Keycloak and Mailpit start with one command.
 - The database schema and sample data are in place, with tests for the main data rules.
 - Keycloak supports email/password sign-in, registration with email confirmation, and optional Google sign-in (tested with a real Google account).
@@ -116,7 +117,8 @@ npm test -- --watch=false
 ## What does not work yet
 
 - Product features and deployment.
-- Admins cannot change the registration policy yet. It is open by default.
+- Settings and preferences are read, but cannot be changed through the API yet. Code defaults apply.
+- The voting switch is reported to the client, but there is no voting yet.
 - The frontend is not connected to the API.
 
 ## AI attribution

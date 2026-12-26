@@ -256,3 +256,42 @@ Our development environment runs Node.js 22.14. Angular 21 and NestJS 11 avoid a
 
 - Prisma cannot express every rule, so some are written as SQL in the migration.
 - Rules are covered by tests that run against a real PostgreSQL database.
+
+---
+
+## 9. Settings and startup
+
+> **Decision:** One request loads everything the frontend needs to start, with settings already resolved by the API.
+
+**Context:** Settings come from several places, and the app should not wait for a chain of requests before it opens.
+
+### Where settings live
+
+| Kind | Location | Changed by |
+|---|---|---|
+| Infrastructure (addresses, credentials) | Environment variables | Deployment |
+| Application settings | Code default, then `app_settings` | Admin |
+| Personal preferences | `user_preferences` | User |
+
+### How a preference is resolved
+
+1. The user's own choice, if there is one.
+2. Otherwise the value set by an admin.
+3. Otherwise the default in code.
+
+### Why
+
+- **One place for the rules:** the API resolves values, so the frontend does not repeat the logic.
+- **Clear origin:** `customized` lists what the user chose, so the interface can show what follows the application default.
+- **Fast:** the API reads all parts in parallel.
+- **Limited exposure:** admin-only settings, such as allowed email domains, are not included.
+
+### Feature flag: voting
+
+Voting was chosen because switching it off has a visible effect. The API will enforce it, not only the interface.
+
+### Trade-offs
+
+- If one part fails, the whole startup request fails, and the frontend must offer a retry.
+- An invalid stored setting causes an error instead of silently using the default, which could open registration by mistake.
+- Changes by an admin reach open pages after a reload.

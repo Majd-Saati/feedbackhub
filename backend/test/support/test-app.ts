@@ -1,0 +1,82 @@
+import { randomUUID } from 'node:crypto';
+import type { Type } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { Test } from '@nestjs/testing';
+import request from 'supertest';
+import { AppModule } from '../../src/app.module';
+import { TOKEN_KEYS } from '../../src/auth/token-verifier';
+import { configureApp } from '../../src/configure-app';
+import { PrismaService } from '../../src/database/prisma.service';
+import { settingDefinitions } from '../../src/settings/setting-definitions';
+import type {
+  SettingKey,
+  SettingValues,
+} from '../../src/settings/setting-definitions';
+import { SettingsService } from '../../src/settings/settings.service';
+import { createTokenIssuer } from './test-tokens';
+
+export const ISSUER = 'http://localhost:8080/realms/feedbackhub';
+export const AUDIENCE = 'feedbackhub-api';
+export const adminRole = { realm_access: { roles: ['admin'] } };
+
+/** Starts the API with test sign-in. Each suite uses its own email domain. */
+export async function createTestApp(
+  emailDomain: string,
+  controllers: Type[] = [],
+) {
+  const tokens = await createTokenIssuer({
+    issuer: ISSUER,
+    audience: AUDIENCE,
+  });
+  const module = await Test.createTestingModule({
+    imports: [AppModule],
+    controllers,
+  })
+    .overrideProvider(TOKEN_KEYS)
+    .useValue(tokens.keys)
+    .compile();
+  const app = module.createNestApplication<NestExpressApplication>({
+    logger: false,
+  });
+  configureApp(app);
+  await app.init();
+
+  const server = app.getHttpServer();
+  const prisma = app.get(PrismaService);
+
+  return {
+    app,
+    server,
+    prisma,
+    tokens,
+    get: (path: string, token: string) =>
+      request(server).get(path).set('Authorization', `Bearer ${token}`),
+    newClaims: (changes: Record<string, unknown> = {}) => {
+      const id = randomUUID();
+      return {
+        sub: id,
+        email: `${id}@${emailDomain}`,
+        email_verified: true,
+        name: 'Test Person',
+        ...changes,
+      };
+    },
+    /** Replaces the settings stored in the local database for one test. */
+    useSettings: (changed: Partial<SettingValues<SettingKey>>) => {
+      const defaults = Object.entries(settingDefinitions).map(
+        ([key, { defaultValue }]) => [key, defaultValue] as const,
+      );
+      const settings = { ...Object.fromEntries(defaults), ...changed };
+      jest
+        .spyOn(app.get(SettingsService), 'getMany')
+        .mockResolvedValue(settings as SettingValues<SettingKey>);
+    },
+    removeTestUsers: async () => {
+      const where = { email: { endsWith: `@${emailDomain}` } };
+      await prisma.invitation.deleteMany({ where });
+      await prisma.user.deleteMany({ where });
+    },
+  };
+}
+
+export type TestApp = Awaited<ReturnType<typeof createTestApp>>;

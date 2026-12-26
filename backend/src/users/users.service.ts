@@ -1,15 +1,15 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import type { Identity } from '../auth/authenticated-user';
+import type { AuthenticatedUser, Identity } from '../auth/authenticated-user';
 import { ApiErrorCode } from '../common/errors/api-error.dto';
 import { ApiException } from '../common/errors/api.exception';
 import { PrismaService } from '../database/prisma.service';
 import { Prisma } from '../generated/prisma/client';
 import type { User } from '../generated/prisma/client';
 import { SettingsService } from '../settings/settings.service';
+import { CurrentUserDto } from './dto/current-user.dto';
 import { isRegistrationAllowed } from './registration-rules';
 
 type UserId = Pick<User, 'id'>;
-type UserProfile = Pick<User, 'displayName' | 'avatarUrl'>;
 
 @Injectable()
 export class UsersService {
@@ -35,24 +35,34 @@ export class UsersService {
     });
   }
 
-  getProfile(id: string): Promise<UserProfile> {
-    return this.prisma.user.findUniqueOrThrow({
+  async getCurrentUser(user: AuthenticatedUser): Promise<CurrentUserDto> {
+    const { id, email, isAdmin } = user;
+    const profile = await this.prisma.user.findUniqueOrThrow({
       where: { id },
       select: { displayName: true, avatarUrl: true },
     });
+    return { id, email, isAdmin, ...profile };
   }
 
   private async register(identity: Identity): Promise<UserId> {
     const { keycloakId, email, displayName, isAdmin } = identity;
     const openInvitation = { email, acceptedAt: null };
-    const [policy, allowedDomains, invitations] = await Promise.all([
-      this.settings.get('registration.policy'),
-      this.settings.get('registration.allowedDomains'),
+    const [settings, invitations] = await Promise.all([
+      this.settings.getMany([
+        'registration.policy',
+        'registration.allowedDomains',
+      ]),
       this.prisma.invitation.count({ where: openInvitation }),
     ]);
 
     const attempt = { email, isAdmin, isInvited: invitations > 0 };
-    if (!isRegistrationAllowed(attempt, policy, allowedDomains)) {
+    if (
+      !isRegistrationAllowed(
+        attempt,
+        settings['registration.policy'],
+        settings['registration.allowedDomains'],
+      )
+    ) {
       throw new ApiException(
         HttpStatus.FORBIDDEN,
         ApiErrorCode.RegistrationNotAllowed,

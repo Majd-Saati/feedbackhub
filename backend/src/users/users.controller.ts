@@ -13,10 +13,9 @@ export class UsersController {
   @Get('me')
   @ApiOperation({ summary: 'Get the signed-in user' })
   @ApiOkResponse({ type: CurrentUserDto })
-  async getCurrentUser(
-    @CurrentUser() { id, email, isAdmin }: AuthenticatedUser,
+  getCurrentUser(
+    @CurrentUser() user: AuthenticatedUser,
   ): Promise<CurrentUserDto> {
-    const { displayName, avatarUrl } = await this.users.getProfile(id);
-    return { id, email, displayName, avatarUrl, isAdmin };
+    return this.users.getCurrentUser(user);
   }
 }

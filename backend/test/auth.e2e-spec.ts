@@ -1,20 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { Controller, Get } from '@nestjs/common';
-import type { NestExpressApplication } from '@nestjs/platform-express';
-import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import type { App } from 'supertest/types';
-import { AppModule } from '../src/app.module';
 import { AdminOnly } from '../src/auth/auth.decorators';
-import { TOKEN_KEYS } from '../src/auth/token-verifier';
-import { configureApp } from '../src/configure-app';
-import { PrismaService } from '../src/database/prisma.service';
 import { RegistrationPolicy } from '../src/settings/setting-definitions';
-import { SettingsService } from '../src/settings/settings.service';
-import { createTokenIssuer } from './support/test-tokens';
+import { adminRole, AUDIENCE, createTestApp, ISSUER } from './support/test-app';
+import type { TestApp } from './support/test-app';
 
-const ISSUER = 'http://localhost:8080/realms/feedbackhub';
-const AUDIENCE = 'feedbackhub-api';
 const TEST_DOMAIN = 'auth-e2e.test';
 
 @Controller('admin-sample')
@@ -27,60 +18,33 @@ class AdminSampleController {
 }
 
 describe('Authentication and registration', () => {
-  let app: NestExpressApplication;
-  let server: App;
-  let prisma: PrismaService;
-  let tokens: Awaited<ReturnType<typeof createTokenIssuer>>;
+  let app: TestApp['app'];
+  let server: TestApp['server'];
+  let prisma: TestApp['prisma'];
+  let tokens: TestApp['tokens'];
+  let get: TestApp['get'];
+  let newClaims: TestApp['newClaims'];
+  let useSettings: TestApp['useSettings'];
+  let removeTestUsers: TestApp['removeTestUsers'];
 
   beforeAll(async () => {
-    tokens = await createTokenIssuer({ issuer: ISSUER, audience: AUDIENCE });
-    const module = await Test.createTestingModule({
-      imports: [AppModule],
-      controllers: [AdminSampleController],
-    })
-      .overrideProvider(TOKEN_KEYS)
-      .useValue(tokens.keys)
-      .compile();
-    app = module.createNestApplication<NestExpressApplication>({
-      logger: false,
-    });
-    configureApp(app);
-    await app.init();
-    server = app.getHttpServer();
-    prisma = app.get(PrismaService);
+    const testApp = await createTestApp(TEST_DOMAIN, [AdminSampleController]);
+    ({ app, server, prisma, tokens } = testApp);
+    ({ get, newClaims, useSettings, removeTestUsers } = testApp);
   });
 
   afterEach(async () => {
     jest.restoreAllMocks();
-    const where = { email: { endsWith: `@${TEST_DOMAIN}` } };
-    await prisma.invitation.deleteMany({ where });
-    await prisma.user.deleteMany({ where });
+    await removeTestUsers();
   });
 
   afterAll(() => app.close());
 
-  function newClaims(changes: Record<string, unknown> = {}) {
-    const id = randomUUID();
-    return {
-      sub: id,
-      email: `${id}@${TEST_DOMAIN}`,
-      email_verified: true,
-      name: 'Test Person',
-      ...changes,
-    };
-  }
-
-  const adminRole = { realm_access: { roles: ['admin'] } };
-
-  const get = (path: string, token: string) =>
-    request(server).get(path).set('Authorization', `Bearer ${token}`);
-
   function usePolicy(policy: RegistrationPolicy, domains: string[] = []) {
-    jest
-      .spyOn(app.get(SettingsService), 'get')
-      .mockImplementation((key) =>
-        Promise.resolve(key === 'registration.policy' ? policy : domains),
-      );
+    useSettings({
+      'registration.policy': policy,
+      'registration.allowedDomains': domains,
+    });
   }
 
   describe('token', () => {
