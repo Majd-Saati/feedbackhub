@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { CommentsModule } from '../comments/comments.module';
+import { SettingsModule } from '../settings/settings.module';
 import { TaxonomyModule } from '../taxonomy/taxonomy.module';
 import { AdminRequestsController } from './admin-requests.controller';
 import { UsersModule } from '../users/users.module';
@@ -9,7 +10,7 @@ import { RequestsService } from './requests.service';
 import { TriageService } from './triage.service';
 
 @Module({
-  imports: [CommentsModule, TaxonomyModule, UsersModule],
+  imports: [CommentsModule, SettingsModule, TaxonomyModule, UsersModule],
   controllers: [RequestsController, AdminRequestsController],
   providers: [RequestReaderService, RequestsService, TriageService],
   exports: [RequestsService],

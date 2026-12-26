@@ -1,13 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { ValidationFailedException } from '../common/validation/validation-failed.exception';
+import { LockKind, takeTurns } from '../database/locks';
 import { PrismaService } from '../database/prisma.service';
 import { SettingsDto } from './dto/settings.dto';
 import { UpdateSettingsDto } from './dto/update-settings.dto';
 import { RegistrationPolicy, settingKeys } from './setting-definitions';
 import { SettingsService } from './settings.service';
-
-/** Any fixed number works, as long as nothing else locks with it. */
-const SETTINGS_LOCK = 7001;
 
 @Injectable()
 export class AdminSettingsService {
@@ -23,7 +21,7 @@ export class AdminSettingsService {
   update(changes: UpdateSettingsDto, adminId: string): Promise<SettingsDto> {
     return this.prisma.$transaction(async (tx) => {
       // Settings depend on each other, so admins take turns changing them.
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(${SETTINGS_LOCK})`;
+      await takeTurns(tx, LockKind.Settings);
       await tx.$executeRaw`
         INSERT INTO app_settings (key, value, updated_by_id, updated_at)
         SELECT key, value, ${adminId}::uuid, now()

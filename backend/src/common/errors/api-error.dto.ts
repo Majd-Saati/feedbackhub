@@ -17,6 +17,7 @@ export enum ApiErrorCode {
   RegistrationNotAllowed = 'REGISTRATION_NOT_ALLOWED',
   AlreadyInvited = 'ALREADY_INVITED',
   AlreadyRegistered = 'ALREADY_REGISTERED',
+  SubmissionLimitReached = 'SUBMISSION_LIMIT_REACHED',
   NameAlreadyUsed = 'NAME_ALREADY_USED',
   InUse = 'IN_USE',
   LastActiveCategory = 'LAST_ACTIVE_CATEGORY',

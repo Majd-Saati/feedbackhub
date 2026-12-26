@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { ValidationFailedException } from '../common/validation/validation-failed.exception';
 import { PrismaService } from '../database/prisma.service';
 import type { Prisma } from '../generated/prisma/client';
 import { CategoryDto } from './dto/category.dto';
@@ -22,6 +23,20 @@ export class CategoriesService {
       select: categoryFields,
       orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }, { id: 'asc' }],
     });
+  }
+
+  /**
+   * Call inside the transaction that uses the category. The lock keeps it from
+   * being retired before that transaction ends.
+   */
+  async assertActive(tx: Prisma.TransactionClient, id: string): Promise<void> {
+    const active = await tx.$queryRaw<{ id: string }[]>`
+      SELECT id FROM categories WHERE id = ${id}::uuid AND is_active FOR SHARE`;
+    if (active.length === 0) {
+      throw new ValidationFailedException([
+        { field: 'categoryId', message: 'Choose an active category.' },
+      ]);
+    }
   }
 
   async create({ name }: CreateCategoryDto): Promise<CategoryDto> {

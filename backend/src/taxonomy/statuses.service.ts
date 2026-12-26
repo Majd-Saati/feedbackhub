@@ -46,6 +46,14 @@ export class StatusesService {
     }
   }
 
+  /** The status given to new requests, locked like in assertActive. */
+  async getDefaultId(tx: Prisma.TransactionClient): Promise<string> {
+    const [status] = await tx.$queryRaw<{ id: string }[]>`
+      SELECT id FROM statuses WHERE is_default FOR SHARE`;
+    if (!status) throw new Error('There is no default status.');
+    return status.id;
+  }
+
   async create({ name, color }: CreateStatusDto): Promise<StatusDto> {
     const last = await this.prisma.status.aggregate({
       _max: { sortOrder: true },
