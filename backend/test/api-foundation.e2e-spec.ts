@@ -94,6 +94,24 @@ describe('API foundation', () => {
     query.mockRestore();
   });
 
+  it('keeps answers and errors out of shared caches', async () => {
+    const answer = await request(server).get('/api/sample/page?page=2');
+    const error = await request(server).get('/api/sample/crash');
+    for (const { headers } of [answer, error]) {
+      expect(headers['cache-control']).toBe('private, no-cache');
+    }
+  });
+
+  it('confirms an unchanged answer without sending it again', async () => {
+    const path = '/api/sample/page?page=2';
+    const { headers } = await request(server).get(path).expect(200);
+    const response = await request(server)
+      .get(path)
+      .set('If-None-Match', headers.etag)
+      .expect(304);
+    expect(response.text).toBe('');
+  });
+
   it('lists every invalid field, including nested and unknown ones', async () => {
     const response = await request(server)
       .post('/api/sample')

@@ -2,6 +2,7 @@ import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import type { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
 import { ApiExceptionFilter } from './common/errors/api-exception.filter';
 import { ValidationFailedException } from './common/validation/validation-failed.exception';
@@ -12,6 +13,7 @@ export function configureApp(app: NestExpressApplication) {
   const config = app.get<ConfigService<Environment, true>>(ConfigService);
 
   app.use(helmet());
+  app.use(preventSharedCaching);
   app.enableCors({ origin: config.get('WEB_ORIGIN', { infer: true }) });
   app.enableShutdownHooks();
   app.setGlobalPrefix('api', { exclude: ['health/live', 'health/ready'] });
@@ -31,6 +33,19 @@ export function configureApp(app: NestExpressApplication) {
   if (config.get('NODE_ENV', { infer: true }) !== NodeEnvironment.Production) {
     setUpApiDocs(app);
   }
+}
+
+/**
+ * Answers depend on who asks. Only the user's own browser may keep one, and it
+ * has to check with the API before using it again.
+ */
+function preventSharedCaching(
+  _: Request,
+  response: Response,
+  next: NextFunction,
+) {
+  response.setHeader('Cache-Control', 'private, no-cache');
+  next();
 }
 
 /** Interactive docs at /api/docs, and the OpenAPI file at /api/openapi.json. */

@@ -22,6 +22,7 @@ Each section starts with the **decision**, followed by its context, the options,
 | [14](#14-user-screens) | User screens | State in the address, forms that keep text | Links work, and nothing is lost by accident |
 | [15](#15-admin-screens-and-icons) | Admin screens and icons | One admin area, Lucide icons | Daily work stays close, and actions look the same everywhere |
 | [16](#16-deployment-kubernetes) | Deployment | Kubernetes with Kustomize | Plain manifests, with the differences between environments in one place |
+| [17](#17-caching) | Caching | In the browser only, no Redis | Fast enough, and changes apply at once |
 
 All of them are in use. The [README](README.md) describes the current status, and [SCOPE.md](SCOPE.md) what was simplified or left out.
 
@@ -532,3 +533,39 @@ Voting was chosen because switching it off has a visible effect. The API refuses
 - Every API copy also needs the large migration image, to check the tables.
 - The local Keycloak runs in development mode without a certificate, and contains the client for API tests.
 - PostgreSQL runs once and without backups. That is only for local use.
+
+---
+
+## 17. Caching
+
+> **Decision:** Cache in the browser, and do not cache data in the API. There is no Redis.
+
+**Context:** A cache makes pages faster, but can show old data, or data that belongs to someone else.
+
+### What is cached
+
+| What | Where | Why |
+|---|---|---|
+| User, preferences, settings, categories and statuses | Memory of the web app (signals) | One request at startup serves every page |
+| The last list of requests | Memory of the web app | Going back shows the same place at once, while a new list loads |
+| Theme | `localStorage` | The right colors appear before the account is loaded |
+| Scripts, styles and fonts | Browser, for one year | Their names contain a hash, so a new version has new names |
+| `index.html` and `settings.js` | Checked on every visit | A new release arrives at once |
+| Keycloak's public keys | Memory of the API | Tokens are checked without calling Keycloak each time |
+
+### Why the API does not cache data
+
+- **Fast enough:** listing and searching took less than 30 ms in the database, measured with 20,000 requests.
+- **Changes apply at once:** when an admin switches voting off, the next request already follows it.
+- **Answers differ for each user:** votes and waiting comments depend on who asks, so a mistake in a shared cache could reveal data.
+- **Simpler to run:** Redis would be one more service to deploy and watch.
+
+### Protecting personal data
+
+- API answers carry `Cache-Control: private, no-cache`. No proxy may keep them, and the browser asks again before it reuses one.
+- Tokens and API data are never written to `localStorage`.
+
+### Trade-offs
+
+- Every page view reaches the database. If measurements show a problem, settings and taxonomy come first, because they are read often and rarely change.
+- Categories, statuses and settings stay as they were at startup until the page is reloaded.
