@@ -5,7 +5,8 @@ import {
   Taxonomy,
   sortLabels,
 } from '../../../core/startup/startup.models';
-import { toPageNumber } from '../../../core/http/page';
+import { toPageNumber, toPageSize } from '../../../core/http/page';
+import { DEFAULT_PAGE_SIZE } from '../../../shared/ui/pager/page-sizes';
 import { RequestListQuery } from './request.models';
 
 // The same limit as the API.
@@ -20,6 +21,7 @@ export function parseListQuery(params: ParamMap, taxonomy: Taxonomy): RequestLis
     statusId: findId(taxonomy.statuses, params.get('status')),
     sort: isSort(sort) ? sort : 'NEWEST',
     page: toPageNumber(params.get('page')),
+    pageSize: toPageSize(params.get('size')),
   };
 }
 
@@ -31,6 +33,7 @@ export function toListParams(query: RequestListQuery): Params {
     ...(query.statusId && { status: query.statusId }),
     sort: query.sort,
     ...(query.page > 1 && { page: query.page }),
+    ...(query.pageSize !== DEFAULT_PAGE_SIZE && { size: query.pageSize }),
   };
 }
 
@@ -40,6 +43,7 @@ export function toDefaultListQuery(preferences: Preferences): RequestListQuery {
     statusId: preferences.defaultStatusId ?? undefined,
     sort: preferences.defaultSort,
     page: 1,
+    pageSize: DEFAULT_PAGE_SIZE,
   };
 }
 

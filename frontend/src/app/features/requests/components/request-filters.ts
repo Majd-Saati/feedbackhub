@@ -138,6 +138,7 @@ export class RequestFilters {
       sort: sort as RequestSort,
       // The old page number means nothing in a different list.
       page: 1,
+      pageSize: this.query().pageSize,
     };
     if (isSameQuery(query, { ...this.query(), page: 1 })) return;
     this.lastEmitted = query;

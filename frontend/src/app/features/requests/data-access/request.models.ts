@@ -54,4 +54,5 @@ export interface RequestListQuery {
   statusId?: string;
   sort: RequestSort;
   page: number;
+  pageSize: number;
 }

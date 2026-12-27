@@ -19,9 +19,9 @@ export class InvitationsApi {
   private readonly url = `${environment.apiUrl}/admin/invitations`;
 
   /** Newest first. The page shows its own error, with a retry. */
-  list(page: number): Observable<Page<Invitation>> {
+  list(page: number, pageSize: number): Observable<Page<Invitation>> {
     return this.http.get<Page<Invitation>>(this.url, {
-      params: { page },
+      params: { page, pageSize },
       context: new HttpContext().set(SKIP_ERROR_TOAST, true),
     });
   }

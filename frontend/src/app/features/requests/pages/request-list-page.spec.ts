@@ -40,6 +40,14 @@ describe('RequestListPage', () => {
   const query = <T extends HTMLElement>(selector: string) =>
     harness.routeNativeElement!.querySelector<T>(selector)!;
 
+  const choose = (label: string, value: string) => {
+    const labels = [...harness.routeNativeElement!.querySelectorAll('app-pager label')];
+    const found = labels.find(({ textContent }) => textContent.trim().startsWith(label + ' '))!;
+    const select = found.querySelector('select')!;
+    select.value = value;
+    select.dispatchEvent(new Event('change'));
+  };
+
   it('applies the saved preferences when opened without choices', async () => {
     await harness.navigateByUrl('/requests');
     expect(TestBed.inject(Router).url).toBe('/requests?category=category-1&sort=MOST_VOTED');
@@ -109,12 +117,31 @@ describe('RequestListPage', () => {
   it('links to the other pages', async () => {
     await harness.navigateByUrl('/requests?sort=NEWEST&page=2');
     await answer([buildRequest()], 41, 2);
-    expect(text()).toContain('Page 2 of 3');
+    expect(text()).toContain('21–40 of 41');
     const links = [...harness.routeNativeElement!.querySelectorAll('app-pager a')];
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
-      '/requests?sort=NEWEST&page=1',
+      '/requests?sort=NEWEST',
       '/requests?sort=NEWEST&page=3',
     ]);
+  });
+
+  it('opens a chosen page', async () => {
+    await harness.navigateByUrl('/requests?sort=NEWEST');
+    await answer([buildRequest()], 41);
+    choose('Page', '3');
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/requests?sort=NEWEST&page=3');
+    expect(nextRequest().request.params.get('page')).toBe('3');
+  });
+
+  it('changes how much a page shows, and stays at the same place', async () => {
+    await harness.navigateByUrl('/requests?sort=NEWEST&page=3');
+    await answer([buildRequest()], 60, 3);
+    choose('Per page', '10');
+    await harness.fixture.whenStable();
+    // Item 41 was the first one shown.
+    expect(TestBed.inject(Router).url).toBe('/requests?sort=NEWEST&page=5&size=10');
+    expect(nextRequest().request.params.get('pageSize')).toBe('10');
   });
 
   it('explains an empty page and an empty list', async () => {

@@ -88,7 +88,7 @@ export class PendingCommentsPage {
   private readonly summary = viewChild<ElementRef<HTMLElement>>('summary');
   private readonly isSending = signal(false);
 
-  protected readonly list = injectPagedList((page) => this.api.listPending(page));
+  protected readonly list = injectPagedList((page, size) => this.api.listPending(page, size));
   protected readonly isBusy = computed(() => this.isSending() || this.list.state().isLoading);
   protected readonly needsApproval = computed(
     () => this.startup.loaded().settings.commentsRequireApproval,

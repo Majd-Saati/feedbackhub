@@ -23,7 +23,7 @@ export class RequestsApi {
   private readonly url = `${environment.apiUrl}/requests`;
   private readonly adminUrl = `${environment.apiUrl}/admin/requests`;
 
-  list({ sort, page, ...filters }: RequestListQuery): Observable<Page<RequestSummary>> {
+  list({ sort, page, pageSize, ...filters }: RequestListQuery): Observable<Page<RequestSummary>> {
     const { search, categoryId, statusId } = filters;
     return this.http.get<Page<RequestSummary>>(this.url, {
       params: {
@@ -32,6 +32,7 @@ export class RequestsApi {
         ...(statusId && { statusId }),
         sort,
         page,
+        pageSize,
       },
       context: shownByPage(),
     });

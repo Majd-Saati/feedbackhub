@@ -21,9 +21,9 @@ export class ModerationApi {
   private readonly url = `${environment.apiUrl}/admin/comments`;
 
   /** Oldest first. The page shows its own error, with a retry. */
-  listPending(page: number): Observable<Page<PendingComment>> {
+  listPending(page: number, pageSize: number): Observable<Page<PendingComment>> {
     return this.http.get<Page<PendingComment>>(`${this.url}/pending`, {
-      params: { page },
+      params: { page, pageSize },
       context: new HttpContext().set(SKIP_ERROR_TOAST, true),
     });
   }

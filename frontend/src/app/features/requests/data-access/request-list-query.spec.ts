@@ -14,9 +14,10 @@ describe('request list query', () => {
       statusId: 'status-1',
       sort: 'RECENTLY_UPDATED' as const,
       page: 3,
+      pageSize: 50,
     };
     const params = toListParams(query);
-    expect(parse({ ...params, page: String(params['page']) })).toEqual(query);
+    expect(parse({ ...params, page: '3', size: String(params['size']) })).toEqual(query);
   });
 
   it('ignores anything invalid in the address', () => {
@@ -28,9 +29,11 @@ describe('request list query', () => {
       statusId: undefined,
       sort: 'NEWEST',
       page: 1,
+      pageSize: 20,
     });
     expect(parse({ page: '1.5' }).page).toBe(1);
     expect(parse({ page: '99999' }).page).toBe(1);
+    expect(parse({ size: '7' }).pageSize).toBe(20);
     expect(parse({ search: 'a'.repeat(200) }).search).toHaveLength(100);
   });
 

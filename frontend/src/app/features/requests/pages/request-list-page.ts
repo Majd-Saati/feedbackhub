@@ -72,7 +72,7 @@ export class RequestListPage {
     return Boolean(search || categoryId || statusId);
   });
   protected readonly clearedParams = computed(() =>
-    toListParams({ sort: this.query().sort, page: 1 }),
+    toListParams({ sort: this.query().sort, page: 1, pageSize: this.query().pageSize }),
   );
   protected readonly placeholders = Array.from({ length: 5 }, (_, index) => index);
 

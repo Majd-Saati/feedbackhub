@@ -37,6 +37,7 @@ export function isSameQuery(a: RequestListQuery, b: RequestListQuery): boolean {
     a.categoryId === b.categoryId &&
     a.statusId === b.statusId &&
     a.sort === b.sort &&
-    a.page === b.page
+    a.page === b.page &&
+    a.pageSize === b.pageSize
   );
 }

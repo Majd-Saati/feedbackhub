@@ -112,7 +112,7 @@ export class InvitationsPage implements HasUnsavedChanges {
   private readonly summary = viewChild<ElementRef<HTMLElement>>('summary');
   private readonly isRemoving = signal(false);
 
-  protected readonly list = injectPagedList((page) => this.api.list(page));
+  protected readonly list = injectPagedList((page, size) => this.api.list(page, size));
   protected readonly add = (email: string) => firstValueFrom(this.api.create(email));
 
   hasUnsavedChanges(): boolean {
