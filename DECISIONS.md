@@ -23,7 +23,7 @@ Each section starts with the **decision**, followed by its context, the options,
 | [15](#15-admin-screens-and-icons) | Admin screens and icons | One admin area, Lucide icons | Daily work stays close, and actions look the same everywhere |
 | [16](#16-deployment-kubernetes) | Deployment | Kubernetes with Kustomize | Plain manifests, with the differences between environments in one place |
 
-All decisions are agreed, but not all are implemented yet. See the [README](README.md) for current status.
+All of them are in use. The [README](README.md) describes the current status, and [SCOPE.md](SCOPE.md) what was simplified or left out.
 
 ---
 

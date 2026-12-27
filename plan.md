@@ -121,6 +121,10 @@ Already done: repository, Angular and NestJS starter projects, and initial decis
 
 27. Complete the documentation and test the project from a clean clone.
 
+    - [x] 1. `SCOPE.md`: assumptions, simplifications and what was left out
+    - [x] 2. Clean clone: Docker, Node.js with all tests, and Kubernetes, following the README
+    - [ ] 3. Worked examples in `AI_COLLABORATION.md`
+
 **Done when:** a new clone runs using only the README.
 
 ## Ordering risks

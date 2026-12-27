@@ -15,7 +15,7 @@ An internal product feedback board. Employees submit requests, vote and comment;
 | `compose.yaml` | Local infrastructure, and optionally the whole app |
 | [`DECISIONS.md`](DECISIONS.md) | Technology and architecture decisions |
 | [`plan.md`](plan.md) | Implementation plan and progress |
-| [`SCOPE.md`](SCOPE.md) | Scope and assumptions (in progress) |
+| [`SCOPE.md`](SCOPE.md) | Scope, assumptions and what was left out |
 | [`AI_COLLABORATION.md`](AI_COLLABORATION.md) | How AI is used in this project |
 
 ## Requirements
@@ -25,6 +25,11 @@ An internal product feedback board. Employees submit requests, vote and comment;
 - Docker with Compose v2
 
 ## Run locally
+
+```bash
+git clone https://github.com/Majd-Saati/feedbackhub.git
+cd feedbackhub
+```
 
 ### 1. Infrastructure
 
@@ -72,7 +77,7 @@ docker compose --profile app up -d --build --wait
 
 It uses production mode, so the interactive API documentation is off. Stop everything with `docker compose --profile app down`. The first build downloads a few hundred megabytes.
 
-**With Node.js**, for development. Stop the containers of the app first, because they use the same ports. Backend, at http://localhost:3000:
+**With Node.js**, for development. If the app is running in Docker, first stop it with `docker compose stop web api`, because it uses the same ports. Backend, at http://localhost:3000:
 
 ```bash
 cd backend
@@ -139,7 +144,7 @@ kubectl -n feedbackhub port-forward service/traefik 8090:8090
 
 Chrome, Edge and Firefox open `.localhost` addresses without any setup. Other browsers may need them in the hosts file.
 
-To release a change, build the images with a new tag, set it under `images` in `deploy/local/kustomization.yaml`, and apply again. If the last release was less than ten minutes ago, first run `kubectl -n feedbackhub delete job database-update`.
+To release a change, build the images with a new tag, because the cluster can keep using an older `latest`. Set the tag under `images` in `deploy/local/kustomization.yaml`, and apply again. If the last release was less than ten minutes ago, first run `kubectl -n feedbackhub delete job database-update`.
 
 To remove everything, **including the data in the cluster**:
 
@@ -199,6 +204,8 @@ npm test -- --watch=false
 - The Kubernetes setup is for one computer. There is no production overlay, certificate or automatic release yet.
 - Invitations are not sent by email. The admin has to tell the person.
 - The web app is in English only, although the account can store Arabic, which is used for emails.
+
+[SCOPE.md](SCOPE.md) lists the assumptions, and what was simplified or left out.
 
 ## AI attribution
 

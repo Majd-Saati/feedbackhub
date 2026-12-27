@@ -1,6 +1,38 @@
 # Scope
 
-_In progress: assumptions and the other limits are added in step 27 of the [plan](plan.md)._
+What FeedbackHub covers, what it assumes, and what was left out on purpose.
+
+## Covered
+
+Employees sign in, submit, search, vote and comment. Admins triage requests, approve comments, and manage categories, statuses, settings and invitations. The [README](README.md#what-works) has the full list.
+
+## Assumptions
+
+Where the brief left room, the project assumes:
+
+| Topic | Assumption |
+|---|---|
+| Organization | One company with one shared board. There are no teams or private boards |
+| Access | Nothing is public. Everyone signed in can read all requests |
+| Roles | Two are enough: user and admin. The admin role is given in Keycloak, not in the app |
+| Registration | Open by default. An admin can limit it to email domains or to invited people |
+| Submission limit | 5 requests in 24 hours by default, for each user |
+| Comments | Visible at once, unless an admin turns approval on |
+| Deleted accounts | Personal data and votes are removed. Requests and comments stay as "Deleted user", so discussions remain readable |
+| Size | A company's internal use, not millions of requests. Counts are calculated when needed |
+| Running it | Reviewers run it on their own computer |
+
+## Simplified
+
+| Area | Today | Next step |
+|---|---|---|
+| Email notifications | Only the author of a request is told, and only about new comments. A failed email is logged, not sent again | A stored queue, and emails about status changes |
+| Invitations | The email address is recorded, but the admin tells the person | Send the invitation by email |
+| Languages | The web app is in English. Arabic can be chosen in the account, but only changes emails | Translate the web app, with a right-to-left layout |
+| Live updates | Changes by other people appear after a reload | Push changes to open pages |
+| Deployment | A local Kubernetes cluster | An overlay for production, with certificates, private secrets, managed databases, backups and a real mail server |
+
+Security limits are listed in [DECISIONS.md](DECISIONS.md#known-limits).
 
 ## Left out on purpose
 
