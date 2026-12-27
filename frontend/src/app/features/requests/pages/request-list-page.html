@@ -1,9 +1,9 @@
 <div class="flex flex-wrap items-center justify-between gap-2">
   <h1 class="text-2xl font-semibold">Requests</h1>
-  <a hlmBtn routerLink="/requests/new">
+  <button hlmBtn type="button" (click)="addRequest()">
     <ng-icon aria-hidden="true" name="lucidePlus" />
-    New request</a
-  >
+    New request
+  </button>
 </div>
 
 <app-request-filters [query]="query()" [taxonomy]="taxonomy()" (changed)="applyFilters($event)" />

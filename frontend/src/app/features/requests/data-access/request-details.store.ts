@@ -4,7 +4,7 @@ import { Subject, firstValueFrom } from 'rxjs';
 import { readApiError } from '../../../core/errors/api-error';
 import { Loadable, toLoadable } from '../../../core/http/loadable';
 import { RequestListStore } from './request-list.store';
-import { RequestDetails, TriageChanges } from './request.models';
+import { RequestDetails, RequestInput, TriageChanges } from './request.models';
 import { RequestsApi } from './requests.api';
 
 /** One open request. Provided by the page, so it ends together with it. */
@@ -57,6 +57,15 @@ export class RequestDetailsStore {
     } finally {
       this.voting.set(false);
     }
+  }
+
+  /** Rejects on failure, so the form can show the errors. */
+  async update(input: RequestInput): Promise<RequestDetails> {
+    const request = this.request();
+    if (!request) throw new Error('No request is open.');
+    const updated = await firstValueFrom(this.api.update(request.id, input));
+    this.patch(request.id, updated);
+    return updated;
   }
 
   /** For admins. Rejects on failure, so the form can show the errors. */

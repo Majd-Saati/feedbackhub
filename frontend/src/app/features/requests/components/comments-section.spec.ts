@@ -151,7 +151,7 @@ describe('CommentsSection', () => {
     expect(page.query<HTMLTextAreaElement>('textarea')!.value).toBe('Important words');
 
     page.confirm.ask.mockResolvedValueOnce(false);
-    await TestBed.inject(Router).navigateByUrl('/requests/new');
+    await TestBed.inject(Router).navigateByUrl('/requests/request-2');
     expect(TestBed.inject(Router).url).toBe('/requests/request-1');
   });
 

@@ -102,8 +102,35 @@ describe('RequestPage', () => {
   it('offers changes only to the author', async () => {
     await open();
     await show();
-    expect(page.query('a[href$="/edit"]')).toBeNull();
-    expect(text()).not.toContain('Delete');
+    for (const action of ['Edit', 'Status and pin', 'Delete']) {
+      expect(text()).not.toContain(action);
+    }
+  });
+
+  it('edits the request and may keep its retired category', async () => {
+    await open();
+    await show({ ...own, categoryId: 'category-2' });
+    page.clickButton('Edit');
+    await settle();
+    expect(page.dialog.text()).toContain('Office');
+    page.dialog.fill('input', 'Export all reports');
+    page.dialog.clickButton('Save changes');
+    const saved = page.server.expectOne({ method: 'PATCH', url });
+    expect(saved.request.body).toEqual({
+      title: 'Export all reports',
+      description: 'Line 1\nLine 2',
+      categoryId: 'category-2',
+    });
+    saved.flush({ ...buildRequest(own), title: 'Export all reports', description: 'Text' });
+    await settle();
+    expect(page.dialog.isOpen()).toBe(false);
+    expect(page.query('h1')!.textContent).toBe('Export all reports');
+  });
+
+  it('leads an old link for editing to the request', async () => {
+    page = await openRequests('/requests/request-1/edit');
+    await show();
+    expect(TestBed.inject(Router).url).toBe('/requests/request-1');
   });
 
   it('deletes the request after a confirmation', async () => {
@@ -131,36 +158,52 @@ describe('RequestPage', () => {
       await show();
     };
 
-    it('hides the tools from others', async () => {
-      await open();
-      await show(own);
-      expect(page.query('app-request-triage')).toBeNull();
-    });
-
-    it('changes the status only when asked to', async () => {
-      await openAsAdmin();
-      page.clickButton('Save status');
-      page.server.expectNone(adminUrl);
-
-      const select = page.query<HTMLSelectElement>('app-request-triage select')!;
+    const chooseDone = () => {
+      const select = document.querySelector<HTMLSelectElement>('app-triage-dialog select')!;
       select.selectedIndex = 1;
       select.dispatchEvent(new Event('change'));
-      page.server.expectNone(adminUrl);
-      page.clickButton('Save status');
-      const change = page.server.expectOne({ method: 'PATCH', url: adminUrl });
-      expect(change.request.body).toEqual({ statusId: 'status-2' });
-      change.flush({ id: 'request-1', statusId: 'status-2', isPinned: false, updatedAt: '' });
+    };
+    const openTriage = async () => {
+      page.clickButton('Status and pin');
       await settle();
+    };
+
+    it('changes the status and the pin together', async () => {
+      await openAsAdmin();
+      await openTriage();
+      chooseDone();
+      document.querySelector<HTMLElement>('app-triage-dialog [role=checkbox]')!.click();
+      await settle();
+      page.dialog.clickButton('Save changes');
+      const change = page.server.expectOne({ method: 'PATCH', url: adminUrl });
+      expect(change.request.body).toEqual({ statusId: 'status-2', isPinned: true });
+      change.flush({ id: 'request-1', statusId: 'status-2', isPinned: true, updatedAt: '' });
+      await settle();
+      expect(page.dialog.isOpen()).toBe(false);
       expect(page.query('app-status-badge')!.textContent).toContain('Done');
-      expect(page.notifications.success).toHaveBeenCalledWith('The status was changed.');
+      expect(text()).toContain('Pinned');
+      expect(page.notifications.success).toHaveBeenCalledWith('The request was updated.');
+    });
+
+    it('sends only what changed, and nothing without a change', async () => {
+      await openAsAdmin();
+      await openTriage();
+      page.dialog.clickButton('Save changes');
+      await settle();
+      page.server.expectNone(adminUrl);
+      expect(page.dialog.isOpen()).toBe(false);
+
+      await openTriage();
+      chooseDone();
+      page.dialog.clickButton('Save changes');
+      expect(page.server.expectOne(adminUrl).request.body).toEqual({ statusId: 'status-2' });
     });
 
     it('explains a status that was retired in the meantime', async () => {
       await openAsAdmin();
-      const select = page.query<HTMLSelectElement>('app-request-triage select')!;
-      select.selectedIndex = 1;
-      select.dispatchEvent(new Event('change'));
-      page.clickButton('Save status');
+      await openTriage();
+      chooseDone();
+      page.dialog.clickButton('Save changes');
       const errors = [{ field: 'statusId', message: 'Choose an active status.' }];
       page.server
         .expectOne(adminUrl)
@@ -169,23 +212,13 @@ describe('RequestPage', () => {
           { status: 400, statusText: 'Bad Request' },
         );
       await settle();
-      expect(text()).toContain('Choose an active status.');
+      expect(page.dialog.text()).toContain('Choose an active status.');
       expect(page.query('app-status-badge')!.textContent).toContain('New');
-    });
-
-    it('pins the request', async () => {
-      await openAsAdmin();
-      page.clickButton('Pin request');
-      const change = page.server.expectOne(adminUrl);
-      expect(change.request.body).toEqual({ isPinned: true });
-      change.flush({ id: 'request-1', statusId: 'status-1', isPinned: true, updatedAt: '' });
-      await settle();
-      expect(text()).toContain('Unpin request');
     });
 
     it('deletes the request of another person', async () => {
       await openAsAdmin();
-      expect(page.query('a[href$="/edit"]')).toBeNull();
+      expect(text()).not.toContain('Edit');
       page.clickButton('Delete');
       await settle();
       page.server

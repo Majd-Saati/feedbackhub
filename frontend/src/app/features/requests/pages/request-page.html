@@ -42,20 +42,19 @@
       [isEnabled]="isVotingEnabled()"
       (toggled)="store.toggleVote()"
     />
-    @if (user().isAdmin) {
-      <app-request-triage
-        [request]="request"
-        [statuses]="startup.loaded().taxonomy.statuses"
-        [save]="triage"
-      />
-    }
     @if (isOwn() || user().isAdmin) {
       <div class="flex flex-wrap gap-2 border-t pt-4">
         @if (isOwn()) {
-          <a hlmBtn variant="outline" [routerLink]="['/requests', request.id, 'edit']">
+          <button hlmBtn variant="outline" type="button" (click)="edit()">
             <ng-icon aria-hidden="true" name="lucidePencil" />
             Edit
-          </a>
+          </button>
+        }
+        @if (user().isAdmin) {
+          <button hlmBtn variant="outline" type="button" (click)="triage()">
+            <ng-icon aria-hidden="true" name="lucidePin" />
+            Status and pin
+          </button>
         }
         <button hlmBtn variant="outline" type="button" (click)="remove()">
           <ng-icon aria-hidden="true" name="lucideTrash2" />

@@ -31,26 +31,39 @@ export async function openPage(routes: Routes, path: string, startup: Partial<St
   await loaded;
   const harness = await RouterTestingHarness.create(path);
 
-  const query = <T extends HTMLElement>(selector: string) =>
-    harness.routeNativeElement!.querySelector<T>(selector);
+  const page = () => harness.routeNativeElement!;
+  /** Dialogs open outside the page. */
+  const dialog = () => document.querySelector<HTMLElement>('hlm-dialog-content')!;
+  const query = <T extends HTMLElement>(selector: string) => page().querySelector<T>(selector);
   return {
     harness,
     server,
     notifications,
     confirm,
     query,
-    text: () => harness.routeNativeElement!.textContent,
+    text: () => page().textContent,
+    dialog: {
+      ...toolsFor(dialog),
+      text: () => dialog().textContent,
+      isOpen: () => Boolean(dialog()),
+    },
+    ...toolsFor(page),
     /** Stores continue after a promise, which Angular does not wait for. */
     settle: async () => {
       await new Promise((resolve) => setTimeout(resolve));
       await harness.fixture.whenStable();
     },
+  };
+}
+
+function toolsFor(root: () => Element) {
+  return {
     clickButton: (label: string) => {
-      const buttons = harness.routeNativeElement!.querySelectorAll('button');
+      const buttons = root().querySelectorAll('button');
       [...buttons].find(({ textContent }) => textContent.trim() === label)!.click();
     },
     fill: (selector: string, value: string) => {
-      const field = query<HTMLInputElement>(selector)!;
+      const field = root().querySelector<HTMLInputElement | HTMLSelectElement>(selector)!;
       field.value = value;
       field.dispatchEvent(new Event(field instanceof HTMLSelectElement ? 'change' : 'input'));
     },

@@ -5,24 +5,17 @@ import { listDefaultsGuard } from './list-defaults.guard';
 export const requestRoutes: Routes = [
   {
     path: '',
+    pathMatch: 'full',
     title: 'Requests',
     canActivate: [listDefaultsGuard],
+    canDeactivate: [unsavedChangesGuard],
     // The menu link leads to the same page, only without its choices.
     runGuardsAndResolvers: 'paramsOrQueryParamsChange',
     loadComponent: () => import('./pages/request-list-page').then((m) => m.RequestListPage),
   },
-  {
-    path: 'new',
-    title: 'New request',
-    canDeactivate: [unsavedChangesGuard],
-    loadComponent: () => import('./pages/new-request-page').then((m) => m.NewRequestPage),
-  },
-  {
-    path: ':id/edit',
-    title: 'Edit request',
-    canDeactivate: [unsavedChangesGuard],
-    loadComponent: () => import('./pages/edit-request-page').then((m) => m.EditRequestPage),
-  },
+  // Both are dialogs now. Old links lead to the page that opens them.
+  { path: 'new', redirectTo: '' },
+  { path: ':id/edit', redirectTo: ':id' },
   {
     path: ':id',
     title: 'Request',

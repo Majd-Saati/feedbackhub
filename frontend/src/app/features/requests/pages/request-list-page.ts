@@ -16,14 +16,18 @@ import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { Subject, combineLatest, map, startWith } from 'rxjs';
 import { Page } from '../../../core/http/page';
 import { Loadable, toLoadable } from '../../../core/http/loadable';
+import { NotificationService } from '../../../core/notifications/notification.service';
 import { StartupStore } from '../../../core/startup/startup.store';
+import { HasUnsavedChanges } from '../../../shared/forms/unsaved-changes.guard';
+import { FormDialogs } from '../../../shared/ui/form-dialog/form-dialogs';
 import { LoadFailure } from '../../../shared/ui/load-failure/load-failure';
 import { Pager } from '../../../shared/ui/pager/pager';
+import { NewRequestDialog } from '../components/new-request-dialog';
 import { FilterChange, RequestFilters } from '../components/request-filters';
 import { RequestItem } from '../components/request-item';
 import { parseListQuery, toListParams } from '../data-access/request-list-query';
 import { RequestListStore, isSameQuery } from '../data-access/request-list.store';
-import { RequestSummary } from '../data-access/request.models';
+import { RequestDetails, RequestSummary } from '../data-access/request.models';
 
 @Component({
   selector: 'app-request-list-page',
@@ -38,16 +42,22 @@ import { RequestSummary } from '../data-access/request.models';
     RequestItem,
     RouterLink,
   ],
-  providers: [provideIcons({ lucideMessagesSquare, lucidePlus, lucideSearchX, lucideX })],
+  providers: [
+    FormDialogs,
+    provideIcons({ lucideMessagesSquare, lucidePlus, lucideSearchX, lucideX }),
+  ],
   templateUrl: './request-list-page.html',
   host: { class: 'block space-y-6' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class RequestListPage {
+export class RequestListPage implements HasUnsavedChanges {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly store = inject(RequestListStore);
   protected readonly startup = inject(StartupStore);
+
+  private readonly dialogs = inject(FormDialogs);
+  private readonly notifications = inject(NotificationService);
 
   private readonly params = toSignal(this.route.queryParamMap, { requireSync: true });
   private readonly summary = viewChild<ElementRef<HTMLElement>>('summary');
@@ -75,6 +85,17 @@ export class RequestListPage {
     toListParams({ sort: this.query().sort, page: 1, pageSize: this.query().pageSize }),
   );
   protected readonly placeholders = Array.from({ length: 5 }, (_, index) => index);
+
+  hasUnsavedChanges(): boolean {
+    return this.dialogs.hasUnsavedChanges();
+  }
+
+  protected async addRequest(): Promise<void> {
+    const request = await this.dialogs.open<RequestDetails>(NewRequestDialog);
+    if (!request) return;
+    this.notifications.success('Your request was sent.');
+    void this.router.navigate(['/requests', request.id]);
+  }
 
   protected applyFilters({ query, isTyping }: FilterChange): void {
     void this.router.navigate(['.'], {

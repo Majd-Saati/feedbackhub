@@ -9,8 +9,8 @@ import {
   signal,
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { NotificationService } from '../../../core/notifications/notification.service';
 import { Category } from '../../../core/startup/startup.models';
 import { SelectField } from '../../../shared/forms/select-field';
@@ -25,13 +25,13 @@ import { RequestDetails, RequestInput } from '../data-access/request.models';
 const MAX_TITLE_LENGTH = 150;
 const MAX_DESCRIPTION_LENGTH = 5000;
 
-/** Used for a new request and for editing one. */
+/** Used in a dialog, for a new request and for editing one. */
 @Component({
   selector: 'app-request-form',
   imports: [
     HlmButtonImports,
+    HlmDialogImports,
     ReactiveFormsModule,
-    RouterLink,
     SelectField,
     TextField,
     TextareaField,
@@ -52,12 +52,15 @@ const MAX_DESCRIPTION_LENGTH = 5000;
         hint="What do you need, and why? Everyone signed in can read this."
         [control]="form.controls.description"
       />
-      <div class="flex flex-wrap gap-2">
+      <p class="text-sm text-muted-foreground pointer-coarse:hidden">
+        Press Enter to save, or Shift + Enter for a new line.
+      </p>
+      <hlm-dialog-footer>
+        <button hlmBtn variant="outline" type="button" (click)="cancelled.emit()">Cancel</button>
         <button hlmBtn type="submit" [attr.aria-disabled]="isSaving()">
           {{ isSaving() ? 'Saving…' : submitLabel() }}
         </button>
-        <a hlmBtn variant="outline" [routerLink]="cancelLink()">Cancel</a>
-      </div>
+      </hlm-dialog-footer>
     </form>
   `,
   host: { class: 'block' },
@@ -70,9 +73,9 @@ export class RequestForm implements OnInit {
   readonly request = input<RequestDetails>();
   readonly categories = input.required<Category[]>();
   readonly submitLabel = input.required<string>();
-  readonly cancelLink = input.required<string | string[]>();
   readonly save = input.required<(input: RequestInput) => Promise<RequestDetails>>();
   readonly saved = output<RequestDetails>();
+  readonly cancelled = output();
 
   protected readonly form = new FormGroup({
     title: new FormControl('', {
