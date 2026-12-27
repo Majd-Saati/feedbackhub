@@ -17,7 +17,8 @@ Where the brief left room, the project assumes:
 | Roles | Two are enough: user and admin. The admin role is given in Keycloak, not in the app |
 | Registration | Open by default. An admin can limit it to email domains or to invited people |
 | Submission limit | 5 requests in 24 hours by default, for each user |
-| Comments | Visible at once, unless an admin turns approval on |
+| Comments | Visible at once, unless an admin turns approval on. Up to 10 per minute for each user |
+| Clients | People use the web app. Other programs do not call the API |
 | Deleted accounts | Personal data and votes are removed. Requests and comments stay as "Deleted user", so discussions remain readable |
 | Size | A company's internal use, not millions of requests. Counts are calculated when needed |
 | Running it | Reviewers run it on their own computer |

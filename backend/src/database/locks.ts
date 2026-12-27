@@ -4,6 +4,7 @@ import type { Prisma } from '../generated/prisma/client';
 export enum LockKind {
   Settings = 1,
   Submission = 2,
+  Comment = 3,
 }
 
 /**

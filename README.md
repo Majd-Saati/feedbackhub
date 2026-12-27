@@ -75,7 +75,7 @@ Choose one way.
 docker compose --profile app up -d --build --wait
 ```
 
-It uses production mode, so the interactive API documentation is off. Stop everything with `docker compose --profile app down`. The first build downloads a few hundred megabytes.
+It uses production mode, so the interactive API documentation is off, and the API accepts only web browsers. Stop everything with `docker compose --profile app down`. The first build downloads a few hundred megabytes.
 
 **With Node.js**, for development. If the app is running in Docker, first stop it with `docker compose stop web api`, because it uses the same ports. Backend, at http://localhost:3000:
 
@@ -190,9 +190,10 @@ npm test -- --watch=false
 - Everyone signed in can search, filter, sort and page through requests, and open one.
 - Users can submit requests up to the limit set by an admin, and edit or delete their own.
 - Users can vote once for each request and withdraw the vote, unless an admin switches voting off.
-- Users can comment, and edit or delete their own comments. With approval on, others see a comment only after an admin approves it.
+- Users can comment up to 10 times per minute, and edit or delete their own comments. With approval on, others see a comment only after an admin approves it.
 - Users can change their name, avatar and preferences, and delete their account.
 - The author of a request gets an email about new comments, in their language, unless they switch it off.
+- The API can refuse simple bots and scripts by checking a header that browsers add. `BROWSERS_ONLY` in `.env` switches this for development with Node.js; in Docker and on Kubernetes it is on. [DECISIONS.md](DECISIONS.md#18-request-limits-and-scripts) explains its limits.
 - Every API route is listed in a permission test, which fails when a new route is added without deciding who may use it.
 - PostgreSQL, Keycloak and Mailpit start with one command, and the app can start with them.
 - The database schema and sample data are in place, with tests for the main data rules.

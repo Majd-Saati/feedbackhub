@@ -23,6 +23,7 @@ configMapGenerator:
     literals:
       - NODE_ENV=production
       - PORT=3000
+      - BROWSERS_ONLY=true
   - name: web-settings
     literals:
       - KEYCLOAK_REALM=feedbackhub

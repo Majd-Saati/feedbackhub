@@ -1,5 +1,6 @@
 import { plainToInstance, Transform } from 'class-transformer';
 import {
+  IsBoolean,
   IsEnum,
   IsInt,
   IsNotEmpty,
@@ -35,6 +36,11 @@ export class Environment {
   /** The only website allowed to call the API from a browser. */
   @IsUrl({ require_tld: false, require_protocol: true })
   WEB_ORIGIN!: string;
+
+  /** Refuses requests without the header that browsers add. */
+  @Transform(({ value }) => ({ true: true, false: false })[String(value)])
+  @IsBoolean({ message: 'BROWSERS_ONLY must be true or false' })
+  BROWSERS_ONLY: boolean = true;
 
   /** Must match the issuer inside the tokens exactly. */
   @IsUrl({ require_tld: false, require_protocol: true })

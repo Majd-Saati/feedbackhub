@@ -4,6 +4,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import type { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
+import { browsersOnly } from './common/browsers-only';
 import { ApiExceptionFilter } from './common/errors/api-exception.filter';
 import { ValidationFailedException } from './common/validation/validation-failed.exception';
 import { Environment, NodeEnvironment } from './config/environment';
@@ -15,6 +16,10 @@ export function configureApp(app: NestExpressApplication) {
   app.use(helmet());
   app.use(preventSharedCaching);
   app.enableCors({ origin: config.get('WEB_ORIGIN', { infer: true }) });
+  // After CORS, so the web app can read the error. Health checks stay open.
+  if (config.get('BROWSERS_ONLY', { infer: true })) {
+    app.use('/api', browsersOnly);
+  }
   app.enableShutdownHooks();
   app.setGlobalPrefix('api', { exclude: ['health/live', 'health/ready'] });
 

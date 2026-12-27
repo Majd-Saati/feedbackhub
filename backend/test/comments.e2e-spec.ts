@@ -70,6 +70,23 @@ describe('Comments', () => {
     await request(testApp.server).delete(path).expect(401);
   });
 
+  it('are limited for each user, even when sent together', async () => {
+    const send = (as = token) =>
+      testApp.send('post', listPath, as, { body: 'Hello' });
+    const responses = await Promise.all(
+      Array.from({ length: 12 }, () => send()),
+    );
+    const refused = responses.filter(({ status }) => status === 429);
+    expect(refused).toHaveLength(2);
+    expect(refused[0].body).toMatchObject({ code: 'COMMENT_LIMIT_REACHED' });
+    expect(await testApp.prisma.comment.count()).toBe(10);
+    await send(otherToken).expect(201);
+
+    const createdAt = new Date(Date.now() - 61 * 1000);
+    await testApp.prisma.comment.updateMany({ data: { createdAt } });
+    await send().expect(201);
+  });
+
   it('are visible to everyone right away by default', async () => {
     const response = await testApp
       .send('post', listPath, token, { body: ' First ' })

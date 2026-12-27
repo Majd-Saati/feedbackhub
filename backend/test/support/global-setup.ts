@@ -14,5 +14,7 @@ export default function setUpTestDatabase() {
   if (!url.pathname.endsWith('_test')) url.pathname += '_test';
 
   process.env.DATABASE_URL = url.toString();
+  // The tests are scripts themselves. One suite switches it on.
+  process.env.BROWSERS_ONLY = 'false';
   execSync('npx prisma migrate deploy', { stdio: 'pipe' });
 }

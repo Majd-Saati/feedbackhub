@@ -47,7 +47,11 @@ export class CommentsController {
   @Post('requests/:requestId/comments')
   @ApiOperation({ summary: 'Add a comment, which may need approval' })
   @ApiCreatedResponse({ type: CommentDto })
-  @ApiErrors(HttpStatus.BAD_REQUEST, HttpStatus.NOT_FOUND)
+  @ApiErrors(
+    HttpStatus.BAD_REQUEST,
+    HttpStatus.NOT_FOUND,
+    HttpStatus.TOO_MANY_REQUESTS,
+  )
   create(
     @Param('requestId', ParseUUIDPipe) requestId: string,
     @Body() { body }: WriteCommentDto,

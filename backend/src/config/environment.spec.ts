@@ -34,6 +34,15 @@ describe('validateEnvironment', () => {
     );
   });
 
+  it('accepts only browsers unless told otherwise', () => {
+    expect(validateEnvironment(valid).BROWSERS_ONLY).toBe(true);
+    const read = (value: string) =>
+      validateEnvironment({ ...valid, BROWSERS_ONLY: value }).BROWSERS_ONLY;
+    expect(read('true')).toBe(true);
+    expect(read('false')).toBe(false);
+    expect(() => read('no')).toThrow(/BROWSERS_ONLY must be true or false/);
+  });
+
   it('rejects an invalid port', () => {
     expect(() => validateEnvironment({ ...valid, PORT: 'abc' })).toThrow(
       /PORT/,

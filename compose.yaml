@@ -106,6 +106,7 @@ services:
       PORT: 3000
       DATABASE_URL: *database-url
       WEB_ORIGIN: ${WEB_ORIGIN}
+      BROWSERS_ONLY: "true"
       # The issuer is the address in the browser. Containers use the internal one.
       KEYCLOAK_ISSUER_URL: ${KEYCLOAK_ISSUER_URL:?Copy it from .env.example to .env}
       KEYCLOAK_INTERNAL_URL: http://keycloak:8080/realms/feedbackhub

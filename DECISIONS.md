@@ -23,6 +23,7 @@ Each section starts with the **decision**, followed by its context, the options,
 | [15](#15-admin-screens-and-icons) | Admin screens and icons | One admin area, Lucide icons | Daily work stays close, and actions look the same everywhere |
 | [16](#16-deployment-kubernetes) | Deployment | Kubernetes with Kustomize | Plain manifests, with the differences between environments in one place |
 | [17](#17-caching) | Caching | In the browser only, no Redis | Fast enough, and changes apply at once |
+| [18](#18-request-limits-and-scripts) | Request limits and scripts | Limits for each user, and a browser check | Stops floods and simple scripts without another service |
 
 All of them are in use. The [README](README.md) describes the current status, and [SCOPE.md](SCOPE.md) what was simplified or left out.
 
@@ -374,7 +375,7 @@ Voting was chosen because switching it off has a visible effect. The API refuses
 
 ### Known limits
 
-- Only submissions are limited. A general request limit belongs in the proxy in front of the API, because several copies of the API would each count separately.
+- Only submissions and comments are limited. [Section 18](#18-request-limits-and-scripts) explains why there is no general limit.
 - Avatars load from an address the user chose, so that server can see who views them. Hosting images ourselves would avoid it. [SCOPE.md](SCOPE.md#uploading-profile-pictures) explains why we do not, and how it could be added.
 - Some development tools, such as Jest, still have reported vulnerabilities. They are not part of the running application.
 - The local Keycloak has a client for API tests that accepts passwords directly. It must not exist in a deployed environment.
@@ -569,3 +570,39 @@ Voting was chosen because switching it off has a visible effect. The API refuses
 
 - Every page view reaches the database. If measurements show a problem, settings and taxonomy come first, because they are read often and rarely change.
 - Categories, statuses and settings stay as they were at startup until the page is reloaded.
+
+---
+
+## 18. Request limits and scripts
+
+> **Decision:** Limit what each user can write, and refuse requests that do not come from a web browser.
+
+**Context:** One account or script could flood the board. Each visible comment also sends an email to the author of the request.
+
+### Limits
+
+| What | Limit | Answer when reached |
+|---|---|---|
+| New requests | 5 in 24 hours for each user. Admins can change it | 429 `SUBMISSION_LIMIT_REACHED` |
+| New comments | 10 per minute for each user, fixed in code | 429 `COMMENT_LIMIT_REACHED` |
+| Wrong passwords | Keycloak pauses the account for a while | Keycloak's sign-in page |
+
+- **Counted in the database:** the limit stays correct with several copies of the API, and needs no Redis.
+- **One at a time for each user:** requests sent together cannot slip past the limit.
+- **For each user, not each address:** people in one office often share an internet address.
+
+### Browser check
+
+- Every current browser adds the header `Sec-Fetch-Site` by itself, and code on a page cannot change it. Without it, the API answers 403 `BROWSER_REQUIRED`.
+- **Why not `User-Agent`:** many scripts already send the name of a browser there.
+- `BROWSERS_ONLY` switches the check. It is on by default, in Docker and on Kubernetes. `.env.example` switches it off for development with Node.js, so tools such as curl can call the API.
+- Health checks are not affected, because Docker and Kubernetes are not browsers.
+
+**This is a filter, not protection.** A script can add the header, and an automated real browser sends it too. Sign-in, permissions and the limits above protect the data.
+
+### Trade-offs
+
+- Deleting a request or comment frees a place, so posting and deleting in turns avoids the limit.
+- Browsers send the header only over HTTPS or on `localhost`, so a deployment needs HTTPS. Browsers from before 2023, such as Safari 16.3, are refused.
+- Another program that should use the API would need the check to be off.
+- There is no general request limit. It belongs in the proxy in front of the API, with numbers based on real use.

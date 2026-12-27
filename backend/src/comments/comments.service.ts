@@ -1,10 +1,14 @@
 import {
   ForbiddenException,
+  HttpStatus,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import type { AuthenticatedUser } from '../auth/authenticated-user';
+import { ApiErrorCode } from '../common/errors/api-error.dto';
+import { ApiException } from '../common/errors/api.exception';
 import { PageQueryDto } from '../common/pagination/page-query.dto';
+import { LockKind, takeTurns } from '../database/locks';
 import { isForeignKeyViolation } from '../database/prisma-errors';
 import { PrismaService } from '../database/prisma.service';
 import type { Prisma } from '../generated/prisma/client';
@@ -14,6 +18,10 @@ import { CommentEvents } from './comment-events';
 import { isApprovedAfterEdit, isApprovedOnCreate } from './comment-rules';
 import { CommentDto } from './dto/comment.dto';
 import { CommentsPageDto } from './dto/comments-page.dto';
+
+/** Stops floods, which would also fill the inbox of the request's author. */
+const MAX_COMMENTS_PER_MINUTE = 10;
+const MINUTE_MS = 60 * 1000;
 
 const commentFields = {
   id: true,
@@ -64,16 +72,19 @@ export class CommentsService {
     // Equal times mean that the comment was never edited.
     const now = new Date();
     try {
-      const row = await this.prisma.comment.create({
-        data: {
-          requestId,
-          authorId,
-          body,
-          isApproved: isApprovedOnCreate({ requireApproval, isAdmin }),
-          createdAt: now,
-          updatedAt: now,
-        },
-        select: commentFields,
+      const row = await this.prisma.$transaction(async (tx) => {
+        await assertBelowLimit(tx, authorId);
+        return tx.comment.create({
+          data: {
+            requestId,
+            authorId,
+            body,
+            isApproved: isApprovedOnCreate({ requireApproval, isAdmin }),
+            createdAt: now,
+            updatedAt: now,
+          },
+          select: commentFields,
+        });
       });
       if (row.isApproved) this.events.publish({ requestId, authorId, body });
       return await this.toDto(row);
@@ -134,6 +145,24 @@ function visibleTo({
   isAdmin,
 }: AuthenticatedUser): Prisma.CommentWhereInput {
   return isAdmin ? {} : { OR: [{ isApproved: true }, { authorId: id }] };
+}
+
+/** Comments sent together are counted one by one, so none slips through. */
+async function assertBelowLimit(
+  tx: Prisma.TransactionClient,
+  authorId: string,
+): Promise<void> {
+  await takeTurns(tx, LockKind.Comment, authorId);
+  const recent = await tx.comment.count({
+    where: { authorId, createdAt: { gt: new Date(Date.now() - MINUTE_MS) } },
+  });
+  if (recent >= MAX_COMMENTS_PER_MINUTE) {
+    throw new ApiException(
+      HttpStatus.TOO_MANY_REQUESTS,
+      ApiErrorCode.CommentLimitReached,
+      `You can add up to ${MAX_COMMENTS_PER_MINUTE} comments per minute. Wait a moment and try again.`,
+    );
+  }
 }
 
 async function findOwn(
