@@ -12,7 +12,7 @@ The API comes first so the business logic is proven before any UI depends on it.
 | 4 | User features (API) | Done |
 | 5 | API hardening | Done |
 | 6 | Frontend | In progress |
-| 7 | Delivery | Not started |
+| 7 | Delivery | In progress |
 
 Already done: repository, Angular and NestJS starter projects, and initial decisions.
 
@@ -107,7 +107,14 @@ Already done: repository, Angular and NestJS starter projects, and initial decis
 
 ## Phase 7: Delivery
 
-26. Add the frontend to Docker, then write Kubernetes manifests and test them locally.
+26. Run the whole app on Kubernetes, with Kustomize and the cluster in Docker Desktop.
+
+    - [x] 1. Web app image that reads its addresses when it starts
+    - [x] 2. `base`: web app, API, database update, health checks and limits
+    - [x] 3. `local`: PostgreSQL, Keycloak, Mailpit, routing and demo secrets
+    - [x] 4. Test both journeys, an update and a restart in the cluster
+    - [x] 5. Documentation, with steps for kind
+
 27. Complete the documentation and test the project from a clean clone.
 
 **Done when:** a new clone runs using only the README.

@@ -2,7 +2,7 @@
 
 An internal product feedback board. Employees submit requests, vote and comment; admins triage and moderate.
 
-> **Status:** the API and the web app cover all user and admin features. Deployment is not ready yet.
+> **Status:** the API and the web app cover all user and admin features. The whole system runs on a local Kubernetes cluster.
 
 ## Structure
 
@@ -11,7 +11,8 @@ An internal product feedback board. Employees submit requests, vote and comment;
 | `frontend/` | Angular 21 application |
 | `backend/` | NestJS 11 API |
 | `infra/` | PostgreSQL and Keycloak configuration |
-| `compose.yaml` | Local infrastructure, and optionally the API |
+| `deploy/` | Kubernetes manifests: `base` for every environment, `local` for one computer |
+| `compose.yaml` | Local infrastructure, and optionally the whole app |
 | [`DECISIONS.md`](DECISIONS.md) | Technology and architecture decisions |
 | [`plan.md`](plan.md) | Implementation plan and progress |
 | [`SCOPE.md`](SCOPE.md) | Scope and assumptions (to be written) |
@@ -61,9 +62,9 @@ docker compose up -d --wait
 
 ### 2. Applications
 
-Backend, at http://localhost:3000. Choose one way:
+Choose one way.
 
-**In Docker**, without installing anything else. This also creates the tables and adds sample data:
+**In Docker**, without installing anything else. This starts the web app at http://localhost:4200 and the API at http://localhost:3000, creates the tables and adds sample data:
 
 ```bash
 docker compose --profile app up -d --build --wait
@@ -71,7 +72,7 @@ docker compose --profile app up -d --build --wait
 
 It uses production mode, so the interactive API documentation is off. Stop everything with `docker compose --profile app down`. The first build downloads a few hundred megabytes.
 
-**With Node.js**, for development. Stop the API container first, because both use port 3000:
+**With Node.js**, for development. Stop the containers of the app first, because they use the same ports. Backend, at http://localhost:3000:
 
 ```bash
 cd backend
@@ -101,6 +102,52 @@ npm start
 Sign in with one of the demo accounts above. Use port 4200, because Keycloak and the API accept no other address for the web app.
 
 If the browser reports a CORS error during sign-in, try a private window. Extensions that change CORS headers cause this.
+
+## Run on Kubernetes
+
+This runs the whole system in a local cluster, with its own database. You need `kubectl` and one of these:
+
+- **Docker Desktop** (tested): turn on Kubernetes in its settings and choose **kind**. It finds locally built images by itself.
+- **[kind](https://kind.sigs.k8s.io)**: `kind create cluster`
+
+Docker needs about 4 GB of memory. On a small computer, stop Docker Compose first with `docker compose stop`, and build the images before you deploy.
+
+```bash
+# 1. Build the three images. Compose needs the .env file from "Run locally".
+docker compose --profile app build
+
+# Only for kind:
+kind load docker-image feedbackhub-web:latest feedbackhub-api:latest feedbackhub-migrate:latest
+
+# 2. Create the secrets. The examples contain public demo values, and Git ignores the copies.
+cp deploy/local/secrets.env.example deploy/local/secrets.env
+cp deploy/local/api-secrets.env.example deploy/local/api-secrets.env
+
+# 3. Deploy, and wait until everything is ready. The first time, images are downloaded.
+kubectl apply -k deploy/local
+kubectl -n feedbackhub wait --for=condition=Available deployment --all --timeout=15m
+
+# 4. Open one port to the cluster. Keep this running.
+kubectl -n feedbackhub port-forward service/traefik 8090:8090
+```
+
+| Address | Purpose |
+|---|---|
+| http://feedbackhub.localhost:8090 | The app. Sign in with the demo accounts above |
+| http://auth.feedbackhub.localhost:8090 | Keycloak |
+| http://mail.feedbackhub.localhost:8090 | Received emails |
+
+Chrome, Edge and Firefox open `.localhost` addresses without any setup. Other browsers may need them in the hosts file.
+
+To release a change, build the images with a new tag, set it under `images` in `deploy/local/kustomization.yaml`, and apply again. If the last release was less than ten minutes ago, first run `kubectl -n feedbackhub delete job database-update`.
+
+To remove everything, **including the data in the cluster**:
+
+```bash
+kubectl delete -k deploy/local
+```
+
+[DECISIONS.md](DECISIONS.md#16-deployment-kubernetes) explains how the manifests are organized.
 
 ## Tests
 
@@ -142,13 +189,14 @@ npm test -- --watch=false
 - Users can change their name, avatar and preferences, and delete their account.
 - The author of a request gets an email about new comments, in their language, unless they switch it off.
 - Every API route is listed in a permission test, which fails when a new route is added without deciding who may use it.
-- PostgreSQL, Keycloak and Mailpit start with one command, and the API can start with them.
+- PostgreSQL, Keycloak and Mailpit start with one command, and the app can start with them.
 - The database schema and sample data are in place, with tests for the main data rules.
 - Keycloak supports email/password sign-in, registration with email confirmation, and optional Google sign-in (tested with a real Google account).
+- On Kubernetes, the app keeps answering while it restarts or loses one copy.
 
 ## What does not work yet
 
-- The web app does not run in Docker yet, and there are no Kubernetes files.
+- The Kubernetes setup is for one computer. There is no production overlay, certificate or automatic release yet.
 - Invitations are not sent by email. The admin has to tell the person.
 - The web app is in English only, although the account can store Arabic, which is used for emails.
 

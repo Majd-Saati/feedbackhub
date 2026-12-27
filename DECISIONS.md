@@ -21,6 +21,7 @@ Each section starts with the **decision**, followed by its context, the options,
 | [13](#13-web-app-foundation) | Web app foundation | `keycloak-js`, tokens in memory | Small, official and hard to leak |
 | [14](#14-user-screens) | User screens | State in the address, forms that keep text | Links work, and nothing is lost by accident |
 | [15](#15-admin-screens-and-icons) | Admin screens and icons | One admin area, Lucide icons | Daily work stays close, and actions look the same everywhere |
+| [16](#16-deployment-kubernetes) | Deployment | Kubernetes with Kustomize | Plain manifests, with the differences between environments in one place |
 
 All decisions are agreed, but not all are implemented yet. See the [README](README.md) for current status.
 
@@ -238,11 +239,11 @@ Our development environment runs Node.js 22.14. Angular 21 and NestJS 11 avoid a
 - **Reproducible:** everyone uses the same infrastructure versions.
 - **Fast development:** Angular and NestJS run directly on the host, with quick reload and easy debugging.
 
-### The API image
+### The images
 
 - **Two images from one Dockerfile:** `migrate` updates the database and stops, and `api` starts only after that succeeds. When several copies of the API run, the update still happens once.
 - **Small attack surface:** the API image has no build tools or source code. It runs as a regular user with a read-only file system.
-- **Separate start:** the API belongs to the `app` profile, so the daily `docker compose up` still starts the infrastructure only.
+- **Separate start:** the API and the web app belong to the `app` profile, so the daily `docker compose up` still starts the infrastructure only.
 - **Two Keycloak addresses:** tokens carry the address the browser uses, while containers call Keycloak directly.
 
 ### Trade-offs
@@ -442,7 +443,6 @@ Voting was chosen because switching it off has a visible effect. The API refuses
 
 - A reload takes a short trip through Keycloak.
 - `keycloak-js` needs HTTPS everywhere except on `localhost`.
-- The addresses of the API and Keycloak are fixed when the app is built. Deployment needs a build for each environment, or a settings file loaded at startup.
 - The first download is about 494 kB (135 kB compressed). Pages are loaded separately, and the build warns above 500 kB.
 
 ---
@@ -497,3 +497,38 @@ Voting was chosen because switching it off has a visible effect. The API refuses
 
 - A change by another admin appears after a reload. If it conflicts, the API refuses the change and the list is loaded again.
 - Invitations send no email, and the page says so.
+
+---
+
+## 16. Deployment: Kubernetes
+
+> **Decision:** Describe the deployment with Kustomize. `base` holds our app and is the same everywhere. `local` adds everything else that one computer needs.
+
+**Context:** The deployment has to be containerized, configured by the environment and ready for an orchestrator. A local cluster is enough.
+
+### Options considered
+
+| Question | Chosen | Alternatives |
+|---|---|---|
+| Manifests | **Kustomize**: plain YAML, part of `kubectl` | Plain files repeat values for each environment. Helm templates are harder to read, and we do not publish a package |
+| Local cluster | **Docker Desktop (kind)**: already installed | k3d and minikube also run the same manifests in principle, but were not tested |
+| Routing | **Traefik**, inside the overlay | ingress-nginx is retired |
+| Database and Keycloak | In the `local` overlay only | In `base`, every environment would have to run its own. In production they are usually managed services |
+
+### How it works
+
+- **One image for every environment:** the web app loads `settings.js` before it starts. nginx writes it from environment variables, together with the security policy that lists the allowed addresses.
+- **Settings and secrets are apart:** addresses are in a ConfigMap, passwords in a Secret. `base` names the Secret but does not contain it. The local one is created from a file that Git ignores.
+- **A changed setting restarts the app:** the names of ConfigMaps and Secrets contain a hash of their content.
+- **The database first:** one job updates the tables. Each new copy of the API waits until they are up to date, while the old copies keep working.
+- **No interruption:** the web app and the API run twice. A new copy has to be ready before an old one stops, and an old one finishes its open requests.
+- **Health:** a copy that cannot reach the database gets no requests, but is not restarted, because that would not help.
+- **Few rights:** the cluster enforces its strictest security level. Nothing runs as root, and our own containers cannot change their files.
+- **One address:** the web app and the API share a host, so the browser needs no extra permission to call the API.
+
+### Trade-offs
+
+- Old and new copies run together during a release, so a change to the database has to work with both.
+- Every API copy also needs the large migration image, to check the tables.
+- The local Keycloak runs in development mode without a certificate, and contains the client for API tests.
+- PostgreSQL runs once and without backups. That is only for local use.
