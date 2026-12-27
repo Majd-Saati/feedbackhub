@@ -1,0 +1,42 @@
+# nginx replaces the names in capitals with environment variables when it starts.
+
+# Files with a hash in their name never change. Everything else is checked again.
+map $uri $cache_control {
+  default "no-cache";
+  "~-[A-Z0-9]{8}\.(js|css|woff2)$" "public, max-age=31536000, immutable";
+}
+
+server {
+  listen 8080;
+  root /usr/share/nginx/html;
+  server_tokens off;
+
+  gzip on;
+  gzip_types text/css application/javascript image/svg+xml;
+
+  # Only here: a location with its own headers would lose all of these.
+  add_header Cache-Control $cache_control always;
+  add_header X-Content-Type-Options nosniff always;
+  add_header Referrer-Policy strict-origin-when-cross-origin always;
+  # Avatars can come from any https address. Angular adds styles to the page.
+  add_header Content-Security-Policy "default-src 'self'; connect-src 'self' ${API_URL}/ ${KEYCLOAK_URL}/; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
+
+  location = /health {
+    access_log off;
+    default_type text/plain;
+    return 200 "ok";
+  }
+
+  location = /settings.js {
+    default_type application/javascript;
+    return 200 'globalThis.feedbackhubSettings = {"apiUrl":"${API_URL}","keycloak":{"url":"${KEYCLOAK_URL}","realm":"${KEYCLOAK_REALM}","clientId":"${KEYCLOAK_CLIENT_ID}"}};';
+  }
+
+  # A missing file is an error. Any other address is a page of the app.
+  location ~ \.[a-z0-9]+$ {
+    try_files $uri =404;
+  }
+  location / {
+    try_files $uri /index.html;
+  }
+}
