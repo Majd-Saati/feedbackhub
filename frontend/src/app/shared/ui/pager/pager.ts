@@ -23,7 +23,7 @@ import { DEFAULT_PAGE_SIZE, PAGE_SIZES } from './page-sizes';
             <span class="relative">
               <select
                 hlmInput
-                class="w-auto cursor-pointer appearance-none pe-8 text-sm"
+                class="w-auto cursor-pointer appearance-none pe-8 text-sm pointer-coarse:text-base"
                 (change)="showSize($event)"
               >
                 @for (size of sizes(); track size) {
@@ -71,7 +71,7 @@ import { DEFAULT_PAGE_SIZE, PAGE_SIZES } from './page-sizes';
               <span class="relative">
                 <select
                   hlmInput
-                  class="w-auto cursor-pointer appearance-none pe-8 text-sm"
+                  class="w-auto cursor-pointer appearance-none pe-8 text-sm pointer-coarse:text-base"
                   (change)="showPage($event)"
                 >
                   @for (number of pages(); track number) {

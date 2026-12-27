@@ -41,20 +41,20 @@ const FIRST_COLOR = '#2563eb';
   providers: [provideIcons({ lucidePlus })],
   template: `
     <form
-      class="flex flex-wrap items-start gap-2"
+      class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-start"
       appWarnUnsaved
       [formGroup]="form"
       (appValidSubmit)="submit()"
     >
       <app-text-field
-        class="min-w-48 flex-1"
+        class="sm:min-w-48 sm:flex-1"
         [label]="nameLabel()"
         [control]="form.controls.name"
       />
       @if (hasColor()) {
         <app-color-field label="Color" [control]="form.controls.color" />
       }
-      <div class="flex gap-2 sm:mt-5">
+      <div class="flex flex-col gap-2 sm:mt-5 sm:flex-row">
         <button
           hlmBtn
           type="submit"

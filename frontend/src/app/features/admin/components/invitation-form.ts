@@ -16,13 +16,13 @@ import { Invitation } from '../data-access/invitations.api';
   providers: [provideIcons({ lucidePlus })],
   template: `
     <form
-      class="flex flex-wrap items-start gap-2"
+      class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-start"
       appWarnUnsaved
       [formGroup]="form"
       (appValidSubmit)="submit()"
     >
       <app-text-field
-        class="min-w-48 flex-1"
+        class="sm:min-w-48 sm:flex-1"
         label="Email"
         type="email"
         [control]="form.controls.email"

@@ -39,7 +39,11 @@
       </hlm-sheet-content>
     </hlm-sheet>
 
-    <a class="rounded-md text-lg font-semibold" routerLink="/">FeedbackHub</a>
+    <a
+      class="flex items-center rounded-md text-lg font-semibold pointer-coarse:min-h-11"
+      routerLink="/"
+      >FeedbackHub</a
+    >
 
     <div class="ms-auto flex items-center gap-1">
       <app-theme-menu [theme]="theme()" (chosen)="changeTheme($event)" />
@@ -51,7 +55,12 @@
     <aside class="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-56 shrink-0 border-e p-3 lg:block">
       <app-navigation [isAdmin]="user.isAdmin" />
     </aside>
-    <main #main tabindex="-1" class="min-w-0 flex-1 px-4 py-6 outline-none lg:px-8">
+    <main
+      #main
+      tabindex="-1"
+      [attr.aria-label]="pageTitle()"
+      class="min-w-0 flex-1 px-4 py-6 outline-none lg:px-8"
+    >
       <div class="mx-auto max-w-6xl">
         <router-outlet />
       </div>

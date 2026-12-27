@@ -9,7 +9,7 @@ import { FieldMessages } from './field-messages';
   selector: 'app-checkbox-field',
   imports: [FieldLabel, FieldMessages, HlmCheckboxImports, ReactiveFormsModule],
   template: `
-    <div class="flex items-center gap-2 pointer-coarse:min-h-11">
+    <div class="flex items-center gap-2 pointer-coarse:[&_label]:min-h-11">
       <hlm-checkbox
         [inputId]="id"
         [formControl]="control()"
