@@ -451,6 +451,8 @@ Voting was chosen because switching it off has a visible effect. The API refuses
 |---|---|---|
 | Request list | Search, filters, sorting and page are in the address | The address is longer |
 | Saved filters | Apply when the list is opened from the menu. **Clear filters** shows everything | A saved filter can hide new requests, so the filters are always visible |
+| New and edited requests | A dialog over the page, so the user keeps their place. It asks before written text is lost | A request form has no address of its own. Old links open the page behind it |
+| Page size | 10, 20, 50 or 100, kept in the address. Changing it stays at the same place in the list | The choice is not remembered after opening the list from the menu |
 | Filters | One category and one status at a time, although the API accepts several | Comparing two categories takes two searches |
 | Returning to the list | Shows the last result at once, then refreshes it | It can be out of date for a moment |
 | Voting | Shown at once, and undone if the API refuses | The count can change twice |
@@ -476,7 +478,7 @@ Voting was chosen because switching it off has a visible effect. The API refuses
 | Topic | Choice | Trade-off |
 |---|---|---|
 | Status, pin, delete | On the request page, next to the text that the decision is about | Many requests cannot be changed at once |
-| Changing the status | Needs a **Save status** button, because arrow keys would save every status they pass | One more click |
+| Changing the status and pin | One dialog with **Save changes**, because saving at once would also save every status the arrow keys pass. Only what changed is sent | One more click |
 | Approving a comment | Sends the version that was read, so the API can refuse a text that changed since | The admin sometimes has to read it again |
 | Categories and statuses | One page for both, because only the color and the default differ | The page has to know which one it shows |
 | Order | Buttons to move up and down instead of dragging. They work with a keyboard and on phones | Slow for long lists |

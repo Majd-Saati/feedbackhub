@@ -72,6 +72,10 @@ For phase 6, the AI first planned to write the shared components and styles by h
 
 **Lucide icons came later.** Spartan UI had already added them for a few menus. After the user screens were finished, I asked the AI to use [Lucide](https://lucide.dev/icons) across the app and to add rules to the `ui-ux` skill: one icon for each meaning, always next to text, and only the icons in use are downloaded.
 
+**Dialogs and pagination came from my review.** After using the screens, I asked for dialogs instead of full pages for a new request and for actions such as pinning, and for lists where the user chooses the page and the number of items. I also suggested FilePond for uploading pictures. The AI pointed out that the API only stores the address of a picture, and asked before changing it. I decided to leave the API alone, so there is no upload and FilePond was not added.
+
+**Enter submits the open dialog.** While using the new dialogs, I noticed that Enter did not send the form, and asked for it. The AI tried the real keys first: Enter worked in the title, but not in the category or the description. Now it works in every field, and Shift + Enter starts a new line. The AI kept Enter for new lines on touch screens, because phone keyboards have no Shift + Enter.
+
 I also asked the AI to:
 
 - review the existing project and its dependencies before integrating anything
@@ -88,6 +92,7 @@ _To be added: three non-trivial parts, with prompt, output and changes._
 - **Incomplete demo accounts:** the AI created the demo users without Keycloak's default role. Its automated checks passed, but I got an error on the account page while testing sign-in by hand. The AI traced it to a 401 and fixed the configuration. Lesson: a successful sign-in is not enough; also open what comes after it.
 
 - **Wrong comment approved during a test:** while testing the admin screens, the AI's script clicked the first **Approve** button and published a sample comment instead of its own. It noticed this in the result, set that comment back in the local database and reported it. Lesson: test scripts must select their own data by name, not by position.
+- **Dialog stayed open:** all tests passed, but in the browser the new request dialog stayed open after **Back** and **Leave page**, because the same list was still shown behind it. The AI found this while checking in the browser, fixed it and added a test. Lesson: tests only cover the cases someone thought of.
 
 ## 5. Rejections
 

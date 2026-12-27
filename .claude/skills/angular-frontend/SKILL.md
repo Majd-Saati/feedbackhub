@@ -180,9 +180,10 @@ The API can use dots in field names, such as `registration.policy`. Nest the for
 Client validation mirrors the API limits but never replaces them.
 
 ## Data and performance
-- Keep search, filters, sorting and page number in the URL.
+- Keep search, filters, sorting, page number and page size in the URL.
 - Debounce search and cancel old requests with `switchMap`.
-- Track `@for` by ID, and paginate on the server. `Page` and `toPageNumber` are in `core/http`.
+- Track `@for` by ID, and paginate on the server with `Pager`. `Page`, `toPageNumber` and `toPageSize` are in `core/http`.
+- Open a form in a dialog with `FormDialogs` and `FormDialog` from `shared/ui/form-dialog`. Provide `FormDialogs` in the page, and use its `hasUnsavedChanges` for the page's guard.
 - Load startup data with the single startup request.
 - Every data view handles loading, empty, error and success. Use `toLoadable` from `core/http` and `app-load-failure`.
 - Ask before deleting with `ConfirmService` from `shared/ui/confirm`.

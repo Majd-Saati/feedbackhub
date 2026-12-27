@@ -104,6 +104,10 @@ The interface is a calm, clear work tool. Content comes first, and every element
 ## Accessibility
 - Use semantic HTML, an ordered heading structure and visible focus on every interactive element.
 - Every flow works with the keyboard alone. Dialogs trap focus, close with Escape and return focus to the element that opened them.
+- Use a dialog for a short task that belongs to the page behind it, such as a new request, editing it, or its status and pin. Small changes inside a list, such as editing a comment, stay in place. A long task gets its own page.
+- A dialog with a form never loses text silently: Escape, Cancel, the close button and the browser's Back button ask first. Clicking outside does nothing.
+- Enter saves a form in a dialog from every field, and Shift + Enter starts a new line. On a touch screen, Enter starts a new line in long text.
+- Long lists show the range (`21–40 of 41`) and let the user choose the page and how many items it shows.
 
 ## Before finishing
 Review each changed screen in the browser: mobile and desktop widths, both themes, keyboard only, long text, and loading, empty and error states. Fix problems, then report what was checked and what was not.

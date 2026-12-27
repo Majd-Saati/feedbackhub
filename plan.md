@@ -90,7 +90,7 @@ Already done: repository, Angular and NestJS starter projects, and initial decis
 
 24. Build the admin screens.
 
-    Built in 7 parts, with one commit each:
+    Built in 8 parts:
 
     - [x] 1. Lucide icons across the app, with rules in the `ui-ux` skill
     - [x] 2. Triage on the request page: status, pin, delete
@@ -99,6 +99,7 @@ Already done: repository, Angular and NestJS starter projects, and initial decis
     - [x] 5. Invitations
     - [x] 6. Application settings
     - [x] 7. Documentation and a full browser check
+    - [x] 8. After my review: forms and triage in dialogs, and a choice of page and page size
 
 25. Review keyboard access, mobile layout, and loading, empty and error states.
 
