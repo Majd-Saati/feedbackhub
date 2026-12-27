@@ -238,9 +238,17 @@ Our development environment runs Node.js 22.14. Angular 21 and NestJS 11 avoid a
 - **Reproducible:** everyone uses the same infrastructure versions.
 - **Fast development:** Angular and NestJS run directly on the host, with quick reload and easy debugging.
 
+### The API image
+
+- **Two images from one Dockerfile:** `migrate` updates the database and stops, and `api` starts only after that succeeds. When several copies of the API run, the update still happens once.
+- **Small attack surface:** the API image has no build tools or source code. It runs as a regular user with a read-only file system.
+- **Separate start:** the API belongs to the `app` profile, so the daily `docker compose up` still starts the infrastructure only.
+- **Two Keycloak addresses:** tokens carry the address the browser uses, while containers call Keycloak directly.
+
 ### Trade-offs
 
 - Container networking problems could surface late, so we build application images early rather than at the end.
+- The migration image is large, because it contains the development tools that also load the sample data.
 
 ---
 

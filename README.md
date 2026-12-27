@@ -11,7 +11,7 @@ An internal product feedback board. Employees submit requests, vote and comment;
 | `frontend/` | Angular 21 application |
 | `backend/` | NestJS 11 API |
 | `infra/` | PostgreSQL and Keycloak configuration |
-| `compose.yaml` | Local infrastructure |
+| `compose.yaml` | Local infrastructure, and optionally the API |
 | [`DECISIONS.md`](DECISIONS.md) | Technology and architecture decisions |
 | [`plan.md`](plan.md) | Implementation plan and progress |
 | [`SCOPE.md`](SCOPE.md) | Scope and assumptions (to be written) |
@@ -61,7 +61,17 @@ docker compose up -d --wait
 
 ### 2. Applications
 
-Backend, at http://localhost:3000:
+Backend, at http://localhost:3000. Choose one way:
+
+**In Docker**, without installing anything else. This also creates the tables and adds sample data:
+
+```bash
+docker compose --profile app up -d --build --wait
+```
+
+It uses production mode, so the interactive API documentation is off. Stop everything with `docker compose --profile app down`. The first build downloads a few hundred megabytes.
+
+**With Node.js**, for development. Stop the API container first, because both use port 3000:
 
 ```bash
 cd backend
@@ -132,13 +142,13 @@ npm test -- --watch=false
 - Users can change their name, avatar and preferences, and delete their account.
 - The author of a request gets an email about new comments, in their language, unless they switch it off.
 - Every API route is listed in a permission test, which fails when a new route is added without deciding who may use it.
-- PostgreSQL, Keycloak and Mailpit start with one command.
+- PostgreSQL, Keycloak and Mailpit start with one command, and the API can start with them.
 - The database schema and sample data are in place, with tests for the main data rules.
 - Keycloak supports email/password sign-in, registration with email confirmation, and optional Google sign-in (tested with a real Google account).
 
 ## What does not work yet
 
-- Deployment: only the infrastructure runs in Docker, not the API or the web app.
+- The web app does not run in Docker yet, and there are no Kubernetes files.
 - Invitations are not sent by email. The admin has to tell the person.
 - The web app is in English only, although the account can store Arabic, which is used for emails.
 

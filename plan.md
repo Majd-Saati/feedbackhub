@@ -10,7 +10,7 @@ The API comes first so the business logic is proven before any UI depends on it.
 | 2 | API foundation | Done |
 | 3 | Admin features (API) | Done |
 | 4 | User features (API) | Done |
-| 5 | API hardening | In progress |
+| 5 | API hardening | Done |
 | 6 | Frontend | In progress |
 | 7 | Delivery | Not started |
 

@@ -1,5 +1,6 @@
-# Local infrastructure: PostgreSQL, Keycloak and a test mail server.
-# Copy .env.example to .env first, then run: docker compose up -d --wait
+# Copy .env.example to .env first.
+# Infrastructure only: docker compose up -d --wait
+# With the API:        docker compose --profile app up -d --build --wait
 name: feedbackhub
 
 services:
@@ -77,6 +78,53 @@ services:
     ports:
       - "127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025"
       - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
+
+  # Updates the database and adds the sample data, then stops.
+  migrate:
+    profiles: [app]
+    build:
+      context: backend
+      target: migrate
+    command: ["sh", "-c", "npx prisma migrate deploy && npx prisma db seed"]
+    environment:
+      DATABASE_URL: &database-url postgresql://${APP_DB_USER}:${APP_DB_PASSWORD}@postgres:5432/${APP_DB_NAME}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    profiles: [app]
+    build:
+      context: backend
+      target: api
+    restart: unless-stopped
+    mem_limit: 512m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      PORT: 3000
+      DATABASE_URL: *database-url
+      WEB_ORIGIN: ${WEB_ORIGIN}
+      # The issuer is the address in the browser. Containers use the internal one.
+      KEYCLOAK_ISSUER_URL: ${KEYCLOAK_ISSUER_URL:?Copy it from .env.example to .env}
+      KEYCLOAK_INTERNAL_URL: http://keycloak:8080/realms/feedbackhub
+      KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET}
+      SMTP_URL: smtp://mailpit:1025
+      MAIL_FROM: ${MAIL_FROM:?Copy it from .env.example to .env}
+    ports:
+      - "127.0.0.1:${PORT:-3000}:3000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      keycloak:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
 
 volumes:
   postgres-data:
