@@ -3,7 +3,8 @@ import { Router } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { Comment } from '../data-access/request.models';
 import { apiUrl, openRequests } from '../testing/open-requests';
-import { buildRequest, startupData } from '../testing/request-fixtures';
+import { buildRequest } from '../testing/request-fixtures';
+import { startupData } from '../../../testing/startup-data';
 
 describe('CommentsSection', () => {
   const listUrl = `${apiUrl}/request-1/comments`;

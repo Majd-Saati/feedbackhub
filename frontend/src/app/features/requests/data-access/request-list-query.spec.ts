@@ -1,5 +1,6 @@
 import { convertToParamMap } from '@angular/router';
-import { startupData } from '../testing/request-fixtures';
+
+import { startupData } from '../../../testing/startup-data';
 import { parseListQuery, toDefaultListQuery, toListParams } from './request-list-query';
 
 describe('request list query', () => {

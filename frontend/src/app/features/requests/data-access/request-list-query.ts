@@ -5,22 +5,21 @@ import {
   Taxonomy,
   sortLabels,
 } from '../../../core/startup/startup.models';
+import { toPageNumber } from '../../../core/http/page';
 import { RequestListQuery } from './request.models';
 
-// The same limits as the API.
+// The same limit as the API.
 export const MAX_SEARCH_LENGTH = 100;
-const MAX_PAGE = 10_000;
 
 /** Reads the list's state from the address. Anything invalid is ignored. */
 export function parseListQuery(params: ParamMap, taxonomy: Taxonomy): RequestListQuery {
-  const page = Number(params.get('page'));
   const sort = params.get('sort');
   return {
     search: params.get('search')?.trim().slice(0, MAX_SEARCH_LENGTH) || undefined,
     categoryId: findId(taxonomy.categories, params.get('category')),
     statusId: findId(taxonomy.statuses, params.get('status')),
     sort: isSort(sort) ? sort : 'NEWEST',
-    page: Number.isInteger(page) && page >= 1 && page <= MAX_PAGE ? page : 1,
+    page: toPageNumber(params.get('page')),
   };
 }
 

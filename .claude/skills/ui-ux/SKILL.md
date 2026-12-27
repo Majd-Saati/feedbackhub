@@ -85,6 +85,9 @@ The interface is a calm, clear work tool. Content comes first, and every element
 | Try again | `RotateCw` | Default | `Star` |
 | Back | `ArrowLeft` | Move up, move down | `ArrowUp`, `ArrowDown` |
 | Previous, next | `ChevronLeft`, `ChevronRight` | Sign in, sign out | `LogIn`, `LogOut` |
+| Admin area | `ShieldCheck` | Settings | `Settings` |
+| Categories | `Tag` | Statuses | `CircleDot` |
+| Invitations | `Mail` | More actions | `EllipsisVertical` |
 
 - Add a new meaning to this table before using a new icon.
 - An icon stands before its text, and has `aria-hidden="true"`. Only "next" stands after it.

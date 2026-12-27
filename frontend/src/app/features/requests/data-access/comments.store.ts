@@ -1,7 +1,8 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { Page } from '../../../core/http/page';
 import { CommentsApi } from './comments.api';
-import { Comment, Page } from './request.models';
+import { Comment } from './request.models';
 
 interface CommentsState {
   items: Comment[];

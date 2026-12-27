@@ -2,7 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { RequestDetails } from '../data-access/request.models';
-import { buildRequest, startupData } from '../testing/request-fixtures';
+import { buildRequest } from '../testing/request-fixtures';
+import { startupData } from '../../../testing/startup-data';
 import { apiUrl, openRequests } from '../testing/open-requests';
 
 describe('RequestPage', () => {

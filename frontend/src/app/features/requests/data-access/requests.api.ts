@@ -2,9 +2,9 @@ import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
+import { Page } from '../../../core/http/page';
 import { SKIP_ERROR_TOAST } from '../../../core/errors/error.interceptor';
 import {
-  Page,
   RequestDetails,
   RequestInput,
   RequestListQuery,

@@ -8,7 +8,8 @@ import { StartupStore } from '../../../core/startup/startup.store';
 import { ThemeService } from '../../../core/theme/theme.service';
 import { RequestSummary } from '../data-access/request.models';
 import { requestRoutes } from '../requests.routes';
-import { buildRequest, startupData } from '../testing/request-fixtures';
+import { buildRequest } from '../testing/request-fixtures';
+import { startupData } from '../../../testing/startup-data';
 
 describe('RequestListPage', () => {
   let harness: RouterTestingHarness;

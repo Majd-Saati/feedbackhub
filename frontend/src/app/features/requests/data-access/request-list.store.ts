@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
-import { Page, RequestListQuery, RequestSummary } from './request.models';
+import { Page } from '../../../core/http/page';
+import { RequestListQuery, RequestSummary } from './request.models';
 import { RequestsApi } from './requests.api';
 
 /** Remembers the last list, so returning to it shows the same place at once. */

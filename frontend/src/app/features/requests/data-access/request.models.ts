@@ -48,14 +48,6 @@ export interface Comment {
   updatedAt: string;
 }
 
-export interface Page<T> {
-  items: T[];
-  /** On all pages. */
-  total: number;
-  page: number;
-  pageSize: number;
-}
-
 export interface RequestListQuery {
   search?: string;
   categoryId?: string;

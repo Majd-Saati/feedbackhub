@@ -14,6 +14,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmEmptyImports } from '@spartan-ng/helm/empty';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { Subject, combineLatest, map, startWith } from 'rxjs';
+import { Page } from '../../../core/http/page';
 import { Loadable, toLoadable } from '../../../core/http/loadable';
 import { StartupStore } from '../../../core/startup/startup.store';
 import { LoadFailure } from '../../../shared/ui/load-failure/load-failure';
@@ -22,7 +23,7 @@ import { FilterChange, RequestFilters } from '../components/request-filters';
 import { RequestItem } from '../components/request-item';
 import { parseListQuery, toListParams } from '../data-access/request-list-query';
 import { RequestListStore, isSameQuery } from '../data-access/request-list.store';
-import { Page, RequestSummary } from '../data-access/request.models';
+import { RequestSummary } from '../data-access/request.models';
 
 @Component({
   selector: 'app-request-list-page',
