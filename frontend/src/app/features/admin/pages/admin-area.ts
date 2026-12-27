@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideMessageSquare } from '@ng-icons/lucide';
+import { lucideCircleDot, lucideMessageSquare, lucideTag } from '@ng-icons/lucide';
 
 /** Holds the links between the admin pages. */
 @Component({
   selector: 'app-admin-area',
   imports: [NgIcon, RouterLink, RouterLinkActive, RouterOutlet],
-  providers: [provideIcons({ lucideMessageSquare })],
+  providers: [provideIcons({ lucideCircleDot, lucideMessageSquare, lucideTag })],
   template: `
     <nav aria-label="Admin">
       <ul class="flex flex-wrap gap-1 border-b pb-3">
@@ -32,5 +32,9 @@ import { lucideMessageSquare } from '@ng-icons/lucide';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminArea {
-  protected readonly links = [{ path: 'comments', label: 'Comments', icon: 'lucideMessageSquare' }];
+  protected readonly links = [
+    { path: 'comments', label: 'Comments', icon: 'lucideMessageSquare' },
+    { path: 'categories', label: 'Categories', icon: 'lucideTag' },
+    { path: 'statuses', label: 'Statuses', icon: 'lucideCircleDot' },
+  ];
 }

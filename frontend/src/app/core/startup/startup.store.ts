@@ -13,6 +13,7 @@ import {
   ProfileChanges,
   StartupData,
   Status,
+  Taxonomy,
 } from './startup.models';
 
 export interface StartupFailure {
@@ -92,6 +93,13 @@ export class StartupStore {
     );
     this.loadedData.update((data) => data && { ...data, user });
     return user;
+  }
+
+  /** For admins, after a change to the categories or statuses. */
+  changeTaxonomy(changes: Partial<Taxonomy>): void {
+    this.loadedData.update(
+      (data) => data && { ...data, taxonomy: { ...data.taxonomy, ...changes } },
+    );
   }
 
   private async patchPreferences(changes: PreferenceChanges): Promise<Preferences> {

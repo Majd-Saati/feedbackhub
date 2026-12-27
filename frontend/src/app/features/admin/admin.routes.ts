@@ -1,4 +1,7 @@
 import { Routes } from '@angular/router';
+import { unsavedChangesGuard } from '../../shared/forms/unsaved-changes.guard';
+
+const loadTaxonomyPage = () => import('./pages/taxonomy-page').then((m) => m.TaxonomyPage);
 
 export const adminRoutes: Routes = [
   {
@@ -11,6 +14,20 @@ export const adminRoutes: Routes = [
         title: 'Comments waiting for approval',
         loadComponent: () =>
           import('./pages/pending-comments-page').then((m) => m.PendingCommentsPage),
+      },
+      {
+        path: 'categories',
+        title: 'Categories',
+        data: { kind: 'categories' },
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: loadTaxonomyPage,
+      },
+      {
+        path: 'statuses',
+        title: 'Statuses',
+        data: { kind: 'statuses' },
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: loadTaxonomyPage,
       },
     ],
   },
