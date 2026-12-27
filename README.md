@@ -2,7 +2,7 @@
 
 An internal product feedback board. Employees submit requests, vote and comment; admins triage and moderate.
 
-> **Status:** the API covers all user and admin features. The web app covers all user features. Its admin pages and deployment are not ready yet.
+> **Status:** the API and the web app cover all user and admin features. Deployment is not ready yet.
 
 ## Structure
 
@@ -140,7 +140,6 @@ npm test -- --watch=false
 
 - Deployment: only the infrastructure runs in Docker, not the API or the web app.
 - Invitations are not sent by email. The admin has to tell the person.
-- The admin pages of the web app are placeholders. Admins can use the API meanwhile.
 - The web app is in English only, although the account can store Arabic, which is used for emails.
 
 ## AI attribution

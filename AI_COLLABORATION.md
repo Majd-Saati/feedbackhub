@@ -87,6 +87,8 @@ _To be added: three non-trivial parts, with prompt, output and changes._
 - **Version mismatch:** the AI's first proposal named no exact framework versions. Checking `engines` before scaffolding showed that Angular 22 and NestJS 12 do not support the installed Node 22.14, so we used Angular 21 and NestJS 11.
 - **Incomplete demo accounts:** the AI created the demo users without Keycloak's default role. Its automated checks passed, but I got an error on the account page while testing sign-in by hand. The AI traced it to a 401 and fixed the configuration. Lesson: a successful sign-in is not enough; also open what comes after it.
 
+- **Wrong comment approved during a test:** while testing the admin screens, the AI's script clicked the first **Approve** button and published a sample comment instead of its own. It noticed this in the result, set that comment back in the local database and reported it. Lesson: test scripts must select their own data by name, not by position.
+
 ## 5. Rejections
 
 - **Four frontend skills:** the AI split the frontend rules into architecture, errors, forms and UI. I rejected this and kept two, one for the frontend and one for UI/UX, because fewer files are easier to maintain and keep the skills simple. The AI merged errors and forms back into the frontend skill.

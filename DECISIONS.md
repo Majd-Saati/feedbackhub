@@ -20,6 +20,7 @@ Each section starts with the **decision**, followed by its context, the options,
 | [12](#12-ui-stack-tailwind-css-and-spartan-ui) | UI stack | Tailwind CSS and Spartan UI | Ready components whose code we own |
 | [13](#13-web-app-foundation) | Web app foundation | `keycloak-js`, tokens in memory | Small, official and hard to leak |
 | [14](#14-user-screens) | User screens | State in the address, forms that keep text | Links work, and nothing is lost by accident |
+| [15](#15-admin-screens-and-icons) | Admin screens and icons | One admin area, Lucide icons | Daily work stays close, and actions look the same everywhere |
 
 All decisions are agreed, but not all are implemented yet. See the [README](README.md) for current status.
 
@@ -434,7 +435,7 @@ Voting was chosen because switching it off has a visible effect. The API refuses
 - A reload takes a short trip through Keycloak.
 - `keycloak-js` needs HTTPS everywhere except on `localhost`.
 - The addresses of the API and Keycloak are fixed when the app is built. Deployment needs a build for each environment, or a settings file loaded at startup.
-- The first download is about 460 kB (127 kB compressed). Pages are loaded separately, and the build warns above 500 kB.
+- The first download is about 494 kB (135 kB compressed). Pages are loaded separately, and the build warns above 500 kB.
 
 ---
 
@@ -461,3 +462,28 @@ Voting was chosen because switching it off has a visible effect. The API refuses
 
 - Categories, statuses and settings are loaded once at startup, so changes by an admin appear after a reload. The API still refuses anything that is no longer allowed.
 - Text is kept while the page is open, but not after a reload. The browser warns first.
+
+---
+
+## 15. Admin screens and icons
+
+> **Decision:** Admins manage a request on its own page, and everything else in one admin area. All icons come from Lucide.
+
+**Context:** Admins read requests like everyone else, but also approve comments and change lists and settings that affect everybody.
+
+### Main choices
+
+| Topic | Choice | Trade-off |
+|---|---|---|
+| Status, pin, delete | On the request page, next to the text that the decision is about | Many requests cannot be changed at once |
+| Changing the status | Needs a **Save status** button, because arrow keys would save every status they pass | One more click |
+| Approving a comment | Sends the version that was read, so the API can refuse a text that changed since | The admin sometimes has to read it again |
+| Categories and statuses | One page for both, because only the color and the default differ | The page has to know which one it shows |
+| Order | Buttons to move up and down instead of dragging. They work with a keyboard and on phones | Slow for long lists |
+| Settings | Only changed settings are sent, so two admins do not undo each other's work | For the same setting, the last save wins |
+| Icons | Lucide, one icon for each meaning, next to text | Each new meaning has to be added to the `ui-ux` skill |
+
+### Trade-offs
+
+- A change by another admin appears after a reload. If it conflicts, the API refuses the change and the list is loaded again.
+- Invitations send no email, and the page says so.

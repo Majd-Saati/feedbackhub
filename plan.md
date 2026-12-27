@@ -98,7 +98,7 @@ Already done: repository, Angular and NestJS starter projects, and initial decis
     - [x] 4. Categories and statuses: add, edit, reorder, retire, restore, delete, default status
     - [x] 5. Invitations
     - [x] 6. Application settings
-    - [ ] 7. Documentation and a full browser check
+    - [x] 7. Documentation and a full browser check
 
 25. Review keyboard access, mobile layout, and loading, empty and error states.
 

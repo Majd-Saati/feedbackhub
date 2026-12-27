@@ -143,7 +143,7 @@ One functional interceptor in `core/errors` decides what happens, then **always 
 Use typed reactive forms everywhere. Do not mix in template-driven or signal forms.
 
 ### Unified fields
-`shared/forms` holds the only fields used in the app: `app-text-field`, `app-textarea-field`, `app-select-field`, `app-checkbox-field`. Create each one when first needed.
+`shared/forms` holds the only fields used in the app: `app-text-field`, `app-textarea-field`, `app-select-field`, `app-checkbox-field`, `app-number-field`, `app-color-field`. Create each one when first needed.
 
 ```html
 <app-text-field label="Title" [control]="form.controls.title" />
@@ -175,18 +175,22 @@ Add a message there for each new validator. A field shows one error at a time, a
 
 `applyServerErrors` finds each control by `field`, sets `{ server: message }` and marks it touched. It returns errors that match no control, and the caller must display them. Editing a field clears its server error.
 
+The API can use dots in field names, such as `registration.policy`. Nest the form groups the same way, so its errors find their fields.
+
 Client validation mirrors the API limits but never replaces them.
 
 ## Data and performance
 - Keep search, filters, sorting and page number in the URL.
 - Debounce search and cancel old requests with `switchMap`.
-- Track `@for` by ID, and paginate on the server.
+- Track `@for` by ID, and paginate on the server. `Page` and `toPageNumber` are in `core/http`.
 - Load startup data with the single startup request.
 - Every data view handles loading, empty, error and success. Use `toLoadable` from `core/http` and `app-load-failure`.
 - Ask before deleting with `ConfirmService` from `shared/ui/confirm`.
 - Optimistic updates, such as votes, roll back on failure.
 
 ## Tests (Vitest)
+Test pages with `openPage` from `src/app/testing`, which signs in a user and fakes the API.
+
 Cover guards, stores, the error interceptor (each row of its table, and that it always rethrows), `applyServerErrors` and the shared fields. Field errors must appear after `markAllAsTouched()` and after a server error.
 
 ## Before finishing
