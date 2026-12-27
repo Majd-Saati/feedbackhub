@@ -1,0 +1,60 @@
+# The whole system on one computer, for any local cluster.
+# In production, PostgreSQL, Keycloak and email would be separate services.
+#
+# Everything is reached through one port of this computer:
+#   http://feedbackhub.localhost:8090        the app
+#   http://auth.feedbackhub.localhost:8090   Keycloak
+#   http://mail.feedbackhub.localhost:8090   received emails
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: feedbackhub
+
+resources:
+  - ../base
+  - ../../infra/postgres
+  - ../../infra/keycloak
+  - namespace.yaml
+  - postgres.yaml
+  - keycloak.yaml
+  - mailpit.yaml
+  - traefik.yaml
+  - ingress.yaml
+
+configMapGenerator:
+  - name: api-settings
+    behavior: merge
+    literals:
+      - WEB_ORIGIN=http://feedbackhub.localhost:8090
+      # The issuer is the address in the browser. The API itself uses the internal one.
+      - KEYCLOAK_ISSUER_URL=http://auth.feedbackhub.localhost:8090/realms/feedbackhub
+      - KEYCLOAK_INTERNAL_URL=http://keycloak:8080/realms/feedbackhub
+      - SMTP_URL=smtp://mailpit:1025
+      - MAIL_FROM=FeedbackHub <no-reply@feedbackhub.test>
+  - name: web-settings
+    behavior: merge
+    literals:
+      - API_URL=http://feedbackhub.localhost:8090/api
+      - KEYCLOAK_URL=http://auth.feedbackhub.localhost:8090
+
+secretGenerator:
+  - name: local-secrets
+    envs: [secrets.env]
+  # Used by all copies of the API, so it gets only what it needs.
+  - name: api-secrets
+    envs: [api-secrets.env]
+
+images:
+  - { name: feedbackhub-api, newTag: latest }
+  - { name: feedbackhub-migrate, newTag: latest }
+  - { name: feedbackhub-web, newTag: latest }
+
+patches:
+  - target: { kind: Ingress, name: feedbackhub }
+    patch: |
+      - { op: add, path: /spec/ingressClassName, value: feedbackhub-local }
+      - { op: replace, path: /spec/rules/0/host, value: feedbackhub.localhost }
+  # Adds sample requests.
+  - target: { kind: Job, name: database-update }
+    patch: |
+      - { op: replace, path: /spec/template/spec/containers/0/env/0/value, value: development }

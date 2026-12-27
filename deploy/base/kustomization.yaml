@@ -1,0 +1,29 @@
+# The parts that are ours. They are the same in every environment.
+#
+# An environment adds:
+# - its addresses, by merging into api-settings and web-settings
+# - a Secret named api-secrets, with DATABASE_URL and KEYCLOAK_CLIENT_SECRET
+# - the image versions, and the host and class of the Ingress
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - api.yaml
+  - database-update.yaml
+  - web.yaml
+  - ingress.yaml
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: feedbackhub
+
+# Their names end with a hash of the content, so a changed setting restarts the app.
+configMapGenerator:
+  - name: api-settings
+    literals:
+      - NODE_ENV=production
+      - PORT=3000
+  - name: web-settings
+    literals:
+      - KEYCLOAK_REALM=feedbackhub
+      - KEYCLOAK_CLIENT_ID=feedbackhub-web

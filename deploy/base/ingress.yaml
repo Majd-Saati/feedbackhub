@@ -1,0 +1,16 @@
+# One address for both, so the browser needs no permission to call the API.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: feedbackhub
+spec:
+  rules:
+    - host: feedbackhub.example
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend: { service: { name: api, port: { name: http } } }
+          - path: /
+            pathType: Prefix
+            backend: { service: { name: web, port: { name: http } } }

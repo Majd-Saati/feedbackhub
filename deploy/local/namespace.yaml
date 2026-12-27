@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: feedbackhub
+  labels:
+    # The cluster refuses anything that runs as root or asks for extra rights.
+    pod-security.kubernetes.io/enforce: restricted

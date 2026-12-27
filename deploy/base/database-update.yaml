@@ -1,0 +1,46 @@
+# Runs once for each release: creates or changes the tables, then adds the
+# categories and statuses the app needs. It is safe to repeat.
+#
+# Kubernetes cannot change a finished job, so it is removed after ten minutes.
+# For a faster second release: kubectl delete job database-update
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: database-update
+spec:
+  backoffLimit: 10
+  ttlSecondsAfterFinished: 600
+  template:
+    metadata:
+      labels: { app: database-update }
+    spec:
+      restartPolicy: OnFailure
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: database-update
+          image: feedbackhub-migrate
+          imagePullPolicy: IfNotPresent
+          command: [sh, -c, "npx prisma migrate deploy && npx prisma db seed"]
+          env:
+            # Any other value also adds sample requests.
+            - { name: NODE_ENV, value: production }
+            - name: DATABASE_URL
+              valueFrom: { secretKeyRef: { name: api-secrets, key: DATABASE_URL } }
+            - { name: HOME, value: /tmp }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { memory: 512Mi }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: tmp
+          emptyDir: {}

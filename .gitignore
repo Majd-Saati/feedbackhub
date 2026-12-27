@@ -8,6 +8,7 @@ backend/src/generated/
 .env
 .env.*
 !.env.example
+deploy/local/*.env
 
 # Logs, editors and OS files
 *.log
