@@ -15,7 +15,7 @@ An internal product feedback board. Employees submit requests, vote and comment;
 | `compose.yaml` | Local infrastructure, and optionally the whole app |
 | [`DECISIONS.md`](DECISIONS.md) | Technology and architecture decisions |
 | [`plan.md`](plan.md) | Implementation plan and progress |
-| [`SCOPE.md`](SCOPE.md) | Scope and assumptions (to be written) |
+| [`SCOPE.md`](SCOPE.md) | Scope and assumptions (in progress) |
 | [`AI_COLLABORATION.md`](AI_COLLABORATION.md) | How AI is used in this project |
 
 ## Requirements

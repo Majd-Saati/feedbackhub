@@ -374,7 +374,7 @@ Voting was chosen because switching it off has a visible effect. The API refuses
 ### Known limits
 
 - Only submissions are limited. A general request limit belongs in the proxy in front of the API, because several copies of the API would each count separately.
-- Avatars load from an address the user chose, so that server can see who views them. Hosting images ourselves would avoid it.
+- Avatars load from an address the user chose, so that server can see who views them. Hosting images ourselves would avoid it. [SCOPE.md](SCOPE.md#uploading-profile-pictures) explains why we do not, and how it could be added.
 - Some development tools, such as Jest, still have reported vulnerabilities. They are not part of the running application.
 - The local Keycloak has a client for API tests that accepts passwords directly. It must not exist in a deployed environment.
 
