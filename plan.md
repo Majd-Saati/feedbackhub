@@ -93,8 +93,8 @@ Already done: repository, Angular and NestJS starter projects, and initial decis
     Built in 7 parts, with one commit each:
 
     - [x] 1. Lucide icons across the app, with rules in the `ui-ux` skill
-    - [ ] 2. Admin area with its own navigation, and triage on the request page: status, pin, delete
-    - [ ] 3. Comment approval
+    - [x] 2. Triage on the request page: status, pin, delete
+    - [ ] 3. Admin area with its own navigation, and comment approval
     - [ ] 4. Categories and statuses: add, edit, reorder, retire, restore, delete, default status
     - [ ] 5. Invitations
     - [ ] 6. Application settings

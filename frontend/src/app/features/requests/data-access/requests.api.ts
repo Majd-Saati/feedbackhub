@@ -9,6 +9,8 @@ import {
   RequestInput,
   RequestListQuery,
   RequestSummary,
+  TriageChanges,
+  TriagedRequest,
   VoteResult,
 } from './request.models';
 
@@ -19,6 +21,7 @@ const shownByPage = () => new HttpContext().set(SKIP_ERROR_TOAST, true);
 export class RequestsApi {
   private readonly http = inject(HttpClient);
   private readonly url = `${environment.apiUrl}/requests`;
+  private readonly adminUrl = `${environment.apiUrl}/admin/requests`;
 
   list({ sort, page, ...filters }: RequestListQuery): Observable<Page<RequestSummary>> {
     const { search, categoryId, statusId } = filters;
@@ -56,6 +59,16 @@ export class RequestsApi {
 
   withdrawVote(id: string): Observable<VoteResult> {
     return this.http.delete<VoteResult>(`${this.urlOf(id)}/vote`);
+  }
+
+  /** For admins. */
+  triage(id: string, changes: TriageChanges): Observable<TriagedRequest> {
+    return this.http.patch<TriagedRequest>(`${this.adminUrl}/${id}`, changes);
+  }
+
+  /** For admins, who can delete the requests of others. */
+  removeAny(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.adminUrl}/${id}`);
   }
 
   /** The ID can come from the address, so it must not change the path. */

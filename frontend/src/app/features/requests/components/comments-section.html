@@ -24,9 +24,10 @@
           } @else {
             <app-comment-item
               [comment]="comment"
-              [isOwn]="comment.author.id === userId()"
+              [isOwn]="comment.author.id === user().id"
+              [canDelete]="user().isAdmin"
               (edited)="editingId.set(comment.id)"
-              (removed)="remove(comment.id)"
+              (removed)="remove(comment)"
             />
           }
         </li>

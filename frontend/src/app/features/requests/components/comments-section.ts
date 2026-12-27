@@ -44,7 +44,7 @@ export class CommentsSection {
   readonly requestId = input.required<string>();
 
   protected readonly store = inject(CommentsStore);
-  protected readonly userId = computed(() => this.startup.loaded().user.id);
+  protected readonly user = computed(() => this.startup.loaded().user);
   protected readonly editingId = signal<string | undefined>(undefined);
   /** The API decides. This only tells the user what to expect. */
   protected readonly approvalHint = computed(() => {
@@ -91,7 +91,8 @@ export class CommentsSection {
     );
   }
 
-  protected async remove(id: string): Promise<void> {
+  protected async remove({ id, author }: Comment): Promise<void> {
+    const isOwn = author.id === this.user().id;
     const isConfirmed = await this.confirm.ask({
       title: 'Delete this comment?',
       description: 'This cannot be undone.',
@@ -99,12 +100,12 @@ export class CommentsSection {
     });
     if (!isConfirmed) return;
     try {
-      await this.store.remove(id);
+      await this.store.remove(id, isOwn);
     } catch {
       // The interceptor explains the error.
       return;
     }
-    this.notifications.success('Your comment was deleted.');
+    this.notifications.success(isOwn ? 'Your comment was deleted.' : 'The comment was deleted.');
     this.heading().nativeElement.focus();
   }
 }

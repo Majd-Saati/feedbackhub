@@ -22,11 +22,13 @@ import { ConfirmService } from '../../../shared/ui/confirm/confirm.service';
 import { UserAvatar } from '../../../shared/ui/user-avatar/user-avatar';
 import { CommentsSection } from '../components/comments-section';
 import { RequestLoadState } from '../components/request-load-state';
+import { RequestTriage } from '../components/request-triage';
 import { StatusBadge } from '../components/status-badge';
 import { VoteControl } from '../components/vote-control';
 import { RequestDetailsStore } from '../data-access/request-details.store';
 import { toListParams } from '../data-access/request-list-query';
 import { RequestListStore } from '../data-access/request-list.store';
+import { TriageChanges } from '../data-access/request.models';
 
 @Component({
   selector: 'app-request-page',
@@ -36,6 +38,7 @@ import { RequestListStore } from '../data-access/request-list.store';
     HlmButtonImports,
     NgIcon,
     RequestLoadState,
+    RequestTriage,
     RouterLink,
     StatusBadge,
     UserAvatar,
@@ -65,9 +68,9 @@ export class RequestPage implements HasUnsavedChanges {
   protected readonly isVotingEnabled = computed(
     () => this.startup.loaded().settings.features.voting,
   );
-  protected readonly isOwn = computed(
-    () => this.store.request()?.author.id === this.startup.loaded().user.id,
-  );
+  protected readonly user = computed(() => this.startup.loaded().user);
+  protected readonly isOwn = computed(() => this.store.request()?.author.id === this.user().id);
+  protected readonly triage = (changes: TriageChanges) => this.store.triage(changes);
   /** Back to the same place in the list. */
   protected readonly listParams = toOptionalParams(inject(RequestListStore).lastQuery());
 
@@ -89,14 +92,15 @@ export class RequestPage implements HasUnsavedChanges {
   }
 
   protected async remove(): Promise<void> {
+    const isOwn = this.isOwn();
     const isConfirmed = await this.confirm.ask({
       title: 'Delete this request?',
       description: 'Its votes and comments are deleted too. This cannot be undone.',
       confirmLabel: 'Delete request',
     });
-    if (!isConfirmed || !(await this.store.remove())) return;
+    if (!isConfirmed || !(await this.store.remove(isOwn))) return;
     this.isDeleted = true;
-    this.notifications.success('Your request was deleted.');
+    this.notifications.success(isOwn ? 'Your request was deleted.' : 'The request was deleted.');
     void this.router.navigate(['/requests'], { queryParams: this.listParams, replaceUrl: true });
   }
 }

@@ -4,7 +4,7 @@ import { Subject, firstValueFrom } from 'rxjs';
 import { readApiError } from '../../../core/errors/api-error';
 import { Loadable, toLoadable } from '../../../core/http/loadable';
 import { RequestListStore } from './request-list.store';
-import { RequestDetails } from './request.models';
+import { RequestDetails, TriageChanges } from './request.models';
 import { RequestsApi } from './requests.api';
 
 /** One open request. Provided by the page, so it ends together with it. */
@@ -59,13 +59,19 @@ export class RequestDetailsStore {
     }
   }
 
-  /** True once the request is gone. */
-  async remove(): Promise<boolean> {
+  /** For admins. Rejects on failure, so the form can show the errors. */
+  async triage(changes: TriageChanges): Promise<void> {
+    const id = this.request()?.id;
+    if (id) this.patch(id, await firstValueFrom(this.api.triage(id, changes)));
+  }
+
+  /** True once the request is gone. Only admins can remove the requests of others. */
+  async remove(isOwn: boolean): Promise<boolean> {
     const id = this.request()?.id;
     if (!id || this.removing) return false;
     this.removing = true;
     try {
-      await firstValueFrom(this.api.remove(id));
+      await firstValueFrom(isOwn ? this.api.remove(id) : this.api.removeAny(id));
       this.list.forgetResults();
       return true;
     } catch {

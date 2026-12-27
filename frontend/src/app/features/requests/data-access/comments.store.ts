@@ -70,8 +70,9 @@ export class CommentsStore {
     return comment;
   }
 
-  async remove(id: string): Promise<void> {
-    await firstValueFrom(this.api.remove(id));
+  /** Only admins can remove the comments of others. */
+  async remove(id: string, isOwn: boolean): Promise<void> {
+    await firstValueFrom(isOwn ? this.api.remove(id) : this.api.removeAny(id));
     this.update((state) => ({
       ...state,
       items: state.items.filter((item) => item.id !== id),

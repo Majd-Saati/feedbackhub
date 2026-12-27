@@ -41,12 +41,14 @@ import { Comment } from '../data-access/request.models';
         </p>
       }
       <p class="wrap-anywhere whitespace-pre-wrap">{{ comment().body }}</p>
-      @if (isOwn()) {
+      @if (isOwn() || canDelete()) {
         <div class="flex gap-2">
-          <button #edit hlmBtn variant="outline" size="sm" type="button" (click)="edited.emit()">
-            <ng-icon aria-hidden="true" name="lucidePencil" />
-            Edit
-          </button>
+          @if (isOwn()) {
+            <button #edit hlmBtn variant="outline" size="sm" type="button" (click)="edited.emit()">
+              <ng-icon aria-hidden="true" name="lucidePencil" />
+              Edit
+            </button>
+          }
           <button hlmBtn variant="outline" size="sm" type="button" (click)="removed.emit()">
             <ng-icon aria-hidden="true" name="lucideTrash2" />
             Delete
@@ -61,6 +63,8 @@ import { Comment } from '../data-access/request.models';
 export class CommentItem {
   readonly comment = input.required<Comment>();
   readonly isOwn = input(false, { transform: booleanAttribute });
+  /** The author can always delete it. Admins can too. */
+  readonly canDelete = input(false, { transform: booleanAttribute });
   readonly edited = output();
   readonly removed = output();
 

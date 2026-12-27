@@ -121,6 +121,80 @@ describe('RequestPage', () => {
     expect(TestBed.inject(Router).url).toContain('/requests?');
   });
 
+  describe('for admins', () => {
+    const adminUrl = apiUrl.replace('/requests', '/admin/requests/request-1');
+    const openAsAdmin = async () => {
+      page = await openRequests('/requests/request-1', {
+        user: { ...startupData.user, isAdmin: true },
+      });
+      await show();
+    };
+
+    it('hides the tools from others', async () => {
+      await open();
+      await show(own);
+      expect(page.query('app-request-triage')).toBeNull();
+    });
+
+    it('changes the status only when asked to', async () => {
+      await openAsAdmin();
+      page.clickButton('Save status');
+      page.server.expectNone(adminUrl);
+
+      const select = page.query<HTMLSelectElement>('app-request-triage select')!;
+      select.selectedIndex = 1;
+      select.dispatchEvent(new Event('change'));
+      page.server.expectNone(adminUrl);
+      page.clickButton('Save status');
+      const change = page.server.expectOne({ method: 'PATCH', url: adminUrl });
+      expect(change.request.body).toEqual({ statusId: 'status-2' });
+      change.flush({ id: 'request-1', statusId: 'status-2', isPinned: false, updatedAt: '' });
+      await settle();
+      expect(page.query('app-status-badge')!.textContent).toContain('Done');
+      expect(page.notifications.success).toHaveBeenCalledWith('The status was changed.');
+    });
+
+    it('explains a status that was retired in the meantime', async () => {
+      await openAsAdmin();
+      const select = page.query<HTMLSelectElement>('app-request-triage select')!;
+      select.selectedIndex = 1;
+      select.dispatchEvent(new Event('change'));
+      page.clickButton('Save status');
+      const errors = [{ field: 'statusId', message: 'Choose an active status.' }];
+      page.server
+        .expectOne(adminUrl)
+        .flush(
+          { status: 400, code: 'VALIDATION_FAILED', message: '', errors },
+          { status: 400, statusText: 'Bad Request' },
+        );
+      await settle();
+      expect(text()).toContain('Choose an active status.');
+      expect(page.query('app-status-badge')!.textContent).toContain('New');
+    });
+
+    it('pins the request', async () => {
+      await openAsAdmin();
+      page.clickButton('Pin request');
+      const change = page.server.expectOne(adminUrl);
+      expect(change.request.body).toEqual({ isPinned: true });
+      change.flush({ id: 'request-1', statusId: 'status-1', isPinned: true, updatedAt: '' });
+      await settle();
+      expect(text()).toContain('Unpin request');
+    });
+
+    it('deletes the request of another person', async () => {
+      await openAsAdmin();
+      expect(page.query('a[href$="/edit"]')).toBeNull();
+      page.clickButton('Delete');
+      await settle();
+      page.server
+        .expectOne({ method: 'DELETE', url: adminUrl })
+        .flush(null, { status: 204, statusText: '' });
+      await settle();
+      expect(page.notifications.success).toHaveBeenCalledWith('The request was deleted.');
+    });
+  });
+
   it('stays open when the request cannot be deleted', async () => {
     await open();
     await show(own);

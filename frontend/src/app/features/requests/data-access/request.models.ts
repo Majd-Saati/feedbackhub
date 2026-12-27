@@ -27,6 +27,11 @@ export interface RequestDetails extends RequestSummary {
 
 export type RequestInput = Pick<RequestDetails, 'title' | 'description' | 'categoryId'>;
 
+/** Only admins can send these. */
+export type TriageChanges = Partial<Pick<RequestDetails, 'statusId' | 'isPinned'>>;
+
+export type TriagedRequest = Pick<RequestDetails, 'id' | 'statusId' | 'isPinned' | 'updatedAt'>;
+
 export interface VoteResult {
   voteCount: number;
   hasVoted: boolean;

@@ -28,6 +28,11 @@ export class CommentsApi {
   remove(id: string): Observable<void> {
     return this.http.delete<void>(commentUrl(id));
   }
+
+  /** For admins, who can delete the comments of others. */
+  removeAny(id: string): Observable<void> {
+    return this.http.delete<void>(`${environment.apiUrl}/admin/comments/${id}`);
+  }
 }
 
 function listUrl(requestId: string): string {

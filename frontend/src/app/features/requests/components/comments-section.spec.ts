@@ -120,6 +120,25 @@ describe('CommentsSection', () => {
     expect(page.text()).toContain('Edited');
   });
 
+  it('lets admins delete the comments of others, but not edit them', async () => {
+    page = await openRequests('/requests/request-1', {
+      user: { ...startupData.user, isAdmin: true },
+    });
+    page.server.expectOne(`${apiUrl}/request-1`).flush({ ...buildRequest(), description: 'Text' });
+    await page.settle();
+    await answerPage(1, [build(1)], 1);
+    const item = page.query('app-comment-item')!;
+    expect(item.textContent).not.toContain('Edit');
+    item.querySelector('button')!.click();
+    await page.settle();
+    page.server
+      .expectOne({ method: 'DELETE', url: `${environment.apiUrl}/admin/comments/comment-1` })
+      .flush(null, { status: 204, statusText: '' });
+    await page.settle();
+    expect(page.notifications.success).toHaveBeenCalledWith('The comment was deleted.');
+    expect(page.text()).toContain('No comments yet.');
+  });
+
   it('keeps the text when the comment cannot be sent, and asks before leaving', async () => {
     await open([]);
     page.fill('textarea', 'Important words');
