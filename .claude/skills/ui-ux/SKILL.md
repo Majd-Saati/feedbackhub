@@ -13,6 +13,7 @@ The interface is a calm, clear work tool. Content comes first, and every element
 - Limit page content to about 1200px and long text to about 70 characters per line.
 - On small screens, navigation collapses, filters move into a panel and tables become stacked lists. Never hide a necessary action.
 - Touch targets are at least 44×44px. Nothing depends on hover alone.
+- On touch screens, fields and select lists use at least 16px text. Otherwise iPhones zoom in.
 - Use logical properties such as `margin-inline-start`, so right-to-left languages work.
 
 ## Long and missing text
@@ -104,6 +105,7 @@ The interface is a calm, clear work tool. Content comes first, and every element
 ## Accessibility
 - Use semantic HTML, an ordered heading structure and visible focus on every interactive element.
 - Every flow works with the keyboard alone. Dialogs trap focus, close with Escape and return focus to the element that opened them.
+- Opening another page moves the focus to it and names it. `Shell` does this for every page. Changing filters or the page number does not move it there.
 - Use a dialog for a short task that belongs to the page behind it, such as a new request, editing it, or its status and pin. Small changes inside a list, such as editing a comment, stay in place. A long task gets its own page.
 - A dialog with a form never loses text silently: Escape, Cancel, the close button and the browser's Back button ask first. Clicking outside does nothing.
 - Enter saves a form in a dialog from every field, and Shift + Enter starts a new line. On a touch screen, Enter starts a new line in long text.

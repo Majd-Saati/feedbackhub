@@ -11,7 +11,7 @@ The API comes first so the business logic is proven before any UI depends on it.
 | 3 | Admin features (API) | Done |
 | 4 | User features (API) | Done |
 | 5 | API hardening | Done |
-| 6 | Frontend | In progress |
+| 6 | Frontend | Done |
 | 7 | Delivery | In progress |
 
 Already done: repository, Angular and NestJS starter projects, and initial decisions.
@@ -102,6 +102,10 @@ Already done: repository, Angular and NestJS starter projects, and initial decis
     - [x] 8. After my review: forms and triage in dialogs, and a choice of page and page size
 
 25. Review keyboard access, mobile layout, and loading, empty and error states.
+
+    - [x] 1. Keyboard: a new page takes the focus and tells screen readers its name
+    - [x] 2. Mobile: larger touch areas, no zoom on page choices, aligned admin forms
+    - [x] 3. Loading, empty and error states, with the API paused and stopped
 
 **Done when:** both journeys work in the browser.
 

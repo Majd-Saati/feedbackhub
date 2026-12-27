@@ -96,6 +96,7 @@ _To be added: three non-trivial parts, with prompt, output and changes._
 - **Wrong comment approved during a test:** while testing the admin screens, the AI's script clicked the first **Approve** button and published a sample comment instead of its own. It noticed this in the result, set that comment back in the local database and reported it. Lesson: test scripts must select their own data by name, not by position.
 - **Dialog stayed open:** all tests passed, but in the browser the new request dialog stayed open after **Back** and **Leave page**, because the same list was still shown behind it. The AI found this while checking in the browser, fixed it and added a test. Lesson: tests only cover the cases someone thought of.
 - **Overloaded computer:** the AI built an image while the cluster and Docker Compose were both running. My computer ran out of memory, and Docker stopped answering. The AI stopped its work, explained the cause and asked before restarting Docker. The build now uses fewer workers, and the README says what to stop first. Lesson: check the memory before running heavy tasks side by side.
+- **Lost keyboard focus:** all tests passed, but the final review in the browser showed that opening another page dropped the focus, so screen readers said nothing. The AI fixed it for every page and added tests. Lesson: use the app with the keyboard alone before calling a screen done.
 
 ## 5. Rejections
 
