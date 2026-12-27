@@ -35,6 +35,12 @@ export const adminRoutes: Routes = [
         canDeactivate: [unsavedChangesGuard],
         loadComponent: () => import('./pages/invitations-page').then((m) => m.InvitationsPage),
       },
+      {
+        path: 'settings',
+        title: 'Settings',
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./pages/settings-page').then((m) => m.SettingsPage),
+      },
     ],
   },
 ];

@@ -24,9 +24,17 @@ export const sortLabels: Record<RequestSort, string> = {
   RECENTLY_UPDATED: 'Recently updated',
 };
 
+export const themeLabels: Record<Theme, string> = {
+  LIGHT: 'Light',
+  DARK: 'Dark',
+  SYSTEM: 'System',
+};
+
+export const languageLabels = { en: 'English', ar: 'Arabic' };
+
 export interface Preferences {
   theme: Theme;
-  language: 'en' | 'ar';
+  language: keyof typeof languageLabels;
   defaultSort: RequestSort;
   notifyOnComment: boolean;
   defaultCategoryId: string | null;

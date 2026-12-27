@@ -36,6 +36,9 @@ function showOneErrorAtATime(): ValdemortConfig {
           {{ label }} must be at most {{ error.requiredLength }} characters. It has
           {{ error.actualLength }}.
         </ng-template>
+        <ng-template valError="wholeNumber" let-error="error">
+          Enter a whole number from {{ error.min }} to {{ error.max }}.
+        </ng-template>
         <ng-template valError="email">
           Enter an email address such as name@example.com.
         </ng-template>

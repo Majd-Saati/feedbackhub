@@ -13,18 +13,16 @@ import {
   Category,
   Preferences,
   PreferenceChanges,
+  languageLabels,
   sortLabels,
+  themeLabels,
 } from '../../../core/startup/startup.models';
 import { StartupStore } from '../../../core/startup/startup.store';
-import { Theme } from '../../../core/theme/theme.service';
 import { CheckboxField } from '../../../shared/forms/checkbox-field';
-import { SelectField, SelectOption } from '../../../shared/forms/select-field';
+import { SelectField, SelectOption, toOptions } from '../../../shared/forms/select-field';
 import { submitForm } from '../../../core/errors/submit-form';
 import { ValidSubmit } from '../../../shared/forms/valid-submit';
 import { WarnUnsaved } from '../../../shared/forms/warn-unsaved';
-
-const themeLabels: Record<Theme, string> = { LIGHT: 'Light', DARK: 'Dark', SYSTEM: 'System' };
-const languageLabels: Record<Preferences['language'], string> = { en: 'English', ar: 'Arabic' };
 
 @Component({
   selector: 'app-preferences-form',
@@ -169,10 +167,6 @@ function toFormValue(preferences: Preferences) {
     defaultStatusId: preferences.defaultStatusId,
     notifyOnComment: preferences.notifyOnComment,
   };
-}
-
-function toOptions(labels: Record<string, string>): SelectOption[] {
-  return Object.entries(labels).map(([value, label]) => ({ value, label }));
 }
 
 function toChoices(items: Category[], currentId: string | null): SelectOption[] {
