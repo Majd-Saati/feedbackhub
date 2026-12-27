@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucidePin } from '@ng-icons/lucide';
+import { lucideMessageSquare, lucidePin, lucideThumbsUp } from '@ng-icons/lucide';
 import { Status } from '../../../core/startup/startup.models';
 import { RequestSummary } from '../data-access/request.models';
 import { StatusBadge } from './status-badge';
@@ -11,7 +11,7 @@ import { StatusBadge } from './status-badge';
 @Component({
   selector: 'app-request-item',
   imports: [DatePipe, NgIcon, RouterLink, StatusBadge],
-  providers: [provideIcons({ lucidePin })],
+  providers: [provideIcons({ lucideMessageSquare, lucidePin, lucideThumbsUp })],
   template: `
     <h2 class="line-clamp-2 font-medium wrap-anywhere">
       <a
@@ -31,8 +31,14 @@ import { StatusBadge } from './status-badge';
         <app-status-badge class="text-foreground" [status]="status" />
       }
       <span class="min-w-0 wrap-anywhere">{{ categoryName() }}</span>
-      <span>{{ count(request().voteCount, 'vote') }}</span>
-      <span>{{ count(request().commentCount, 'comment') }}</span>
+      <span class="flex items-center gap-1">
+        <ng-icon aria-hidden="true" name="lucideThumbsUp" />
+        {{ count(request().voteCount, 'vote') }}
+      </span>
+      <span class="flex items-center gap-1">
+        <ng-icon aria-hidden="true" name="lucideMessageSquare" />
+        {{ count(request().commentCount, 'comment') }}
+      </span>
       <span class="min-w-0 wrap-anywhere">{{ request().author.displayName }}</span>
       <time [attr.datetime]="request().createdAt">{{ request().createdAt | date }}</time>
     </div>

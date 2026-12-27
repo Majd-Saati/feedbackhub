@@ -8,6 +8,8 @@ import {
 } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideMessagesSquare, lucidePlus, lucideSearchX, lucideX } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmEmptyImports } from '@spartan-ng/helm/empty';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
@@ -29,11 +31,13 @@ import { Page, RequestSummary } from '../data-access/request.models';
     HlmEmptyImports,
     HlmSkeletonImports,
     LoadFailure,
+    NgIcon,
     Pager,
     RequestFilters,
     RequestItem,
     RouterLink,
   ],
+  providers: [provideIcons({ lucideMessagesSquare, lucidePlus, lucideSearchX, lucideX })],
   templateUrl: './request-list-page.html',
   host: { class: 'block space-y-6' },
   changeDetection: ChangeDetectionStrategy.OnPush,

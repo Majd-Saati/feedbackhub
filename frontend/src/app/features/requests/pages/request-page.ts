@@ -12,7 +12,7 @@ import {
 import { Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucidePin } from '@ng-icons/lucide';
+import { lucideArrowLeft, lucidePencil, lucidePin, lucideTrash2 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { toPageTitle } from '../../../core/layout/app-title.strategy';
 import { NotificationService } from '../../../core/notifications/notification.service';
@@ -41,7 +41,10 @@ import { RequestListStore } from '../data-access/request-list.store';
     UserAvatar,
     VoteControl,
   ],
-  providers: [RequestDetailsStore, provideIcons({ lucidePin })],
+  providers: [
+    RequestDetailsStore,
+    provideIcons({ lucideArrowLeft, lucidePencil, lucidePin, lucideTrash2 }),
+  ],
   templateUrl: './request-page.html',
   host: { class: 'block max-w-3xl space-y-6' },
   changeDetection: ChangeDetectionStrategy.OnPush,

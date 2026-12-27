@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, output, signal } from '@angular/core';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideTrash2 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { firstValueFrom } from 'rxjs';
 import { ConfirmService } from '../../../shared/ui/confirm/confirm.service';
@@ -6,7 +8,8 @@ import { AccountApi } from '../data-access/account.api';
 
 @Component({
   selector: 'app-delete-account',
-  imports: [HlmButtonImports],
+  imports: [HlmButtonImports, NgIcon],
+  providers: [provideIcons({ lucideTrash2 })],
   template: `
     <p>
       This removes your sign-in, name, email, preferences and votes. Your requests and comments
@@ -19,6 +22,7 @@ import { AccountApi } from '../data-access/account.api';
       [attr.aria-disabled]="isDeleting()"
       (click)="remove()"
     >
+      <ng-icon aria-hidden="true" name="lucideTrash2" />
       {{ isDeleting() ? 'Deleting…' : 'Delete account' }}
     </button>
   `,

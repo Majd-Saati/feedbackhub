@@ -57,7 +57,7 @@ Each skill has one subject, and `angular-frontend` points to the other two.
 - The error format in the skill was taken from the API code, not assumed.
 - After each reorganization, the old and new files were compared to make sure no rule was lost.
 
-The frontend skills have not been tested on real screens yet. I will update them if building the frontend shows a gap.
+Building the sign-in and user screens showed gaps in the frontend skill, such as where validation messages are defined. The skill was updated each time.
 
 ### Frontend UI stack
 
@@ -67,7 +67,10 @@ For phase 6, the AI first planned to write the shared components and styles by h
 |---|---|
 | Tailwind CSS | Fast development, flexible and responsive styling, consistent design and optimized CSS |
 | Spartan UI | Reusable Angular components built on Angular CDK, with full control over their code |
-| Both together | Less development time, no rigid predefined design, and easier maintenance |
+| Lucide icons | One clear, consistent icon set, so actions are recognized faster |
+| All together | Less development time, no rigid predefined design, and easier maintenance |
+
+**Lucide icons came later.** Spartan UI had already added them for a few menus. After the user screens were finished, I asked the AI to use [Lucide](https://lucide.dev/icons) across the app and to add rules to the `ui-ux` skill: one icon for each meaning, always next to text, and only the icons in use are downloaded.
 
 I also asked the AI to:
 

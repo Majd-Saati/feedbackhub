@@ -69,10 +69,33 @@ The interface is a calm, clear work tool. Content comes first, and every element
 - Confirm only destructive actions, and name exactly what will be deleted.
 - Show an action only to users who may use it. If it is temporarily unavailable, explain why.
 
+## Icons
+- Use [Lucide](https://lucide.dev/icons) only, through `@ng-icons/lucide`. Never mix icon sets, and never use emoji as icons.
+- Import only the icons a component uses, with `provideIcons`, so the others are not downloaded.
+- One meaning has one icon in the whole app:
+
+| Meaning | Icon | Meaning | Icon |
+|---|---|---|---|
+| Add | `Plus` | Vote | `ThumbsUp` |
+| Edit | `Pencil` | Comment | `MessageSquare` |
+| Delete | `Trash2` | Pinned, unpin | `Pin`, `PinOff` |
+| Search, no results | `Search`, `SearchX` | Waiting for approval | `Clock` |
+| Filters | `SlidersHorizontal` | Approve | `Check` |
+| Clear, close | `X` | Retire, restore | `Archive`, `ArchiveRestore` |
+| Try again | `RotateCw` | Default | `Star` |
+| Back | `ArrowLeft` | Move up, move down | `ArrowUp`, `ArrowDown` |
+| Previous, next | `ChevronLeft`, `ChevronRight` | Sign in, sign out | `LogIn`, `LogOut` |
+
+- Add a new meaning to this table before using a new icon.
+- An icon stands before its text, and has `aria-hidden="true"`. Only "next" stands after it.
+- Icons take the text color and the size of the component: 16px in buttons and links.
+- Use icons for actions, navigation, states and empty screens. Headings, form labels, Save and Cancel need none.
+- Icons that point left or right get `rtl:-scale-x-100`, so they turn around in Arabic.
+
 ## No clutter
 - Remove any text, icon, badge or border that does not help a decision or an action.
 - No marketing headlines, invented statistics, decorative images or text that repeats the title.
-- Icons support text. Icon-only buttons need an accessible name and a familiar meaning.
+- Icons support text. Icon-only buttons need an accessible name and a familiar meaning. Use them only where space is short, such as moving items in a list.
 - Show common options first and put advanced ones behind a clear control.
 
 ## Accessibility

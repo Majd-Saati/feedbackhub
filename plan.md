@@ -89,6 +89,17 @@ Already done: repository, Angular and NestJS starter projects, and initial decis
     - [x] 6. Documentation and a full browser check
 
 24. Build the admin screens.
+
+    Built in 7 parts, with one commit each:
+
+    - [x] 1. Lucide icons across the app, with rules in the `ui-ux` skill
+    - [ ] 2. Admin area with its own navigation, and triage on the request page: status, pin, delete
+    - [ ] 3. Comment approval
+    - [ ] 4. Categories and statuses: add, edit, reorder, retire, restore, delete, default status
+    - [ ] 5. Invitations
+    - [ ] 6. Application settings
+    - [ ] 7. Documentation and a full browser check
+
 25. Review keyboard access, mobile layout, and loading, empty and error states.
 
 **Done when:** both journeys work in the browser.

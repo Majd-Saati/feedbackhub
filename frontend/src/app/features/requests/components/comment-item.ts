@@ -8,13 +8,16 @@ import {
   output,
   viewChild,
 } from '@angular/core';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideClock, lucidePencil, lucideTrash2 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { UserAvatar } from '../../../shared/ui/user-avatar/user-avatar';
 import { Comment } from '../data-access/request.models';
 
 @Component({
   selector: 'app-comment-item',
-  imports: [DatePipe, HlmButtonImports, UserAvatar],
+  imports: [DatePipe, HlmButtonImports, NgIcon, UserAvatar],
+  providers: [provideIcons({ lucideClock, lucidePencil, lucideTrash2 })],
   template: `
     <app-user-avatar [user]="comment().author" />
     <div class="min-w-0 flex-1 space-y-2">
@@ -30,7 +33,10 @@ import { Comment } from '../data-access/request.models';
         </p>
       </div>
       @if (!comment().isApproved) {
-        <p class="rounded-lg border border-dashed border-input px-3 py-2 text-xs">
+        <p
+          class="flex items-center gap-2 rounded-lg border border-dashed border-input px-3 py-2 text-xs"
+        >
+          <ng-icon aria-hidden="true" name="lucideClock" class="shrink-0" />
           Waiting for approval. Only the author and admins can see it.
         </p>
       }
@@ -38,9 +44,11 @@ import { Comment } from '../data-access/request.models';
       @if (isOwn()) {
         <div class="flex gap-2">
           <button #edit hlmBtn variant="outline" size="sm" type="button" (click)="edited.emit()">
+            <ng-icon aria-hidden="true" name="lucidePencil" />
             Edit
           </button>
           <button hlmBtn variant="outline" size="sm" type="button" (click)="removed.emit()">
+            <ng-icon aria-hidden="true" name="lucideTrash2" />
             Delete
           </button>
         </div>

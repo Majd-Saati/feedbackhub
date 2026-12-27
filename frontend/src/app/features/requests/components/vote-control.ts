@@ -1,10 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideThumbsUp } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 
 /** An old vote can still be withdrawn while voting is off. The API works the same way. */
 @Component({
   selector: 'app-vote-control',
-  imports: [HlmButtonImports],
+  imports: [HlmButtonImports, NgIcon],
+  providers: [provideIcons({ lucideThumbsUp })],
   template: `
     @if (isEnabled() || hasVoted()) {
       <button
@@ -13,6 +16,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
         [variant]="hasVoted() ? 'outline' : 'default'"
         (click)="toggled.emit()"
       >
+        <ng-icon aria-hidden="true" name="lucideThumbsUp" />
         {{ hasVoted() ? 'Withdraw vote' : 'Vote' }}
       </button>
     }

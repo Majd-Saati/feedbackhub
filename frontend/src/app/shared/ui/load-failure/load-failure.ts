@@ -1,10 +1,13 @@
 import { ChangeDetectionStrategy, Component, booleanAttribute, input, output } from '@angular/core';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideRotateCw } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 
 /** Shown in place of content that could not be loaded. */
 @Component({
   selector: 'app-load-failure',
-  imports: [HlmButtonImports],
+  imports: [HlmButtonImports, NgIcon],
+  providers: [provideIcons({ lucideRotateCw })],
   template: `
     <p role="alert">{{ message() }}</p>
     <!-- Not disabled while loading, because that would lose the keyboard focus. -->
@@ -15,6 +18,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
       [attr.aria-disabled]="isRetrying()"
       (click)="retry()"
     >
+      <ng-icon aria-hidden="true" name="lucideRotateCw" />
       {{ isRetrying() ? 'Trying again…' : 'Try again' }}
     </button>
   `,

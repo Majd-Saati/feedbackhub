@@ -1,8 +1,9 @@
 <a
-  class="inline-flex items-center text-sm font-medium text-primary underline-offset-4 hover:underline pointer-coarse:min-h-11"
+  class="inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline pointer-coarse:min-h-11"
   routerLink="/requests"
   [queryParams]="listParams"
 >
+  <ng-icon aria-hidden="true" name="lucideArrowLeft" class="rtl:-scale-x-100" />
   Back to requests
 </a>
 
@@ -43,8 +44,14 @@
     />
     @if (isOwn()) {
       <div class="flex flex-wrap gap-2 border-t pt-4">
-        <a hlmBtn variant="outline" [routerLink]="['/requests', request.id, 'edit']">Edit</a>
-        <button hlmBtn variant="outline" type="button" (click)="remove()">Delete</button>
+        <a hlmBtn variant="outline" [routerLink]="['/requests', request.id, 'edit']">
+          <ng-icon aria-hidden="true" name="lucidePencil" />
+          Edit
+        </a>
+        <button hlmBtn variant="outline" type="button" (click)="remove()">
+          <ng-icon aria-hidden="true" name="lucideTrash2" />
+          Delete
+        </button>
       </div>
     }
   </article>

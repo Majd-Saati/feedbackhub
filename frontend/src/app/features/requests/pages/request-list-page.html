@@ -1,6 +1,9 @@
 <div class="flex flex-wrap items-center justify-between gap-2">
   <h1 class="text-2xl font-semibold">Requests</h1>
-  <a hlmBtn routerLink="/requests/new">New request</a>
+  <a hlmBtn routerLink="/requests/new">
+    <ng-icon aria-hidden="true" name="lucidePlus" />
+    New request</a
+  >
 </div>
 
 <app-request-filters [query]="query()" [taxonomy]="taxonomy()" (changed)="applyFilters($event)" />
@@ -31,6 +34,7 @@
           [queryParams]="clearedParams()"
           (click)="focusSummary()"
         >
+          <ng-icon aria-hidden="true" name="lucideX" />
           Clear filters
         </a>
       }
@@ -73,6 +77,9 @@
     } @else if (isFiltered()) {
       <hlm-empty>
         <hlm-empty-header>
+          <hlm-empty-media variant="icon"
+            ><ng-icon aria-hidden="true" name="lucideSearchX"
+          /></hlm-empty-media>
           <h2 hlmEmptyTitle>No results</h2>
           <p hlmEmptyDescription>Try other words, or clear the filters.</p>
         </hlm-empty-header>
@@ -80,6 +87,9 @@
     } @else {
       <hlm-empty>
         <hlm-empty-header>
+          <hlm-empty-media variant="icon"
+            ><ng-icon aria-hidden="true" name="lucideMessagesSquare"
+          /></hlm-empty-media>
           <h2 hlmEmptyTitle>No requests yet</h2>
           <p hlmEmptyDescription>Send the first one to start the discussion.</p>
         </hlm-empty-header>

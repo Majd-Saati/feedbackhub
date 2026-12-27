@@ -9,6 +9,8 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideSlidersHorizontal } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { debounceTime, merge, map } from 'rxjs';
 import { RequestSort, Taxonomy, sortLabels } from '../../../core/startup/startup.models';
@@ -28,7 +30,8 @@ const SEARCH_DELAY_MS = 300;
 
 @Component({
   selector: 'app-request-filters',
-  imports: [HlmButtonImports, SelectField, TextField],
+  imports: [HlmButtonImports, NgIcon, SelectField, TextField],
+  providers: [provideIcons({ lucideSlidersHorizontal })],
   template: `
     <div class="flex gap-2">
       <app-text-field
@@ -46,6 +49,7 @@ const SEARCH_DELAY_MS = 300;
         [attr.aria-expanded]="isOpen()"
         (click)="isOpen.set(!isOpen())"
       >
+        <ng-icon aria-hidden="true" name="lucideSlidersHorizontal" />
         {{ activeCount() ? 'Filters (' + activeCount() + ')' : 'Filters' }}
       </button>
     </div>

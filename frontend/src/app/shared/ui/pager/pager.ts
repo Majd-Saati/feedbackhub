@@ -1,11 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideChevronLeft, lucideChevronRight } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 
 /** Links to the previous and next page. The page number lives in the address. */
 @Component({
   selector: 'app-pager',
-  imports: [HlmButtonImports, RouterLink],
+  imports: [HlmButtonImports, NgIcon, RouterLink],
+  providers: [provideIcons({ lucideChevronLeft, lucideChevronRight })],
   template: `
     @if (pageCount() > 1) {
       <nav class="flex items-center justify-between gap-2" aria-label="Pages">
@@ -19,6 +22,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
               [queryParams]="{ page: page() - 1 }"
               (click)="followed.emit()"
             >
+              <ng-icon aria-hidden="true" name="lucideChevronLeft" class="rtl:-scale-x-100" />
               Previous
             </a>
           }
@@ -35,6 +39,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
               (click)="followed.emit()"
             >
               Next
+              <ng-icon aria-hidden="true" name="lucideChevronRight" class="rtl:-scale-x-100" />
             </a>
           }
         </span>
