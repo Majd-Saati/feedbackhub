@@ -36,6 +36,9 @@ function showOneErrorAtATime(): ValdemortConfig {
           {{ label }} must be at most {{ error.requiredLength }} characters. It has
           {{ error.actualLength }}.
         </ng-template>
+        <ng-template valError="email">
+          Enter an email address such as name@example.com.
+        </ng-template>
         <ng-template valError="server" let-error="error">{{ error }}</ng-template>
         <ng-template valFallback let-label>{{ label }} is not valid.</ng-template>
       </val-errors>

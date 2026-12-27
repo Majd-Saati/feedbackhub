@@ -29,6 +29,12 @@ export const adminRoutes: Routes = [
         canDeactivate: [unsavedChangesGuard],
         loadComponent: loadTaxonomyPage,
       },
+      {
+        path: 'invitations',
+        title: 'Invitations',
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./pages/invitations-page').then((m) => m.InvitationsPage),
+      },
     ],
   },
 ];
