@@ -16,6 +16,7 @@ import {
   Category,
   Preferences,
   PreferenceChanges,
+  emailPreferences,
   requestSorts,
 } from '../../../core/startup/startup.models';
 import { StartupStore } from '../../../core/startup/startup.store';
@@ -78,10 +79,16 @@ import { themes } from '../../../core/theme/theme.service';
           />
         </div>
       </fieldset>
-      <app-checkbox-field
-        [label]="'profile.notifyOnComment' | i18nextEager"
-        [control]="form.controls.notifyOnComment"
-      />
+      <fieldset class="space-y-3">
+        <legend class="mb-3 font-medium">{{ 'emails.mine.title' | i18nextEager }}</legend>
+        @for (name of emailPreferences; track name) {
+          <app-checkbox-field
+            [label]="'emails.mine.' + name | i18nextEager"
+            [hint]="name === 'notifyOnVote' ? ('emails.voteHint' | i18nextEager) : undefined"
+            [control]="form.controls[name]"
+          />
+        }
+      </fieldset>
       <button hlmBtn type="submit" [attr.aria-disabled]="isSaving()">
         {{ (isSaving() ? 'common.saving' : 'profile.savePreferences') | i18nextEager }}
       </button>
@@ -104,7 +111,11 @@ export class PreferencesForm {
     defaultCategoryId: new FormControl<string | null>(null),
     defaultStatusId: new FormControl<string | null>(null),
     notifyOnComment: new FormControl(false, { nonNullable: true }),
+    notifyOnVote: new FormControl(false, { nonNullable: true }),
+    notifyOnStatusChange: new FormControl(false, { nonNullable: true }),
+    notifyOnAccountDeletion: new FormControl(false, { nonNullable: true }),
   });
+  protected readonly emailPreferences = emailPreferences;
   protected readonly isSaving = signal(false);
   protected readonly themes = computed(() =>
     this.language.options(themes, (theme) => `themes.${theme}`),
@@ -211,6 +222,9 @@ function toFormValue(preferences: Preferences) {
     defaultCategoryId: preferences.defaultCategoryId,
     defaultStatusId: preferences.defaultStatusId,
     notifyOnComment: preferences.notifyOnComment,
+    notifyOnVote: preferences.notifyOnVote,
+    notifyOnStatusChange: preferences.notifyOnStatusChange,
+    notifyOnAccountDeletion: preferences.notifyOnAccountDeletion,
   };
 }
 

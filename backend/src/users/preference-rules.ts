@@ -2,12 +2,21 @@ import type { UserPreferences } from '../generated/prisma/client';
 import { Language } from '../settings/setting-definitions';
 import type { SettingValue } from '../settings/setting-definitions';
 
+/** The emails that a user can switch off. */
+export const emailPreferences = [
+  'notifyOnComment',
+  'notifyOnVote',
+  'notifyOnStatusChange',
+  'notifyOnAccountDeletion',
+] as const;
+
+export type EmailPreference = (typeof emailPreferences)[number];
+
 /** Preferences that have an application-wide default. */
-export interface PreferenceDefaults {
+export interface PreferenceDefaults extends Record<EmailPreference, boolean> {
   theme: SettingValue<'preferences.theme'>;
   language: Language;
   defaultSort: SettingValue<'preferences.defaultSort'>;
-  notifyOnComment: boolean;
 }
 
 export type StoredPreferences = Omit<UserPreferences, 'userId' | 'updatedAt'>;
@@ -16,7 +25,7 @@ export const inheritablePreferences = [
   'theme',
   'language',
   'defaultSort',
-  'notifyOnComment',
+  ...emailPreferences,
 ] as const satisfies (keyof PreferenceDefaults)[];
 
 export type InheritablePreference = (typeof inheritablePreferences)[number];
@@ -46,6 +55,11 @@ export function resolvePreferences(
       : defaults.language,
     defaultSort: stored?.defaultSort ?? defaults.defaultSort,
     notifyOnComment: stored?.notifyOnComment ?? defaults.notifyOnComment,
+    notifyOnVote: stored?.notifyOnVote ?? defaults.notifyOnVote,
+    notifyOnStatusChange:
+      stored?.notifyOnStatusChange ?? defaults.notifyOnStatusChange,
+    notifyOnAccountDeletion:
+      stored?.notifyOnAccountDeletion ?? defaults.notifyOnAccountDeletion,
     defaultCategoryId: stored?.defaultCategoryId ?? null,
     defaultStatusId: stored?.defaultStatusId ?? null,
     mainColor: stored?.mainColor ?? null,

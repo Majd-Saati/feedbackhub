@@ -195,7 +195,7 @@ npm test -- --watch=false
 - Users can vote once for each request and withdraw the vote, unless an admin switches voting off.
 - Users can comment up to 10 times per minute, and edit or delete their own comments. With approval on, others see a comment only after an admin approves it.
 - Users can change their name, avatar and preferences, and delete their account.
-- The author of a request gets an email about new comments, in their language, unless they switch it off.
+- The author of a request gets emails about new comments, votes and status changes. A deleted account gets a last email. Each kind can be switched off, and is sent in the user's language.
 - The API can refuse simple bots and scripts by checking a header that browsers add. `BROWSERS_ONLY` in `.env` switches this for development with Node.js; in Docker and on Kubernetes it is on. [DECISIONS.md](DECISIONS.md#18-request-limits-and-scripts) explains its limits.
 - Every API route is listed in a permission test, which fails when a new route is added without deciding who may use it.
 - PostgreSQL, Keycloak and Mailpit start with one command, and the app can start with them.

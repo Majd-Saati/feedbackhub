@@ -27,6 +27,9 @@ describe('ProfilePage', () => {
       language: 'en',
       defaultSort: 'MOST_VOTED',
       notifyOnComment: true,
+      notifyOnVote: true,
+      notifyOnStatusChange: true,
+      notifyOnAccountDeletion: true,
       defaultCategoryId: 'category-2',
       defaultStatusId: null,
       mainColor: null,
@@ -141,6 +144,21 @@ describe('ProfilePage', () => {
     // Still in use, although it is retired. Other retired ones are not offered.
     expect(chosen('Category')).toBe('Office');
     expect(fieldOf('Category').textContent).not.toContain('Old');
+  });
+
+  it('switches off one kind of email', async () => {
+    fieldOf('Someone votes for my request').click();
+    await settle();
+    click('Save preferences');
+    const saved = server.expectOne(preferencesUrl);
+    expect(saved.request.body).toEqual({ notifyOnVote: false });
+    saved.flush({
+      ...data.preferences,
+      notifyOnVote: false,
+      customized: ['defaultSort', 'notifyOnVote'],
+    });
+    await settle();
+    expect(notifications.success).toHaveBeenCalledWith('Your preferences were saved.');
   });
 
   it('sends only the changed preferences', async () => {

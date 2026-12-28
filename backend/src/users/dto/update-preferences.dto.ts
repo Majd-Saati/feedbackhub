@@ -48,6 +48,21 @@ export class UpdatePreferencesDto {
   @IsOptional()
   notifyOnComment?: boolean | null;
 
+  @ApiPropertyOptional({ type: Boolean, nullable: true })
+  @IsBoolean({ message: 'Choose true or false.' })
+  @IsOptional()
+  notifyOnVote?: boolean | null;
+
+  @ApiPropertyOptional({ type: Boolean, nullable: true })
+  @IsBoolean({ message: 'Choose true or false.' })
+  @IsOptional()
+  notifyOnStatusChange?: boolean | null;
+
+  @ApiPropertyOptional({ type: Boolean, nullable: true })
+  @IsBoolean({ message: 'Choose true or false.' })
+  @IsOptional()
+  notifyOnAccountDeletion?: boolean | null;
+
   @ApiPropertyOptional({ type: String, nullable: true, example: '#2563eb' })
   @Matches(COLOR, { message: COLOR_MESSAGE })
   @IsOptional()

@@ -36,11 +36,32 @@ export class RequestsService {
   }
 
   /** For notifications. Returns null when the request was deleted. */
-  getAuthorAndTitle(id: string) {
-    return this.prisma.feedbackRequest.findUnique({
+  async getForEmail(id: string) {
+    const request = await this.prisma.feedbackRequest.findUnique({
       where: { id },
-      select: { authorId: true, title: true },
+      select: {
+        authorId: true,
+        title: true,
+        _count: { select: { votes: true } },
+      },
     });
+    if (!request) return null;
+    const { authorId, title, _count } = request;
+    return { authorId, title, voteCount: _count.votes };
+  }
+
+  /**
+   * True once per hour for each request, also when votes arrive together or at
+   * several servers. Otherwise voting and withdrawing again and again would
+   * fill an inbox. Written in SQL because Prisma would also mark the request
+   * as updated.
+   */
+  async claimVoteEmail(id: string): Promise<boolean> {
+    const claimed = await this.prisma.$executeRaw`
+      UPDATE feedback_requests SET vote_email_at = now()
+      WHERE id = ${id}::uuid
+        AND (vote_email_at IS NULL OR vote_email_at < now() - interval '1 hour')`;
+    return claimed > 0;
   }
 
   /** Returns the ID of the new request. */

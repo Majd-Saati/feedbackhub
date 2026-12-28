@@ -27,7 +27,7 @@ Where the brief left room, the project assumes:
 
 | Area | Today | Next step |
 |---|---|---|
-| Email notifications | Only the author of a request is told, and only about new comments. A failed email is logged, not sent again | A stored queue, and emails about status changes |
+| Email notifications | Only the author of a request is told, not the people who voted or commented. A failed email is logged, not sent again | A stored queue, and following a request |
 | Invitations | The email address is recorded, but the admin tells the person | Send the invitation by email |
 | Languages | The web app and emails are in English and Arabic. Keycloak's sign-in page, and the names of categories and statuses, have one language | Translate the sign-in page, and store a name for each language |
 | Live updates | Changes by other people appear after a reload | Push changes to open pages |

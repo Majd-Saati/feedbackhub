@@ -20,6 +20,9 @@ export interface Settings {
   'preferences.language': Preferences['language'];
   'preferences.defaultSort': Preferences['defaultSort'];
   'preferences.notifyOnComment': boolean;
+  'preferences.notifyOnVote': boolean;
+  'preferences.notifyOnStatusChange': boolean;
+  'preferences.notifyOnAccountDeletion': boolean;
 }
 
 @Injectable({ providedIn: 'root' })

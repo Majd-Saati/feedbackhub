@@ -353,8 +353,17 @@ Voting was chosen because switching it off has a visible effect. The API refuses
 
 ### Email
 
-- The author of a request gets an email when someone else's comment becomes visible to everyone.
-- `comments` announces the event and `notifications` listens, so neither the comment nor its author waits for the mail server.
+| Email | Sent to | When |
+|---|---|---|
+| New comment | The author of the request | Someone else's comment becomes visible to everyone |
+| New vote | The author of the request | Someone else votes, at most once per hour for each request |
+| New status | The author of the request | Someone else changes it to a different status |
+| Account deleted | The old address | After the account is gone |
+
+- **Choices:** each email has its own switch in the profile. Admins set the default for people who have not chosen, and all are on at first.
+- **Votes:** someone could vote and withdraw again and again to fill an inbox. The request stores when its author was last told, so the limit also holds with several copies of the API. The email shows the number of votes, but not who voted.
+- **Deleted account:** the address, language and choice are read before the deletion, because nothing personal is left after it. The email warns a user who did not delete the account. Someone who took over the account could switch it off first. I accept that, because deletion is the user's own choice and the switch was wanted.
+- `comments`, `requests` and `account` announce what happened and `notifications` listens, so nobody waits for the mail server.
 - A failed email is logged and not repeated. A stored queue would fix that, but is more than this scope needs.
 - An approved comment that is edited and approved again sends a second email.
 

@@ -20,6 +20,15 @@ export class EffectivePreferencesDto implements EffectivePreferences {
   @ApiProperty()
   notifyOnComment!: boolean;
 
+  @ApiProperty()
+  notifyOnVote!: boolean;
+
+  @ApiProperty()
+  notifyOnStatusChange!: boolean;
+
+  @ApiProperty()
+  notifyOnAccountDeletion!: boolean;
+
   @ApiProperty({ type: String, format: 'uuid', nullable: true })
   defaultCategoryId!: string | null;
 

@@ -40,6 +40,9 @@ export class PreferencesService {
           defaultCategoryId: true,
           defaultStatusId: true,
           notifyOnComment: true,
+          notifyOnVote: true,
+          notifyOnStatusChange: true,
+          notifyOnAccountDeletion: true,
           mainColor: true,
           secondaryColor: true,
         },
@@ -49,6 +52,9 @@ export class PreferencesService {
         'preferences.language',
         'preferences.defaultSort',
         'preferences.notifyOnComment',
+        'preferences.notifyOnVote',
+        'preferences.notifyOnStatusChange',
+        'preferences.notifyOnAccountDeletion',
       ]),
     ]);
     return resolvePreferences(stored, {
@@ -56,6 +62,9 @@ export class PreferencesService {
       language: defaults['preferences.language'],
       defaultSort: defaults['preferences.defaultSort'],
       notifyOnComment: defaults['preferences.notifyOnComment'],
+      notifyOnVote: defaults['preferences.notifyOnVote'],
+      notifyOnStatusChange: defaults['preferences.notifyOnStatusChange'],
+      notifyOnAccountDeletion: defaults['preferences.notifyOnAccountDeletion'],
     });
   }
 

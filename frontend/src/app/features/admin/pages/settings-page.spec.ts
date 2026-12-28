@@ -18,6 +18,9 @@ describe('SettingsPage', () => {
     'preferences.language': 'en',
     'preferences.defaultSort': 'NEWEST',
     'preferences.notifyOnComment': true,
+    'preferences.notifyOnVote': true,
+    'preferences.notifyOnStatusChange': true,
+    'preferences.notifyOnAccountDeletion': true,
   };
   let page: Awaited<ReturnType<typeof openAdmin>>;
 
@@ -53,6 +56,15 @@ describe('SettingsPage', () => {
     expect(page.notifications.success).toHaveBeenCalledWith('The settings were saved.');
     await TestBed.inject(Router).navigateByUrl('/admin/statuses');
     expect(page.confirm.ask).not.toHaveBeenCalled();
+  });
+
+  it('changes the default for one kind of email', async () => {
+    const label = [...page.query('app-settings-form')!.querySelectorAll('label')].find(
+      ({ textContent }) => textContent.includes('Someone votes for their request'),
+    )!;
+    label.click();
+    await page.settle();
+    expect(save().request.body).toEqual({ 'preferences.notifyOnVote': false });
   });
 
   it.each(['0', '101', '2.5'])('refuses a daily limit of %s', async (limit) => {

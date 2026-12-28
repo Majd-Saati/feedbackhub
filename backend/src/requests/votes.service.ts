@@ -6,12 +6,14 @@ import { PrismaService } from '../database/prisma.service';
 import type { Prisma } from '../generated/prisma/client';
 import { SettingsService } from '../settings/settings.service';
 import { VoteResultDto } from './dto/vote-result.dto';
+import { RequestEvents } from './request-events';
 
 @Injectable()
 export class VotesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly settings: SettingsService,
+    private readonly events: RequestEvents,
   ) {}
 
   /** Voting twice is not an error: the database keeps a single vote. */
@@ -24,10 +26,11 @@ export class VotesService {
       );
     }
     try {
-      await this.prisma.vote.createMany({
+      const { count } = await this.prisma.vote.createMany({
         data: { requestId, userId },
         skipDuplicates: true,
       });
+      if (count > 0) this.events.publishVote({ requestId, voterId: userId });
     } catch (error) {
       if (isForeignKeyViolation(error)) throw requestMissing();
       throw error;

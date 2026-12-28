@@ -1,7 +1,7 @@
 import { adminRole, createTestApp } from './support/test-app';
 import type { TestApp } from './support/test-app';
 
-describe('Comment emails', () => {
+describe('Emails', () => {
   let testApp: TestApp;
   let ownerEmail: string;
   let owner: string;
@@ -67,7 +67,7 @@ describe('Comment emails', () => {
       .send('patch', '/api/users/me/preferences', owner, changes)
       .expect(200);
 
-  it('tell the author of the request', async () => {
+  it('tell the author about a comment', async () => {
     await comment(commenter);
     await waitForEmails(1);
     const [email] = sent();
@@ -121,5 +121,108 @@ describe('Comment emails', () => {
     await waitForEmails(1);
     await comment(commenter);
     await waitForEmails(2);
+  });
+
+  describe('about votes', () => {
+    const vote = (as: string, method: 'put' | 'delete' = 'put') =>
+      testApp.send(method, `/api/requests/${requestId}/vote`, as).expect(200);
+
+    it('tell the author how many votes there are, not who voted', async () => {
+      await vote(commenter);
+      await waitForEmails(1);
+      const [email] = sent();
+      expect(email.to).toBe(ownerEmail);
+      expect(email.subject).toBe('New vote for "Export to CSV"');
+      expect(email.text).toContain('Votes now: 1');
+      expect(email.text).not.toContain('Commenter');
+    });
+
+    it('are sent once per hour, and leave the request unchanged', async () => {
+      const where = { id: requestId };
+      const find = () =>
+        testApp.prisma.feedbackRequest.findUniqueOrThrow({ where });
+      const { updatedAt } = await find();
+      await vote(commenter);
+      await waitForEmails(1);
+      await vote(commenter, 'delete');
+      await vote(commenter);
+      await pause(200);
+      expect(sent()).toHaveLength(1);
+      expect((await find()).updatedAt).toEqual(updatedAt);
+
+      const voteEmailAt = new Date(Date.now() - 61 * 60 * 1000);
+      await testApp.prisma.feedbackRequest.update({
+        where,
+        data: { voteEmailAt },
+      });
+      await vote(commenter, 'delete');
+      await vote(commenter);
+      await waitForEmails(2);
+    });
+
+    it('are not sent for your own vote, or when switched off', async () => {
+      await vote(owner);
+      await setPreferences({ notifyOnVote: false });
+      await vote(commenter);
+      await expectNoEmailBefore('Comments are still on');
+    });
+  });
+
+  describe('about the status', () => {
+    let admin: string;
+    let statusId: string;
+
+    beforeEach(async () => {
+      admin = await testApp.tokens.issue(testApp.newClaims(adminRole));
+      statusId = await testApp.addStatus('Planned');
+    });
+
+    const triage = (body: object) =>
+      testApp
+        .send('patch', `/api/admin/requests/${requestId}`, admin, body)
+        .expect(200);
+
+    it('tell the author once, and only when it changes', async () => {
+      await triage({ isPinned: true });
+      await triage({ statusId });
+      await triage({ statusId });
+      await waitForEmails(1);
+      await pause(200);
+      expect(sent()).toHaveLength(1);
+      expect(sent()[0].to).toBe(ownerEmail);
+      expect(sent()[0].subject).toBe('"Export to CSV" is now "Planned"');
+    });
+
+    it('stop when the receiver switches them off', async () => {
+      await setPreferences({ notifyOnStatusChange: false });
+      await triage({ statusId });
+      await expectNoEmailBefore('Comments are still on');
+    });
+  });
+
+  describe('about a deleted account', () => {
+    const removeAccount = () => testApp.send('delete', '/api/users/me', owner);
+
+    it('go to the old address, in the language of the user', async () => {
+      await setPreferences({ language: 'ar' });
+      await removeAccount().expect(204);
+      await waitForEmails(1);
+      expect(sent()[0].to).toBe(ownerEmail);
+      expect(sent()[0].subject).toContain('حُذف حسابك');
+    });
+
+    it('are not sent when switched off', async () => {
+      await setPreferences({ notifyOnAccountDeletion: false });
+      await removeAccount().expect(204);
+      await pause(200);
+      expect(sent()).toHaveLength(0);
+    });
+
+    it('are not sent when the account could not be deleted', async () => {
+      testApp.keycloakAccounts.remove.mockRejectedValueOnce(new Error('down'));
+      await removeAccount().expect(500);
+      await pause(200);
+      expect(sent()).toHaveLength(0);
+    });
   });
 });

@@ -20,18 +20,26 @@ export interface CurrentUser {
 export const requestSorts = ['NEWEST', 'MOST_VOTED', 'RECENTLY_UPDATED'] as const;
 export type RequestSort = (typeof requestSorts)[number];
 
-export interface Preferences {
+/** The emails that a user can switch off. */
+export const emailPreferences = [
+  'notifyOnComment',
+  'notifyOnVote',
+  'notifyOnStatusChange',
+  'notifyOnAccountDeletion',
+] as const;
+export type EmailPreference = (typeof emailPreferences)[number];
+
+export interface Preferences extends Record<EmailPreference, boolean> {
   theme: Theme;
   language: Language;
   defaultSort: RequestSort;
-  notifyOnComment: boolean;
   defaultCategoryId: string | null;
   defaultStatusId: string | null;
   /** Null means the default color. */
   mainColor: string | null;
   secondaryColor: string | null;
   /** Chosen by the user. The others follow the application default. */
-  customized: ('theme' | 'language' | 'defaultSort' | 'notifyOnComment')[];
+  customized: ('theme' | 'language' | 'defaultSort' | EmailPreference)[];
 }
 
 /** Null means "follow the application default", "no filter" or "the default color". */

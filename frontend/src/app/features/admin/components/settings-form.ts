@@ -14,7 +14,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { I18NextEagerPipe } from 'angular-i18next';
 import { submitForm } from '../../../core/errors/submit-form';
 import { NotificationService } from '../../../core/notifications/notification.service';
-import { requestSorts } from '../../../core/startup/startup.models';
+import { emailPreferences, requestSorts } from '../../../core/startup/startup.models';
 import { CheckboxField } from '../../../shared/forms/checkbox-field';
 import { NumberField, wholeNumber } from '../../../shared/forms/number-field';
 import { SelectField } from '../../../shared/forms/select-field';
@@ -109,10 +109,16 @@ const nonNullable = { nonNullable: true } as const;
             [control]="form.controls.preferences.controls.defaultSort"
           />
         </div>
-        <app-checkbox-field
-          [label]="'admin.settings.notifyOnComment' | i18nextEager"
-          [control]="form.controls.preferences.controls.notifyOnComment"
-        />
+        <fieldset class="space-y-3">
+          <legend class="mb-3 font-medium">{{ 'emails.others.title' | i18nextEager }}</legend>
+          @for (name of emailPreferences; track name) {
+            <app-checkbox-field
+              [label]="'emails.others.' + name | i18nextEager"
+              [hint]="name === 'notifyOnVote' ? ('emails.voteHint' | i18nextEager) : undefined"
+              [control]="form.controls.preferences.controls[name]"
+            />
+          }
+        </fieldset>
       </section>
       <button hlmBtn type="submit" [attr.aria-disabled]="isSaving()">
         {{ (isSaving() ? 'common.saving' : 'admin.settings.save') | i18nextEager }}
@@ -149,11 +155,15 @@ export class SettingsForm implements OnInit {
       language: new FormControl<string | null>(null),
       defaultSort: new FormControl<string | null>(null),
       notifyOnComment: new FormControl(false, nonNullable),
+      notifyOnVote: new FormControl(false, nonNullable),
+      notifyOnStatusChange: new FormControl(false, nonNullable),
+      notifyOnAccountDeletion: new FormControl(false, nonNullable),
     }),
   });
   protected readonly policy = toSignal(
     this.form.controls.registration.controls.policy.valueChanges.pipe(takeUntilDestroyed()),
   );
+  protected readonly emailPreferences = emailPreferences;
   protected readonly isSaving = signal(false);
   protected readonly maxSubmissions = MAX_DAILY_SUBMISSIONS;
   protected readonly policies = computed(() =>
@@ -220,6 +230,9 @@ export class SettingsForm implements OnInit {
         language: settings['preferences.language'],
         defaultSort: settings['preferences.defaultSort'],
         notifyOnComment: settings['preferences.notifyOnComment'],
+        notifyOnVote: settings['preferences.notifyOnVote'],
+        notifyOnStatusChange: settings['preferences.notifyOnStatusChange'],
+        notifyOnAccountDeletion: settings['preferences.notifyOnAccountDeletion'],
       },
     });
   }

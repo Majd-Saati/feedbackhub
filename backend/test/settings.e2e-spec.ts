@@ -17,6 +17,9 @@ const defaults = {
   'preferences.language': 'en',
   'preferences.defaultSort': 'NEWEST',
   'preferences.notifyOnComment': true,
+  'preferences.notifyOnVote': true,
+  'preferences.notifyOnStatusChange': true,
+  'preferences.notifyOnAccountDeletion': true,
 };
 
 describe('Application settings and invitations', () => {

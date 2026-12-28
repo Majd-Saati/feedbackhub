@@ -14,7 +14,8 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
-import { AdminOnly } from '../auth/auth.decorators';
+import { AdminOnly, CurrentUser } from '../auth/auth.decorators';
+import type { AuthenticatedUser } from '../auth/authenticated-user';
 import { ApiErrors } from '../common/errors/api-errors.decorator';
 import { TriageRequestDto } from './dto/triage-request.dto';
 import { TriagedRequestDto } from './dto/triaged-request.dto';
@@ -37,8 +38,9 @@ export class AdminRequestsController {
   triage(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() changes: TriageRequestDto,
+    @CurrentUser() admin: AuthenticatedUser,
   ): Promise<TriagedRequestDto> {
-    return this.triageService.triage(id, changes);
+    return this.triageService.triage(id, changes, admin.id);
   }
 
   @Delete(':id')

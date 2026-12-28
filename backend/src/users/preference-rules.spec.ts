@@ -7,6 +7,9 @@ const defaults: PreferenceDefaults = {
   language: Language.English,
   defaultSort: 'NEWEST',
   notifyOnComment: true,
+  notifyOnVote: true,
+  notifyOnStatusChange: true,
+  notifyOnAccountDeletion: true,
 };
 
 const nothingChosen: StoredPreferences = {
@@ -16,6 +19,9 @@ const nothingChosen: StoredPreferences = {
   defaultCategoryId: null,
   defaultStatusId: null,
   notifyOnComment: null,
+  notifyOnVote: null,
+  notifyOnStatusChange: null,
+  notifyOnAccountDeletion: null,
   mainColor: null,
   secondaryColor: null,
 };

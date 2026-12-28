@@ -74,6 +74,9 @@ export const settingDefinitions = {
     RequestSort.NEWEST,
   ),
   'preferences.notifyOnComment': toggle(true),
+  'preferences.notifyOnVote': toggle(true),
+  'preferences.notifyOnStatusChange': toggle(true),
+  'preferences.notifyOnAccountDeletion': toggle(true),
 };
 
 type Definitions = typeof settingDefinitions;

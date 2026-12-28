@@ -5,6 +5,7 @@ import { TaxonomyModule } from '../taxonomy/taxonomy.module';
 import { AdminRequestsController } from './admin-requests.controller';
 import { UsersModule } from '../users/users.module';
 import { OwnRequestsController } from './own-requests.controller';
+import { RequestEvents } from './request-events';
 import { RequestReaderService } from './request-reader.service';
 import { RequestsController } from './requests.controller';
 import { RequestsService } from './requests.service';
@@ -21,11 +22,12 @@ import { VotesService } from './votes.service';
     AdminRequestsController,
   ],
   providers: [
+    RequestEvents,
     RequestReaderService,
     RequestsService,
     TriageService,
     VotesService,
   ],
-  exports: [RequestsService, VotesService],
+  exports: [RequestEvents, RequestsService, VotesService],
 })
 export class RequestsModule {}

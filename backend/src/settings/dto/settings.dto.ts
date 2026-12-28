@@ -75,6 +75,18 @@ export class SettingsDto implements SettingValues<SettingKey> {
   @ApiProperty()
   @IsBoolean(ON_OR_OFF)
   'preferences.notifyOnComment'!: boolean;
+
+  @ApiProperty()
+  @IsBoolean(ON_OR_OFF)
+  'preferences.notifyOnVote'!: boolean;
+
+  @ApiProperty()
+  @IsBoolean(ON_OR_OFF)
+  'preferences.notifyOnStatusChange'!: boolean;
+
+  @ApiProperty()
+  @IsBoolean(ON_OR_OFF)
+  'preferences.notifyOnAccountDeletion'!: boolean;
 }
 
 /** Accepts "@Company.com " as company.com, which is how emails are compared. */
