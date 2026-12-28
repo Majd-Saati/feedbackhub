@@ -14,6 +14,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { I18NextEagerPipe } from 'angular-i18next';
 import { submitForm } from '../../../core/errors/submit-form';
 import { NotificationService } from '../../../core/notifications/notification.service';
 import { ColorField } from '../../../shared/forms/color-field';
@@ -32,6 +33,7 @@ const FIRST_COLOR = '#2563eb';
   imports: [
     ColorField,
     HlmButtonImports,
+    I18NextEagerPipe,
     NgIcon,
     ReactiveFormsModule,
     TextField,
@@ -52,7 +54,10 @@ const FIRST_COLOR = '#2563eb';
         [control]="form.controls.name"
       />
       @if (hasColor()) {
-        <app-color-field label="Color" [control]="form.controls.color" />
+        <app-color-field
+          [label]="'admin.taxonomy.color' | i18nextEager"
+          [control]="form.controls.color"
+        />
       }
       <div class="flex flex-col gap-2 sm:mt-5 sm:flex-row">
         <button
@@ -64,10 +69,12 @@ const FIRST_COLOR = '#2563eb';
           @if (!isEditing()) {
             <ng-icon aria-hidden="true" name="lucidePlus" />
           }
-          {{ isSaving() ? 'Saving…' : submitLabel() }}
+          {{ isSaving() ? ('common.saving' | i18nextEager) : submitLabel() }}
         </button>
         @if (isEditing()) {
-          <button hlmBtn variant="outline" type="button" (click)="cancelled.emit()">Cancel</button>
+          <button hlmBtn variant="outline" type="button" (click)="cancelled.emit()">
+            {{ 'common.cancel' | i18nextEager }}
+          </button>
         }
       </div>
     </form>

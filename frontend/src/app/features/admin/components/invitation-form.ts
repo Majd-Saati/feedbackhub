@@ -3,6 +3,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { I18NextEagerPipe } from 'angular-i18next';
 import { submitForm } from '../../../core/errors/submit-form';
 import { NotificationService } from '../../../core/notifications/notification.service';
 import { TextField } from '../../../shared/forms/text-field';
@@ -12,7 +13,15 @@ import { Invitation } from '../data-access/invitations.api';
 
 @Component({
   selector: 'app-invitation-form',
-  imports: [HlmButtonImports, NgIcon, ReactiveFormsModule, TextField, ValidSubmit, WarnUnsaved],
+  imports: [
+    HlmButtonImports,
+    I18NextEagerPipe,
+    NgIcon,
+    ReactiveFormsModule,
+    TextField,
+    ValidSubmit,
+    WarnUnsaved,
+  ],
   providers: [provideIcons({ lucidePlus })],
   template: `
     <form
@@ -23,13 +32,13 @@ import { Invitation } from '../data-access/invitations.api';
     >
       <app-text-field
         class="sm:min-w-48 sm:flex-1"
-        label="Email"
+        [label]="'admin.invitations.email' | i18nextEager"
         type="email"
         [control]="form.controls.email"
       />
       <button hlmBtn type="submit" class="sm:mt-5" [attr.aria-disabled]="isSaving()">
         <ng-icon aria-hidden="true" name="lucidePlus" />
-        {{ isSaving() ? 'Saving…' : 'Add invitation' }}
+        {{ (isSaving() ? 'common.saving' : 'admin.invitations.add') | i18nextEager }}
       </button>
     </form>
   `,

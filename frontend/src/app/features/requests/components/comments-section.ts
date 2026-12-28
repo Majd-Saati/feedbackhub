@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { I18NextEagerPipe } from 'angular-i18next';
 import { NotificationService } from '../../../core/notifications/notification.service';
 import { StartupStore } from '../../../core/startup/startup.store';
 import { ConfirmService } from '../../../shared/ui/confirm/confirm.service';
@@ -23,10 +24,18 @@ import { CommentsStore } from '../data-access/comments.store';
 import { Comment } from '../data-access/request.models';
 import { CommentForm } from './comment-form';
 import { CommentItem } from './comment-item';
+import { LanguageService } from '../../../core/language/language.service';
 
 @Component({
   selector: 'app-comments-section',
-  imports: [CommentForm, CommentItem, HlmButtonImports, HlmSkeletonImports, LoadFailure],
+  imports: [
+    CommentForm,
+    CommentItem,
+    HlmButtonImports,
+    HlmSkeletonImports,
+    I18NextEagerPipe,
+    LoadFailure,
+  ],
   providers: [CommentsStore],
   templateUrl: './comments-section.html',
   host: { class: 'block space-y-4 border-t pt-6' },
@@ -35,6 +44,7 @@ import { CommentItem } from './comment-item';
 export class CommentsSection {
   private readonly confirm = inject(ConfirmService);
   private readonly notifications = inject(NotificationService);
+  private readonly language = inject(LanguageService);
   private readonly injector = inject(Injector);
   private readonly startup = inject(StartupStore);
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
@@ -50,7 +60,7 @@ export class CommentsSection {
   protected readonly approvalHint = computed(() => {
     const { settings, user } = this.startup.loaded();
     return settings.commentsRequireApproval && !user.isAdmin
-      ? 'An admin approves it before others can see it.'
+      ? this.language.t('comments.approvalHint')
       : undefined;
   });
   protected readonly add = (body: string) => this.store.add(body);
@@ -75,7 +85,7 @@ export class CommentsSection {
 
   protected announceSaved({ isApproved }: Comment): void {
     this.notifications.success(
-      isApproved ? 'Your comment was saved.' : 'Your comment is waiting for approval.',
+      this.language.t(isApproved ? 'comments.saved' : 'comments.savedPending'),
     );
   }
 
@@ -94,9 +104,9 @@ export class CommentsSection {
   protected async remove({ id, author }: Comment): Promise<void> {
     const isOwn = author.id === this.user().id;
     const isConfirmed = await this.confirm.ask({
-      title: 'Delete this comment?',
-      description: 'This cannot be undone.',
-      confirmLabel: 'Delete comment',
+      title: this.language.t('comments.deleteTitle'),
+      description: this.language.t('common.cannotBeUndone'),
+      confirmLabel: this.language.t('comments.deleteConfirm'),
     });
     if (!isConfirmed) return;
     try {
@@ -105,7 +115,7 @@ export class CommentsSection {
       // The interceptor explains the error.
       return;
     }
-    this.notifications.success(isOwn ? 'Your comment was deleted.' : 'The comment was deleted.');
+    this.notifications.success(this.language.t(isOwn ? 'comments.ownDeleted' : 'comments.deleted'));
     this.heading().nativeElement.focus();
   }
 }

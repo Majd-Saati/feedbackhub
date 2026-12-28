@@ -1,15 +1,16 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck, lucideTrash2 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { I18NextEagerPipe } from 'angular-i18next';
 import { UserAvatar } from '../../../shared/ui/user-avatar/user-avatar';
 import { PendingComment } from '../data-access/moderation.api';
+import { LocalDatePipe } from '../../../core/language/local-date.pipe';
 
 @Component({
   selector: 'app-pending-comment-item',
-  imports: [DatePipe, HlmButtonImports, NgIcon, RouterLink, UserAvatar],
+  imports: [HlmButtonImports, I18NextEagerPipe, LocalDatePipe, NgIcon, RouterLink, UserAvatar],
   providers: [provideIcons({ lucideCheck, lucideTrash2 })],
   template: `
     <div class="flex items-center gap-3">
@@ -18,9 +19,9 @@ import { PendingComment } from '../data-access/moderation.api';
         <p class="font-medium wrap-anywhere">{{ comment().author.displayName }}</p>
         <p class="text-xs text-muted-foreground wrap-anywhere">
           <time [attr.datetime]="comment().createdAt">{{
-            comment().createdAt | date: 'MMM d, y, h:mm a'
+            comment().createdAt | localDate: 'dayAndTime'
           }}</time>
-          on
+          {{ 'admin.pending.on' | i18nextEager }}
           <a
             class="font-medium text-primary underline-offset-4 hover:underline"
             [routerLink]="['/requests', comment().request.id]"
@@ -29,7 +30,7 @@ import { PendingComment } from '../data-access/moderation.api';
         </p>
       </div>
     </div>
-    <p class="wrap-anywhere whitespace-pre-wrap">{{ comment().body }}</p>
+    <p class="wrap-anywhere whitespace-pre-wrap" dir="auto">{{ comment().body }}</p>
     <div class="flex flex-wrap gap-2">
       <button
         hlmBtn
@@ -39,7 +40,7 @@ import { PendingComment } from '../data-access/moderation.api';
         (click)="approved.emit()"
       >
         <ng-icon aria-hidden="true" name="lucideCheck" />
-        Approve
+        {{ 'admin.pending.approve' | i18nextEager }}
       </button>
       <button
         hlmBtn
@@ -50,7 +51,7 @@ import { PendingComment } from '../data-access/moderation.api';
         (click)="removed.emit()"
       >
         <ng-icon aria-hidden="true" name="lucideTrash2" />
-        Delete
+        {{ 'common.delete' | i18nextEager }}
       </button>
     </div>
   `,

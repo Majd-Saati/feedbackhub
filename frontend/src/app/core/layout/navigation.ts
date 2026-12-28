@@ -2,27 +2,29 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideMessagesSquare, lucideShieldCheck, lucideUser } from '@ng-icons/lucide';
+import { I18NextEagerPipe } from 'angular-i18next';
+import { TranslationKey } from '../language/translations/en';
 
 interface NavigationLink {
   path: string;
-  label: string;
+  label: TranslationKey;
   icon: string;
   adminOnly?: boolean;
 }
 
 const links: NavigationLink[] = [
-  { path: '/requests', label: 'Requests', icon: 'lucideMessagesSquare' },
-  { path: '/profile', label: 'Profile', icon: 'lucideUser' },
-  { path: '/admin', label: 'Admin', icon: 'lucideShieldCheck', adminOnly: true },
+  { path: '/requests', label: 'layout.requests', icon: 'lucideMessagesSquare' },
+  { path: '/profile', label: 'layout.profile', icon: 'lucideUser' },
+  { path: '/admin', label: 'layout.admin', icon: 'lucideShieldCheck', adminOnly: true },
 ];
 
 /** The main links, used by both the sidebar and the mobile menu. */
 @Component({
   selector: 'app-navigation',
-  imports: [NgIcon, RouterLink, RouterLinkActive],
+  imports: [I18NextEagerPipe, NgIcon, RouterLink, RouterLinkActive],
   providers: [provideIcons({ lucideMessagesSquare, lucideShieldCheck, lucideUser })],
   template: `
-    <nav aria-label="Main">
+    <nav [attr.aria-label]="'layout.mainNavigation' | i18nextEager">
       <ul class="space-y-1">
         @for (link of visibleLinks(); track link.path) {
           <li>
@@ -34,7 +36,7 @@ const links: NavigationLink[] = [
               (click)="followed.emit()"
             >
               <ng-icon aria-hidden="true" [name]="link.icon" />
-              {{ link.label }}
+              {{ link.label | i18nextEager }}
             </a>
           </li>
         }

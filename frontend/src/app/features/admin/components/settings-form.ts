@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   OnInit,
+  computed,
   inject,
   input,
   output,
@@ -10,25 +11,24 @@ import {
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { I18NextEagerPipe } from 'angular-i18next';
 import { submitForm } from '../../../core/errors/submit-form';
 import { NotificationService } from '../../../core/notifications/notification.service';
-import { languageLabels, sortLabels, themeLabels } from '../../../core/startup/startup.models';
+import { requestSorts } from '../../../core/startup/startup.models';
 import { CheckboxField } from '../../../shared/forms/checkbox-field';
 import { NumberField, wholeNumber } from '../../../shared/forms/number-field';
-import { SelectField, toOptions } from '../../../shared/forms/select-field';
+import { SelectField } from '../../../shared/forms/select-field';
 import { TextareaField } from '../../../shared/forms/textarea-field';
 import { ValidSubmit } from '../../../shared/forms/valid-submit';
 import { WarnUnsaved } from '../../../shared/forms/warn-unsaved';
 import { RegistrationPolicy, Settings } from '../data-access/settings.api';
+import { LanguageService, languages } from '../../../core/language/language.service';
+import { themes } from '../../../core/theme/theme.service';
 
 // The same limit as the API.
 const MAX_DAILY_SUBMISSIONS = 100;
 
-const policyLabels: Record<RegistrationPolicy, string> = {
-  OPEN: 'Everyone',
-  INVITE_ONLY: 'Only invited people',
-  RESTRICTED_DOMAINS: 'Invited people and chosen email domains',
-};
+const policies: RegistrationPolicy[] = ['OPEN', 'INVITE_ONLY', 'RESTRICTED_DOMAINS'];
 
 const nonNullable = { nonNullable: true } as const;
 
@@ -37,6 +37,7 @@ const nonNullable = { nonNullable: true } as const;
   imports: [
     CheckboxField,
     HlmButtonImports,
+    I18NextEagerPipe,
     NumberField,
     ReactiveFormsModule,
     SelectField,
@@ -47,66 +48,74 @@ const nonNullable = { nonNullable: true } as const;
   template: `
     <form class="space-y-6" appWarnUnsaved [formGroup]="form" (appValidSubmit)="submit()">
       <section class="space-y-4" aria-labelledby="registration-heading">
-        <h2 id="registration-heading" class="text-lg font-semibold">Registration</h2>
+        <h2 id="registration-heading" class="text-lg font-semibold">
+          {{ 'admin.settings.registration' | i18nextEager }}
+        </h2>
         <app-select-field
-          label="Who can join"
-          hint="People who already have an account keep it."
-          [options]="policies"
+          [label]="'admin.settings.policy' | i18nextEager"
+          [hint]="'admin.settings.policyHint' | i18nextEager"
+          [options]="policies()"
           [control]="form.controls.registration.controls.policy"
         />
         @if (policy() === 'RESTRICTED_DOMAINS') {
           <app-textarea-field
-            label="Allowed email domains"
-            hint="One per line, such as company.com."
+            [label]="'admin.settings.allowedDomains' | i18nextEager"
+            [hint]="'admin.settings.allowedDomainsHint' | i18nextEager"
             [control]="form.controls.registration.controls.allowedDomains"
           />
         }
       </section>
       <section class="space-y-4 border-t pt-6" aria-labelledby="participation-heading">
-        <h2 id="participation-heading" class="text-lg font-semibold">Requests and comments</h2>
+        <h2 id="participation-heading" class="text-lg font-semibold">
+          {{ 'admin.settings.participation' | i18nextEager }}
+        </h2>
         <app-number-field
-          label="Requests per person within 24 hours"
+          [label]="'admin.settings.dailyLimit' | i18nextEager"
           [min]="1"
           [max]="maxSubmissions"
           [control]="form.controls.submissions.controls.dailyLimit"
         />
         <app-checkbox-field
-          label="People can vote"
-          hint="Existing votes stay when this is off."
+          [label]="'admin.settings.voting' | i18nextEager"
+          [hint]="'admin.settings.votingHint' | i18nextEager"
           [control]="form.controls.features.controls.voting"
         />
         <app-checkbox-field
-          label="An admin approves comments before others see them"
+          [label]="'admin.settings.requireApproval' | i18nextEager"
           [control]="form.controls.comments.controls.requireApproval"
         />
       </section>
       <section class="space-y-4 border-t pt-6" aria-labelledby="defaults-heading">
-        <h2 id="defaults-heading" class="text-lg font-semibold">Default preferences</h2>
-        <p class="text-sm text-muted-foreground">For people who have not chosen their own.</p>
+        <h2 id="defaults-heading" class="text-lg font-semibold">
+          {{ 'admin.settings.defaults' | i18nextEager }}
+        </h2>
+        <p class="text-sm text-muted-foreground">
+          {{ 'admin.settings.defaultsHint' | i18nextEager }}
+        </p>
         <div class="grid gap-4 sm:grid-cols-3">
           <app-select-field
-            label="Theme"
-            [options]="themes"
+            [label]="'layout.theme' | i18nextEager"
+            [options]="themes()"
             [control]="form.controls.preferences.controls.theme"
           />
           <app-select-field
-            label="Email language"
-            [options]="languages"
+            [label]="'layout.language' | i18nextEager"
+            [options]="languages()"
             [control]="form.controls.preferences.controls.language"
           />
           <app-select-field
-            label="Sort by"
-            [options]="sorts"
+            [label]="'requests.sortBy' | i18nextEager"
+            [options]="sorts()"
             [control]="form.controls.preferences.controls.defaultSort"
           />
         </div>
         <app-checkbox-field
-          label="Email people about new comments on their requests"
+          [label]="'admin.settings.notifyOnComment' | i18nextEager"
           [control]="form.controls.preferences.controls.notifyOnComment"
         />
       </section>
       <button hlmBtn type="submit" [attr.aria-disabled]="isSaving()">
-        {{ isSaving() ? 'Saving…' : 'Save settings' }}
+        {{ (isSaving() ? 'common.saving' : 'admin.settings.save') | i18nextEager }}
       </button>
     </form>
   `,
@@ -114,6 +123,7 @@ const nonNullable = { nonNullable: true } as const;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SettingsForm implements OnInit {
+  private readonly language = inject(LanguageService);
   private readonly notifications = inject(NotificationService);
 
   readonly settings = input.required<Settings>();
@@ -146,10 +156,18 @@ export class SettingsForm implements OnInit {
   );
   protected readonly isSaving = signal(false);
   protected readonly maxSubmissions = MAX_DAILY_SUBMISSIONS;
-  protected readonly policies = toOptions(policyLabels);
-  protected readonly themes = toOptions(themeLabels);
-  protected readonly languages = toOptions(languageLabels);
-  protected readonly sorts = toOptions(sortLabels);
+  protected readonly policies = computed(() =>
+    this.language.options(policies, (policy) => `admin.policies.${policy}`),
+  );
+  protected readonly themes = computed(() =>
+    this.language.options(themes, (theme) => `themes.${theme}`),
+  );
+  protected readonly languages = computed(() =>
+    this.language.options(languages, (language) => `languages.${language}`),
+  );
+  protected readonly sorts = computed(() =>
+    this.language.options(requestSorts, (sort) => `sorts.${sort}`),
+  );
 
   ngOnInit(): void {
     this.show(this.settings());

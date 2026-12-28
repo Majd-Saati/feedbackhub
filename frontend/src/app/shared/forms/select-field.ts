@@ -12,10 +12,6 @@ export interface SelectOption {
   label: string;
 }
 
-export function toOptions(labels: Record<string, string>): SelectOption[] {
-  return Object.entries(labels).map(([value, label]) => ({ value, label }));
-}
-
 @Component({
   selector: 'app-select-field',
   imports: [FieldLabel, FieldMessages, HlmInputImports, NgIcon, ReactiveFormsModule],

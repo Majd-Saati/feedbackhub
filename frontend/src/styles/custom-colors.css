@@ -1,0 +1,30 @@
+/*
+ * Shades of the colors that a user chose (see color.service.ts). Only the lightness and strength
+ * are limited, so text stays readable with every choice: at least 4.5:1, in both themes.
+ * A browser without relative colors keeps the default ones.
+ */
+@supports (color: oklch(from red l c h)) {
+  :root[data-main-color] {
+    --primary: oklch(from var(--chosen-main) min(l, 0.47) c h);
+    --primary-hover: oklch(from var(--chosen-main) calc(min(l, 0.47) - 0.08) c h);
+    --primary-soft: oklch(from var(--chosen-main) 0.95 min(c, 0.03) h);
+  }
+
+  .dark[data-main-color] {
+    --primary: oklch(from var(--chosen-main) max(l, 0.78) min(c, 0.12) h);
+    --primary-hover: oklch(from var(--chosen-main) calc(max(l, 0.78) + 0.07) min(c, 0.1) h);
+    --primary-soft: oklch(from var(--chosen-main) 0.32 min(c, 0.05) h);
+    --primary-foreground: oklch(from var(--chosen-main) 0.22 min(c, 0.04) h);
+  }
+
+  :root[data-secondary-color] {
+    --secondary: oklch(from var(--chosen-secondary) 0.94 min(c, 0.04) h);
+    --secondary-foreground: oklch(from var(--chosen-secondary) min(l, 0.42) c h);
+    --accent: var(--secondary);
+  }
+
+  .dark[data-secondary-color] {
+    --secondary: oklch(from var(--chosen-secondary) 0.32 min(c, 0.05) h);
+    --secondary-foreground: oklch(from var(--chosen-secondary) max(l, 0.84) min(c, 0.1) h);
+  }
+}

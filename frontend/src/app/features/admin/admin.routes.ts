@@ -11,33 +11,33 @@ export const adminRoutes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'comments' },
       {
         path: 'comments',
-        title: 'Comments waiting for approval',
+        title: 'admin.pending.title',
         loadComponent: () =>
           import('./pages/pending-comments-page').then((m) => m.PendingCommentsPage),
       },
       {
         path: 'categories',
-        title: 'Categories',
+        title: 'admin.categories.title',
         data: { kind: 'categories' },
         canDeactivate: [unsavedChangesGuard],
         loadComponent: loadTaxonomyPage,
       },
       {
         path: 'statuses',
-        title: 'Statuses',
+        title: 'admin.statuses.title',
         data: { kind: 'statuses' },
         canDeactivate: [unsavedChangesGuard],
         loadComponent: loadTaxonomyPage,
       },
       {
         path: 'invitations',
-        title: 'Invitations',
+        title: 'admin.invitations.title',
         canDeactivate: [unsavedChangesGuard],
         loadComponent: () => import('./pages/invitations-page').then((m) => m.InvitationsPage),
       },
       {
         path: 'settings',
-        title: 'Settings',
+        title: 'admin.settings.title',
         canDeactivate: [unsavedChangesGuard],
         loadComponent: () => import('./pages/settings-page').then((m) => m.SettingsPage),
       },

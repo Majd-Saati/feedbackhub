@@ -6,7 +6,7 @@ export const requestRoutes: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    title: 'Requests',
+    title: 'requests.title',
     canActivate: [listDefaultsGuard],
     canDeactivate: [unsavedChangesGuard],
     // The menu link leads to the same page, only without its choices.
@@ -18,7 +18,7 @@ export const requestRoutes: Routes = [
   { path: ':id/edit', redirectTo: ':id' },
   {
     path: ':id',
-    title: 'Request',
+    title: 'requests.pageTitle',
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () => import('./pages/request-page').then((m) => m.RequestPage),
   },

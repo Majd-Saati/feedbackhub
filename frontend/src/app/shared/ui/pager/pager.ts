@@ -4,22 +4,23 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronDown, lucideChevronLeft, lucideChevronRight } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
+import { I18NextEagerPipe } from 'angular-i18next';
 import { DEFAULT_PAGE_SIZE, PAGE_SIZES } from './page-sizes';
 
 /** Moves through a list and sets how much one page shows. Both live in the address. */
 @Component({
   selector: 'app-pager',
-  imports: [HlmButtonImports, HlmInputImports, NgIcon, RouterLink],
+  imports: [HlmButtonImports, HlmInputImports, I18NextEagerPipe, NgIcon, RouterLink],
   providers: [provideIcons({ lucideChevronDown, lucideChevronLeft, lucideChevronRight })],
   template: `
     @if (total() > smallestSize) {
       <nav
         class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t pt-4 text-sm"
-        aria-label="Pages"
+        [attr.aria-label]="'pager.label' | i18nextEager"
       >
         <div class="flex items-center gap-3">
           <label class="flex items-center gap-2">
-            Per page
+            {{ 'pager.perPage' | i18nextEager }}
             <span class="relative">
               <select
                 hlmInput
@@ -37,7 +38,7 @@ import { DEFAULT_PAGE_SIZE, PAGE_SIZES } from './page-sizes';
               />
             </span>
           </label>
-          <span class="text-muted-foreground">{{ range() }}</span>
+          <span class="text-muted-foreground">{{ 'pager.range' | i18nextEager: range() }}</span>
         </div>
         @if (pageCount() > 1) {
           <div class="flex items-center gap-2">
@@ -46,7 +47,7 @@ import { DEFAULT_PAGE_SIZE, PAGE_SIZES } from './page-sizes';
                 hlmBtn
                 variant="outline"
                 size="icon"
-                aria-label="Previous page"
+                [attr.aria-label]="'pager.previous' | i18nextEager"
                 routerLink="."
                 queryParamsHandling="merge"
                 [queryParams]="paramsOf(page() - 1)"
@@ -61,13 +62,13 @@ import { DEFAULT_PAGE_SIZE, PAGE_SIZES } from './page-sizes';
                 size="icon"
                 type="button"
                 disabled
-                aria-label="Previous page"
+                [attr.aria-label]="'pager.previous' | i18nextEager"
               >
                 <ng-icon aria-hidden="true" name="lucideChevronLeft" class="rtl:-scale-x-100" />
               </button>
             }
             <label class="flex items-center gap-2">
-              Page
+              {{ 'pager.page' | i18nextEager }}
               <span class="relative">
                 <select
                   hlmInput
@@ -84,14 +85,14 @@ import { DEFAULT_PAGE_SIZE, PAGE_SIZES } from './page-sizes';
                   name="lucideChevronDown"
                 />
               </span>
-              of {{ pageCount() }}
+              {{ 'pager.ofPages' | i18nextEager: { count: pageCount() } }}
             </label>
             @if (page() < pageCount()) {
               <a
                 hlmBtn
                 variant="outline"
                 size="icon"
-                aria-label="Next page"
+                [attr.aria-label]="'pager.next' | i18nextEager"
                 routerLink="."
                 queryParamsHandling="merge"
                 [queryParams]="paramsOf(page() + 1)"
@@ -106,7 +107,7 @@ import { DEFAULT_PAGE_SIZE, PAGE_SIZES } from './page-sizes';
                 size="icon"
                 type="button"
                 disabled
-                aria-label="Next page"
+                [attr.aria-label]="'pager.next' | i18nextEager"
               >
                 <ng-icon aria-hidden="true" name="lucideChevronRight" class="rtl:-scale-x-100" />
               </button>
@@ -140,7 +141,7 @@ export class Pager {
   protected readonly range = computed(() => {
     const first = (this.page() - 1) * this.pageSize() + 1;
     const last = Math.min(this.page() * this.pageSize(), this.total());
-    return `${first}–${last} of ${this.total()}`;
+    return { first, last, total: this.total() };
   });
 
   /** The focus stays on the list of choices, so the arrow keys can go on. */

@@ -6,29 +6,33 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { I18NextEagerPipe } from 'angular-i18next';
+import { concatMap, filter, map, merge } from 'rxjs';
 import { NotificationService } from '../../../core/notifications/notification.service';
 import {
   Category,
   Preferences,
   PreferenceChanges,
-  languageLabels,
-  sortLabels,
-  themeLabels,
+  requestSorts,
 } from '../../../core/startup/startup.models';
 import { StartupStore } from '../../../core/startup/startup.store';
 import { CheckboxField } from '../../../shared/forms/checkbox-field';
-import { SelectField, SelectOption, toOptions } from '../../../shared/forms/select-field';
+import { SelectField, SelectOption } from '../../../shared/forms/select-field';
 import { submitForm } from '../../../core/errors/submit-form';
 import { ValidSubmit } from '../../../shared/forms/valid-submit';
 import { WarnUnsaved } from '../../../shared/forms/warn-unsaved';
+import { LanguageService, languages } from '../../../core/language/language.service';
+import { themes } from '../../../core/theme/theme.service';
 
 @Component({
   selector: 'app-preferences-form',
   imports: [
     CheckboxField,
     HlmButtonImports,
+    I18NextEagerPipe,
     ReactiveFormsModule,
     SelectField,
     ValidSubmit,
@@ -38,47 +42,48 @@ import { WarnUnsaved } from '../../../shared/forms/warn-unsaved';
     <form class="space-y-4" appWarnUnsaved [formGroup]="form" (appValidSubmit)="submit()">
       <div class="grid gap-4 sm:grid-cols-2">
         <app-select-field
-          label="Theme"
+          [label]="'layout.theme' | i18nextEager"
           [emptyLabel]="defaultLabels().theme"
-          [options]="themes"
+          [options]="themes()"
           [control]="form.controls.theme"
         />
         <app-select-field
-          label="Email language"
+          [label]="'profile.language' | i18nextEager"
+          [hint]="'profile.languageHint' | i18nextEager"
           [emptyLabel]="defaultLabels().language"
-          [options]="languages"
+          [options]="languages()"
           [control]="form.controls.language"
         />
       </div>
       <fieldset class="space-y-4">
-        <legend class="font-medium">When you open the request list</legend>
+        <legend class="font-medium">{{ 'profile.listDefaults' | i18nextEager }}</legend>
         <div class="grid gap-4 sm:grid-cols-3">
           <app-select-field
-            label="Category"
-            emptyLabel="All categories"
+            [label]="'requests.category' | i18nextEager"
+            [emptyLabel]="'requests.allCategories' | i18nextEager"
             [options]="categories()"
             [control]="form.controls.defaultCategoryId"
           />
           <app-select-field
-            label="Status"
-            emptyLabel="All statuses"
+            [label]="'requests.status' | i18nextEager"
+            [emptyLabel]="'requests.allStatuses' | i18nextEager"
             [options]="statuses()"
             [control]="form.controls.defaultStatusId"
           />
           <app-select-field
-            label="Sort by"
+            [label]="'requests.sortBy' | i18nextEager"
             [emptyLabel]="defaultLabels().defaultSort"
-            [options]="sorts"
+            [options]="sorts()"
             [control]="form.controls.defaultSort"
           />
         </div>
       </fieldset>
       <app-checkbox-field
-        label="Email me about new comments on my requests"
+        [label]="'profile.notifyOnComment' | i18nextEager"
         [control]="form.controls.notifyOnComment"
       />
       <button hlmBtn type="submit" [attr.aria-disabled]="isSaving()">
-        {{ isSaving() ? 'Saving…' : 'Save preferences' }}
+        {{ (isSaving() ? 'common.saving' : 'profile.savePreferences') | i18nextEager }}
       </button>
     </form>
   `,
@@ -87,6 +92,7 @@ import { WarnUnsaved } from '../../../shared/forms/warn-unsaved';
 })
 export class PreferencesForm {
   private readonly startup = inject(StartupStore);
+  private readonly language = inject(LanguageService);
   private readonly notifications = inject(NotificationService);
   private readonly preferences = computed(() => this.startup.loaded().preferences);
 
@@ -100,9 +106,15 @@ export class PreferencesForm {
     notifyOnComment: new FormControl(false, { nonNullable: true }),
   });
   protected readonly isSaving = signal(false);
-  protected readonly themes = toOptions(themeLabels);
-  protected readonly languages = toOptions(languageLabels);
-  protected readonly sorts = toOptions(sortLabels);
+  protected readonly themes = computed(() =>
+    this.language.options(themes, (theme) => `themes.${theme}`),
+  );
+  protected readonly languages = computed(() =>
+    this.language.options(languages, (language) => `languages.${language}`),
+  );
+  protected readonly sorts = computed(() =>
+    this.language.options(requestSorts, (sort) => `sorts.${sort}`),
+  );
   protected readonly categories = computed(() =>
     toChoices(this.startup.loaded().taxonomy.categories, this.preferences().defaultCategoryId),
   );
@@ -113,11 +125,13 @@ export class PreferencesForm {
     const { customized, theme, language, defaultSort } = this.preferences();
     // The API sends one value, so the default is known only while the user follows it.
     const label = (name: Preferences['customized'][number], value: string) =>
-      customized.includes(name) ? 'Default' : `Default (${value})`;
+      customized.includes(name)
+        ? this.language.t('profile.default')
+        : this.language.t('profile.defaultValue', { value });
     return {
-      theme: label('theme', themeLabels[theme]),
-      language: label('language', languageLabels[language]),
-      defaultSort: label('defaultSort', sortLabels[defaultSort]),
+      theme: label('theme', this.language.t(`themes.${theme}`)),
+      language: label('language', this.language.t(`languages.${language}`)),
+      defaultSort: label('defaultSort', this.language.t(`sorts.${defaultSort}`)),
     };
   });
 
@@ -130,6 +144,18 @@ export class PreferencesForm {
         if (control.pristine) control.reset(saved[name]);
       }
     });
+    // Like the menus in the header, these two need no save button. One after the other, so
+    // the last choice wins.
+    const { theme, language } = this.form.controls;
+    merge(
+      this.choicesOf(theme).pipe(map((value) => ({ theme: value }) as PreferenceChanges)),
+      this.choicesOf(language).pipe(map((value) => ({ language: value }) as PreferenceChanges)),
+    )
+      .pipe(
+        concatMap((change) => this.saveAtOnce(change)),
+        takeUntilDestroyed(),
+      )
+      .subscribe();
   }
 
   protected async submit(): Promise<void> {
@@ -143,7 +169,26 @@ export class PreferencesForm {
     this.isSaving.set(false);
     if (!saved) return;
     this.form.reset(toFormValue(saved));
-    this.notifications.success('Your preferences were saved.');
+    this.notifications.success(this.language.t('profile.preferencesSaved'));
+  }
+
+  /** Only what the user picks. A reset by the code leaves the control pristine. */
+  private choicesOf(control: FormControl<string | null>) {
+    return control.valueChanges.pipe(filter(() => control.dirty));
+  }
+
+  private async saveAtOnce(change: PreferenceChanges): Promise<void> {
+    try {
+      await this.startup.savePreferences(change);
+    } catch {
+      // The interceptor explains the error, and the field shows the saved value again.
+    }
+    const saved: Record<string, unknown> = toFormValue(this.preferences());
+    const controls: Record<string, AbstractControl> = this.form.controls;
+    for (const [name, value] of Object.entries(change)) {
+      // A newer choice is still waiting to be saved.
+      if (controls[name].value === value) controls[name].reset(saved[name]);
+    }
   }
 
   /** Only what the user touched. The rest keeps following the application default. */

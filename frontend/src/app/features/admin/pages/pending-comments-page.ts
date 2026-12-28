@@ -11,6 +11,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideMessageSquare } from '@ng-icons/lucide';
 import { HlmEmptyImports } from '@spartan-ng/helm/empty';
 import { Observable, firstValueFrom } from 'rxjs';
+import { I18NextEagerPipe } from 'angular-i18next';
 import { NotificationService } from '../../../core/notifications/notification.service';
 import { StartupStore } from '../../../core/startup/startup.store';
 import { ConfirmService } from '../../../shared/ui/confirm/confirm.service';
@@ -20,22 +21,31 @@ import { ListSkeleton } from '../components/list-skeleton';
 import { PendingCommentItem } from '../components/pending-comment-item';
 import { ModerationApi, PendingComment } from '../data-access/moderation.api';
 import { injectPagedList } from '../data-access/paged-list';
+import { LanguageService } from '../../../core/language/language.service';
 
 @Component({
   selector: 'app-pending-comments-page',
-  imports: [HlmEmptyImports, ListSkeleton, LoadFailure, NgIcon, Pager, PendingCommentItem],
+  imports: [
+    HlmEmptyImports,
+    I18NextEagerPipe,
+    ListSkeleton,
+    LoadFailure,
+    NgIcon,
+    Pager,
+    PendingCommentItem,
+  ],
   providers: [provideIcons({ lucideMessageSquare })],
   template: `
-    <h1 class="text-2xl font-semibold">Comments waiting for approval</h1>
+    <h1 class="text-2xl font-semibold">{{ 'admin.pending.title' | i18nextEager }}</h1>
     @if (list.state().error) {
       <app-load-failure
-        message="The comments could not be loaded."
+        [message]="'comments.loadFailed' | i18nextEager"
         [isRetrying]="list.state().isLoading"
         (retried)="list.reload()"
       />
     } @else if (list.state().value; as page) {
       <p #summary class="text-sm text-muted-foreground" role="status" tabindex="-1">
-        {{ page.total === 1 ? '1 comment' : page.total + ' comments' }}, oldest first
+        {{ 'admin.pending.total' | i18nextEager: { count: page.total } }}
       </p>
       @if (page.items.length) {
         <ul class="space-y-3">
@@ -62,19 +72,18 @@ import { injectPagedList } from '../data-access/paged-list';
             <hlm-empty-media variant="icon">
               <ng-icon aria-hidden="true" name="lucideMessageSquare" />
             </hlm-empty-media>
-            <h2 hlmEmptyTitle>Nothing to approve</h2>
+            <h2 hlmEmptyTitle>{{ 'admin.pending.none' | i18nextEager }}</h2>
             <p hlmEmptyDescription>
               {{
-                needsApproval()
-                  ? 'New comments appear here until you approve them.'
-                  : 'New comments are published at once. You can change this in the settings.'
+                (needsApproval() ? 'admin.pending.noneHint' : 'admin.pending.publishedHint')
+                  | i18nextEager
               }}
             </p>
           </hlm-empty-header>
         </hlm-empty>
       }
     } @else {
-      <app-list-skeleton label="Loading comments…" />
+      <app-list-skeleton [label]="'comments.loading' | i18nextEager" />
     }
   `,
   host: { class: 'block max-w-3xl space-y-6' },
@@ -83,6 +92,7 @@ import { injectPagedList } from '../data-access/paged-list';
 export class PendingCommentsPage {
   private readonly api = inject(ModerationApi);
   private readonly confirm = inject(ConfirmService);
+  private readonly language = inject(LanguageService);
   private readonly notifications = inject(NotificationService);
   private readonly startup = inject(StartupStore);
   private readonly summary = viewChild<ElementRef<HTMLElement>>('summary');
@@ -95,17 +105,17 @@ export class PendingCommentsPage {
   );
 
   protected async approve(comment: PendingComment): Promise<void> {
-    await this.handle(this.api.approve(comment), 'The comment was approved.');
+    await this.handle(this.api.approve(comment), this.language.t('admin.pending.approved'));
   }
 
   protected async remove({ id }: PendingComment): Promise<void> {
     if (this.isBusy()) return;
     const isConfirmed = await this.confirm.ask({
-      title: 'Delete this comment?',
-      description: 'This cannot be undone.',
-      confirmLabel: 'Delete comment',
+      title: this.language.t('comments.deleteTitle'),
+      description: this.language.t('common.cannotBeUndone'),
+      confirmLabel: this.language.t('comments.deleteConfirm'),
     });
-    if (isConfirmed) await this.handle(this.api.remove(id), 'The comment was deleted.');
+    if (isConfirmed) await this.handle(this.api.remove(id), this.language.t('comments.deleted'));
   }
 
   protected focusSummary(): void {

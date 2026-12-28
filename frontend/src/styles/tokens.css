@@ -6,7 +6,7 @@
 :root {
   color-scheme: light;
 
-  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
   --font-mono: ui-monospace, monospace;
   --radius: 0.5rem;
 

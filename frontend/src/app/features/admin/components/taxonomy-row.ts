@@ -20,6 +20,7 @@ import {
 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
+import { I18NextEagerPipe } from 'angular-i18next';
 import { TaxonomyItem } from '../data-access/taxonomy.api';
 
 export type RowAction = 'edit' | 'make-default' | 'retire' | 'restore' | 'delete';
@@ -28,7 +29,7 @@ type RowButton = 'up' | 'down' | 'menu';
 /** One category or status, with everything an admin can do to it. */
 @Component({
   selector: 'app-taxonomy-row',
-  imports: [HlmButtonImports, HlmDropdownMenuImports, NgIcon],
+  imports: [HlmButtonImports, HlmDropdownMenuImports, I18NextEagerPipe, NgIcon],
   providers: [
     provideIcons({
       lucideArchive,
@@ -54,13 +55,13 @@ type RowButton = 'up' | 'down' | 'menu';
       @if (item().isDefault) {
         <span class="flex items-center gap-1 text-xs text-muted-foreground">
           <ng-icon aria-hidden="true" name="lucideStar" />
-          Default
+          {{ 'admin.taxonomy.default' | i18nextEager }}
         </span>
       }
       @if (!item().isActive) {
         <span class="flex items-center gap-1 text-xs text-muted-foreground">
           <ng-icon aria-hidden="true" name="lucideArchive" />
-          Retired
+          {{ 'admin.taxonomy.retired' | i18nextEager }}
         </span>
       }
     </div>
@@ -72,7 +73,7 @@ type RowButton = 'up' | 'down' | 'menu';
         size="icon"
         type="button"
         data-button="up"
-        [attr.aria-label]="'Move ' + item().name + ' up'"
+        [attr.aria-label]="'admin.taxonomy.moveUp' | i18nextEager: { name: item().name }"
         [attr.aria-disabled]="isFirst()"
         [class.opacity-50]="isFirst()"
         (click)="move(-1)"
@@ -85,7 +86,7 @@ type RowButton = 'up' | 'down' | 'menu';
         size="icon"
         type="button"
         data-button="down"
-        [attr.aria-label]="'Move ' + item().name + ' down'"
+        [attr.aria-label]="'admin.taxonomy.moveDown' | i18nextEager: { name: item().name }"
         [attr.aria-disabled]="isLast()"
         [class.opacity-50]="isLast()"
         (click)="move(1)"
@@ -99,17 +100,21 @@ type RowButton = 'up' | 'down' | 'menu';
         type="button"
         align="end"
         data-button="menu"
-        [attr.aria-label]="'More actions for ' + item().name"
+        [attr.aria-label]="'admin.taxonomy.moreActions' | i18nextEager: { name: item().name }"
         [hlmDropdownMenuTrigger]="menu"
       >
         <ng-icon aria-hidden="true" name="lucideEllipsisVertical" />
       </button>
     </div>
     <ng-template #menu>
-      <div hlmDropdownMenu class="w-48" [attr.aria-label]="'More actions for ' + item().name">
+      <div
+        hlmDropdownMenu
+        class="w-48"
+        [attr.aria-label]="'admin.taxonomy.moreActions' | i18nextEager: { name: item().name }"
+      >
         <button hlmDropdownMenuItem type="button" (triggered)="chosen.emit('edit')">
           <ng-icon aria-hidden="true" name="lucidePencil" />
-          Edit
+          {{ 'common.edit' | i18nextEager }}
         </button>
         <!-- The default status cannot be retired or deleted. The page explains it. -->
         @if (!item().isDefault) {
@@ -117,22 +122,22 @@ type RowButton = 'up' | 'down' | 'menu';
             @if (hasDefault()) {
               <button hlmDropdownMenuItem type="button" (triggered)="chosen.emit('make-default')">
                 <ng-icon aria-hidden="true" name="lucideStar" />
-                Make default
+                {{ 'admin.taxonomy.makeDefault' | i18nextEager }}
               </button>
             }
             <button hlmDropdownMenuItem type="button" (triggered)="chosen.emit('retire')">
               <ng-icon aria-hidden="true" name="lucideArchive" />
-              Retire
+              {{ 'admin.taxonomy.retire' | i18nextEager }}
             </button>
           } @else {
             <button hlmDropdownMenuItem type="button" (triggered)="chosen.emit('restore')">
               <ng-icon aria-hidden="true" name="lucideArchiveRestore" />
-              Restore
+              {{ 'admin.taxonomy.restore' | i18nextEager }}
             </button>
           }
           <button hlmDropdownMenuItem type="button" (triggered)="chosen.emit('delete')">
             <ng-icon aria-hidden="true" name="lucideTrash2" />
-            Delete
+            {{ 'common.delete' | i18nextEager }}
           </button>
         }
       </div>

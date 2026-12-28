@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { I18NextEagerPipe } from 'angular-i18next';
 import { NotificationService } from '../../../core/notifications/notification.service';
 import { submitForm } from '../../../core/errors/submit-form';
 import { TextareaField } from '../../../shared/forms/textarea-field';
@@ -25,16 +26,25 @@ const MAX_LENGTH = 2000;
 /** Used to add a comment and to edit one. */
 @Component({
   selector: 'app-comment-form',
-  imports: [HlmButtonImports, ReactiveFormsModule, TextareaField, ValidSubmit, WarnUnsaved],
+  imports: [
+    HlmButtonImports,
+    I18NextEagerPipe,
+    ReactiveFormsModule,
+    TextareaField,
+    ValidSubmit,
+    WarnUnsaved,
+  ],
   template: `
     <form class="space-y-3" appWarnUnsaved [formGroup]="form" (appValidSubmit)="submit()">
       <app-textarea-field [label]="label()" [hint]="hint()" [control]="form.controls.body" />
       <div class="flex flex-wrap gap-2">
         <button hlmBtn type="submit" [attr.aria-disabled]="isSaving()">
-          {{ isSaving() ? 'Saving…' : submitLabel() }}
+          {{ isSaving() ? ('common.saving' | i18nextEager) : submitLabel() }}
         </button>
         @if (isEditing()) {
-          <button hlmBtn variant="outline" type="button" (click)="cancelled.emit()">Cancel</button>
+          <button hlmBtn variant="outline" type="button" (click)="cancelled.emit()">
+            {{ 'common.cancel' | i18nextEager }}
+          </button>
         }
       </div>
     </form>

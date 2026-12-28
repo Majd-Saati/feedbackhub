@@ -8,8 +8,13 @@
 @import '@fontsource/ibm-plex-sans/latin-ext-400.css';
 @import '@fontsource/ibm-plex-sans/latin-ext-500.css';
 @import '@fontsource/ibm-plex-sans/latin-ext-600.css';
+/* Downloaded only when a page shows Arabic text. */
+@import '@fontsource/ibm-plex-sans-arabic/arabic-400.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-500.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-600.css';
 /* Before the preset, which registers Spartan's color names again. */
 @import './styles/theme.css';
 @import '@spartan-ng/brain/hlm-tailwind-preset.css';
 @import './styles/tokens.css';
+@import './styles/custom-colors.css';
 @import './styles/base.css';

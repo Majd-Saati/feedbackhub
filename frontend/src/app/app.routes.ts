@@ -4,7 +4,7 @@ import { adminGuard, authGuard } from './core/auth/session.guards';
 export const routes: Routes = [
   {
     path: 'signed-out',
-    title: 'Signed out',
+    title: 'session.signedOutTitle',
     loadComponent: () => import('./core/pages/signed-out-page').then((m) => m.SignedOutPage),
   },
   {
@@ -30,13 +30,13 @@ export const routes: Routes = [
       },
       {
         path: 'access-denied',
-        title: 'Access denied',
+        title: 'pages.accessDeniedTitle',
         loadComponent: () =>
           import('./core/pages/access-denied-page').then((m) => m.AccessDeniedPage),
       },
       {
         path: '**',
-        title: 'Page not found',
+        title: 'pages.notFound',
         loadComponent: () => import('./core/pages/not-found-page').then((m) => m.NotFoundPage),
       },
     ],

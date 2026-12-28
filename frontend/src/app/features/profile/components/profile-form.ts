@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { I18NextEagerPipe } from 'angular-i18next';
 import { NotificationService } from '../../../core/notifications/notification.service';
 import { StartupStore } from '../../../core/startup/startup.store';
 import { submitForm } from '../../../core/errors/submit-form';
@@ -8,6 +9,7 @@ import { TextField } from '../../../shared/forms/text-field';
 import { ValidSubmit } from '../../../shared/forms/valid-submit';
 import { WarnUnsaved } from '../../../shared/forms/warn-unsaved';
 import { UserAvatar } from '../../../shared/ui/user-avatar/user-avatar';
+import { LanguageService } from '../../../core/language/language.service';
 
 // The same limits as the API.
 const MAX_NAME_LENGTH = 100;
@@ -15,7 +17,15 @@ const MAX_URL_LENGTH = 2048;
 
 @Component({
   selector: 'app-profile-form',
-  imports: [HlmButtonImports, ReactiveFormsModule, TextField, UserAvatar, ValidSubmit, WarnUnsaved],
+  imports: [
+    HlmButtonImports,
+    I18NextEagerPipe,
+    ReactiveFormsModule,
+    TextField,
+    UserAvatar,
+    ValidSubmit,
+    WarnUnsaved,
+  ],
   template: `
     <div class="flex items-center gap-3">
       <app-user-avatar [user]="user()" />
@@ -26,19 +36,19 @@ const MAX_URL_LENGTH = 2048;
     </div>
     <form class="space-y-4" appWarnUnsaved [formGroup]="form" (appValidSubmit)="submit()">
       <app-text-field
-        label="Name"
-        hint="Shown next to your requests and comments."
+        [label]="'profile.name' | i18nextEager"
+        [hint]="'profile.nameHint' | i18nextEager"
         autocomplete="name"
         [control]="form.controls.displayName"
       />
       <app-text-field
-        label="Avatar address"
-        hint="An image address that starts with https. Leave it empty to show your initials."
+        [label]="'profile.avatar' | i18nextEager"
+        [hint]="'profile.avatarHint' | i18nextEager"
         type="url"
         [control]="form.controls.avatarUrl"
       />
       <button hlmBtn type="submit" [attr.aria-disabled]="isSaving()">
-        {{ isSaving() ? 'Saving…' : 'Save profile' }}
+        {{ (isSaving() ? 'common.saving' : 'profile.save') | i18nextEager }}
       </button>
     </form>
   `,
@@ -47,6 +57,7 @@ const MAX_URL_LENGTH = 2048;
 })
 export class ProfileForm {
   private readonly startup = inject(StartupStore);
+  private readonly language = inject(LanguageService);
   private readonly notifications = inject(NotificationService);
 
   protected readonly user = () => this.startup.loaded().user;
@@ -76,6 +87,6 @@ export class ProfileForm {
     if (!user) return;
     // The API can tidy the text, for example by removing spaces around it.
     this.form.reset({ displayName: user.displayName, avatarUrl: user.avatarUrl ?? '' });
-    this.notifications.success('Your profile was saved.');
+    this.notifications.success(this.language.t('profile.saved'));
   }
 }

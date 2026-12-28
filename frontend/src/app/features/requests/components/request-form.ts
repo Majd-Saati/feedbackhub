@@ -11,6 +11,7 @@ import {
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
+import { I18NextEagerPipe } from 'angular-i18next';
 import { NotificationService } from '../../../core/notifications/notification.service';
 import { Category } from '../../../core/startup/startup.models';
 import { SelectField } from '../../../shared/forms/select-field';
@@ -31,34 +32,40 @@ const MAX_DESCRIPTION_LENGTH = 5000;
   imports: [
     HlmButtonImports,
     HlmDialogImports,
+    I18NextEagerPipe,
     ReactiveFormsModule,
     SelectField,
-    TextField,
     TextareaField,
+    TextField,
     ValidSubmit,
     WarnUnsaved,
   ],
   template: `
     <form class="space-y-4" appWarnUnsaved [formGroup]="form" (appValidSubmit)="submit()">
-      <app-text-field label="Title" [control]="form.controls.title" />
+      <app-text-field
+        [label]="'requests.titleField' | i18nextEager"
+        [control]="form.controls.title"
+      />
       <app-select-field
-        label="Category"
-        emptyLabel="Choose a category"
+        [label]="'requests.category' | i18nextEager"
+        [emptyLabel]="'requests.chooseCategory' | i18nextEager"
         [options]="options()"
         [control]="form.controls.categoryId"
       />
       <app-textarea-field
-        label="Description"
-        hint="What do you need, and why? Everyone signed in can read this."
+        [label]="'requests.description' | i18nextEager"
+        [hint]="'requests.descriptionHint' | i18nextEager"
         [control]="form.controls.description"
       />
       <p class="text-sm text-muted-foreground pointer-coarse:hidden">
-        Press Enter to save, or Shift + Enter for a new line.
+        {{ 'requests.enterHint' | i18nextEager }}
       </p>
       <hlm-dialog-footer>
-        <button hlmBtn variant="outline" type="button" (click)="cancelled.emit()">Cancel</button>
+        <button hlmBtn variant="outline" type="button" (click)="cancelled.emit()">
+          {{ 'common.cancel' | i18nextEager }}
+        </button>
         <button hlmBtn type="submit" [attr.aria-disabled]="isSaving()">
-          {{ isSaving() ? 'Saving…' : submitLabel() }}
+          {{ isSaving() ? ('common.saving' | i18nextEager) : submitLabel() }}
         </button>
       </hlm-dialog-footer>
     </form>

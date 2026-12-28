@@ -3,6 +3,7 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { BrnDialogRef } from '@spartan-ng/brain/dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
+import { I18NextEagerPipe } from 'angular-i18next';
 import { submitForm } from '../../../core/errors/submit-form';
 import { NotificationService } from '../../../core/notifications/notification.service';
 import { StartupStore } from '../../../core/startup/startup.store';
@@ -12,6 +13,7 @@ import { ValidSubmit } from '../../../shared/forms/valid-submit';
 import { FormDialog } from '../../../shared/ui/form-dialog/form-dialog';
 import { RequestDetailsStore } from '../data-access/request-details.store';
 import { TriageChanges } from '../data-access/request.models';
+import { LanguageService } from '../../../core/language/language.service';
 
 /** What only admins can change: the status, and the pin. Closes with true after a change. */
 @Component({
@@ -21,23 +23,30 @@ import { TriageChanges } from '../data-access/request.models';
     FormDialog,
     HlmButtonImports,
     HlmDialogImports,
+    I18NextEagerPipe,
     ReactiveFormsModule,
     SelectField,
     ValidSubmit,
   ],
   template: `
-    <app-form-dialog #frame heading="Status and pin" [isChanged]="isChanged">
+    <app-form-dialog #frame [heading]="'requests.triage' | i18nextEager" [isChanged]="isChanged">
       <form class="space-y-4" [formGroup]="form" (appValidSubmit)="submit()">
-        <app-select-field label="Status" [options]="options" [control]="form.controls.statusId" />
+        <app-select-field
+          [label]="'requests.status' | i18nextEager"
+          [options]="options"
+          [control]="form.controls.statusId"
+        />
         <app-checkbox-field
-          label="Pinned"
-          hint="Pinned requests are listed first."
+          [label]="'requests.pinned' | i18nextEager"
+          [hint]="'requests.pinnedHint' | i18nextEager"
           [control]="form.controls.isPinned"
         />
         <hlm-dialog-footer>
-          <button hlmBtn variant="outline" type="button" (click)="frame.cancel()">Cancel</button>
+          <button hlmBtn variant="outline" type="button" (click)="frame.cancel()">
+            {{ 'common.cancel' | i18nextEager }}
+          </button>
           <button hlmBtn type="submit" [attr.aria-disabled]="isSaving()">
-            {{ isSaving() ? 'Saving…' : 'Save changes' }}
+            {{ (isSaving() ? 'common.saving' : 'common.saveChanges') | i18nextEager }}
           </button>
         </hlm-dialog-footer>
       </form>
@@ -47,6 +56,7 @@ import { TriageChanges } from '../data-access/request.models';
 })
 export class TriageDialog {
   private readonly dialog = inject<BrnDialogRef<boolean>>(BrnDialogRef);
+  private readonly language = inject(LanguageService);
   private readonly notifications = inject(NotificationService);
   private readonly store = inject(RequestDetailsStore);
   private readonly request = this.store.request();
@@ -61,7 +71,10 @@ export class TriageDialog {
   protected readonly options: SelectOption[] = inject(StartupStore)
     .loaded()
     .taxonomy.statuses.filter(({ id, isActive }) => isActive || id === this.request?.statusId)
-    .map(({ id, name, isActive }) => ({ value: id, label: isActive ? name : `${name} (retired)` }));
+    .map(({ id, name, isActive }) => ({
+      value: id,
+      label: isActive ? name : this.language.t('common.retiredName', { name }),
+    }));
 
   protected async submit(): Promise<void> {
     if (this.isSaving()) return;

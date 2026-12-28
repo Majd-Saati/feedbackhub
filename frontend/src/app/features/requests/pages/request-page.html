@@ -4,18 +4,21 @@
   [queryParams]="listParams"
 >
   <ng-icon aria-hidden="true" name="lucideArrowLeft" class="rtl:-scale-x-100" />
-  Back to requests
+  {{ 'requests.back' | i18nextEager }}
 </a>
 
 @if (store.request(); as request) {
   <article class="space-y-6">
     <header class="space-y-3">
-      <h1 class="text-2xl font-semibold wrap-anywhere">{{ request.title }}</h1>
+      <h1 class="text-2xl font-semibold wrap-anywhere">
+        <!-- A title in the other language keeps its own direction. -->
+        <bdi>{{ request.title }}</bdi>
+      </h1>
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         @if (request.isPinned) {
           <span class="flex items-center gap-1 font-medium text-primary">
             <ng-icon aria-hidden="true" name="lucidePin" />
-            Pinned
+            {{ 'requests.pinned' | i18nextEager }}
           </span>
         }
         @if (startup.findStatus(request.statusId); as status) {
@@ -30,12 +33,12 @@
         <div class="min-w-0 text-sm">
           <p class="font-medium wrap-anywhere">{{ request.author.displayName }}</p>
           <p class="text-xs text-muted-foreground">
-            <time [attr.datetime]="request.createdAt">{{ request.createdAt | date }}</time>
+            <time [attr.datetime]="request.createdAt">{{ request.createdAt | localDate }}</time>
           </p>
         </div>
       </div>
     </header>
-    <p class="wrap-anywhere whitespace-pre-wrap">{{ request.description }}</p>
+    <p class="wrap-anywhere whitespace-pre-wrap" dir="auto">{{ request.description }}</p>
     <app-vote-control
       [count]="request.voteCount"
       [hasVoted]="request.hasVoted"
@@ -47,18 +50,18 @@
         @if (isOwn()) {
           <button hlmBtn variant="outline" type="button" (click)="edit()">
             <ng-icon aria-hidden="true" name="lucidePencil" />
-            Edit
+            {{ 'common.edit' | i18nextEager }}
           </button>
         }
         @if (user().isAdmin) {
           <button hlmBtn variant="outline" type="button" (click)="triage()">
             <ng-icon aria-hidden="true" name="lucidePin" />
-            Status and pin
+            {{ 'requests.triage' | i18nextEager }}
           </button>
         }
         <button hlmBtn variant="outline" type="button" (click)="remove()">
           <ng-icon aria-hidden="true" name="lucideTrash2" />
-          Delete
+          {{ 'common.delete' | i18nextEager }}
         </button>
       </div>
     }

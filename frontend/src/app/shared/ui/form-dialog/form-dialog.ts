@@ -11,13 +11,14 @@ import { lucideX } from '@ng-icons/lucide';
 import { BrnDialogRef } from '@spartan-ng/brain/dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
+import { I18NEXT_SERVICE, I18NextEagerPipe } from 'angular-i18next';
 import { ConfirmService } from '../confirm/confirm.service';
 import { FormDialogs } from './form-dialogs';
 
 /** The frame around a form in a dialog. Opened with FormDialogs. */
 @Component({
   selector: 'app-form-dialog',
-  imports: [HlmButtonImports, HlmDialogImports, NgIcon],
+  imports: [HlmButtonImports, HlmDialogImports, I18NextEagerPipe, NgIcon],
   providers: [provideIcons({ lucideX })],
   template: `
     <hlm-dialog-content class="max-w-xl" [showCloseButton]="false">
@@ -32,7 +33,7 @@ import { FormDialogs } from './form-dialogs';
         size="icon"
         type="button"
         class="absolute end-2 top-2"
-        aria-label="Close"
+        [attr.aria-label]="'common.close' | i18nextEager"
         (click)="cancel()"
       >
         <ng-icon aria-hidden="true" name="lucideX" />
@@ -49,6 +50,7 @@ export class FormDialog implements OnInit {
   private readonly dialog = inject(BrnDialogRef);
   private readonly dialogs = inject(FormDialogs);
   private readonly confirm = inject(ConfirmService);
+  private readonly i18next = inject(I18NEXT_SERVICE);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
   private isAsking = false;
 
@@ -66,10 +68,10 @@ export class FormDialog implements OnInit {
     const canClose =
       !this.isChanged()() ||
       (await this.confirm.ask({
-        title: 'Close without saving?',
-        description: 'Your changes will be lost.',
-        confirmLabel: 'Discard changes',
-        cancelLabel: 'Keep editing',
+        title: this.i18next.t('forms.closeTitle'),
+        description: this.i18next.t('forms.changesLost'),
+        confirmLabel: this.i18next.t('forms.discard'),
+        cancelLabel: this.i18next.t('forms.keepEditing'),
       }));
     this.isAsking = false;
     if (canClose) this.dialog.close();

@@ -12,6 +12,8 @@ import { Shell } from './shell';
 class TestPage {}
 
 describe('Shell', () => {
+  const changeLanguage = vi.fn();
+
   async function openShell() {
     TestBed.configureTestingModule({
       providers: [
@@ -20,13 +22,13 @@ describe('Shell', () => {
             path: '',
             component: Shell,
             children: [
-              { path: 'requests', title: 'Requests', component: TestPage },
-              { path: 'profile', title: 'Profile', component: TestPage },
+              { path: 'requests', title: 'requests.title', component: TestPage },
+              { path: 'profile', title: 'layout.profile', component: TestPage },
             ],
           },
         ]),
         { provide: AuthService, useValue: {} },
-        { provide: StartupStore, useValue: { data: signal(startupData) } },
+        { provide: StartupStore, useValue: { data: signal(startupData), changeLanguage } },
         { provide: ThemeService, useValue: { theme: signal('SYSTEM') } },
       ],
     });
@@ -61,5 +63,16 @@ describe('Shell', () => {
     input().focus();
     await goTo('/requests?search=export');
     expect(document.activeElement).toBe(input());
+  });
+
+  it('offers both languages in the header, each in its own name', async () => {
+    const { main } = await openShell();
+    const header = main.closest('div')!.parentElement!.querySelector('header')!;
+    header.querySelector<HTMLButtonElement>('[aria-label="Language: English"]')!.click();
+    await new Promise((resolve) => setTimeout(resolve));
+    const choices = [...document.querySelectorAll<HTMLElement>('[role=menuitemradio]')];
+    expect(choices.map(({ textContent }) => textContent.trim())).toEqual(['English', 'العربية']);
+    choices[1].click();
+    expect(changeLanguage).toHaveBeenCalledExactlyOnceWith('ar');
   });
 });

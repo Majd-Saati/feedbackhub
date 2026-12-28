@@ -3,17 +3,18 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideMonitor, lucideMoon, lucideSun } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
+import { I18NextEagerPipe } from 'angular-i18next';
 import { Theme } from '../theme/theme.service';
 
-const options: { theme: Theme; label: string; icon: string }[] = [
-  { theme: 'LIGHT', label: 'Light', icon: 'lucideSun' },
-  { theme: 'DARK', label: 'Dark', icon: 'lucideMoon' },
-  { theme: 'SYSTEM', label: 'System', icon: 'lucideMonitor' },
+const options: { theme: Theme; icon: string }[] = [
+  { theme: 'LIGHT', icon: 'lucideSun' },
+  { theme: 'DARK', icon: 'lucideMoon' },
+  { theme: 'SYSTEM', icon: 'lucideMonitor' },
 ];
 
 @Component({
   selector: 'app-theme-menu',
-  imports: [HlmButtonImports, HlmDropdownMenuImports, NgIcon],
+  imports: [HlmButtonImports, HlmDropdownMenuImports, I18NextEagerPipe, NgIcon],
   providers: [provideIcons({ lucideMonitor, lucideMoon, lucideSun })],
   template: `
     <button
@@ -22,13 +23,15 @@ const options: { theme: Theme; label: string; icon: string }[] = [
       size="icon"
       type="button"
       align="end"
-      [attr.aria-label]="'Theme: ' + current().label"
+      [attr.aria-label]="
+        'layout.currentTheme' | i18nextEager: { name: 'themes.' + theme() | i18nextEager }
+      "
       [hlmDropdownMenuTrigger]="menu"
     >
       <ng-icon aria-hidden="true" [name]="current().icon" />
     </button>
     <ng-template #menu>
-      <div hlmDropdownMenu aria-label="Theme">
+      <div hlmDropdownMenu [attr.aria-label]="'layout.theme' | i18nextEager">
         @for (option of options; track option.theme) {
           <button
             hlmDropdownMenuRadio
@@ -38,7 +41,7 @@ const options: { theme: Theme; label: string; icon: string }[] = [
             (triggered)="chosen.emit(option.theme)"
           >
             <ng-icon aria-hidden="true" [name]="option.icon" />
-            {{ option.label }}
+            {{ 'themes.' + option.theme | i18nextEager }}
             <hlm-dropdown-menu-radio-indicator />
           </button>
         }

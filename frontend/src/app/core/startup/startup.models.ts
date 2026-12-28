@@ -1,4 +1,5 @@
 import { Theme } from '../theme/theme.service';
+import { Language } from '../language/language.service';
 
 /** The answer of GET /bootstrap: everything the app needs to start. */
 export interface StartupData {
@@ -16,25 +17,12 @@ export interface CurrentUser {
   isAdmin: boolean;
 }
 
-export type RequestSort = 'NEWEST' | 'MOST_VOTED' | 'RECENTLY_UPDATED';
-
-export const sortLabels: Record<RequestSort, string> = {
-  NEWEST: 'Newest',
-  MOST_VOTED: 'Most voted',
-  RECENTLY_UPDATED: 'Recently updated',
-};
-
-export const themeLabels: Record<Theme, string> = {
-  LIGHT: 'Light',
-  DARK: 'Dark',
-  SYSTEM: 'System',
-};
-
-export const languageLabels = { en: 'English', ar: 'Arabic' };
+export const requestSorts = ['NEWEST', 'MOST_VOTED', 'RECENTLY_UPDATED'] as const;
+export type RequestSort = (typeof requestSorts)[number];
 
 export interface Preferences {
   theme: Theme;
-  language: keyof typeof languageLabels;
+  language: Language;
   defaultSort: RequestSort;
   notifyOnComment: boolean;
   defaultCategoryId: string | null;

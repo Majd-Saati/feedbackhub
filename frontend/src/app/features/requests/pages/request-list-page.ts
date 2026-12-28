@@ -14,6 +14,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmEmptyImports } from '@spartan-ng/helm/empty';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { Subject, combineLatest, map, startWith } from 'rxjs';
+import { I18NextEagerPipe } from 'angular-i18next';
 import { Page } from '../../../core/http/page';
 import { Loadable, toLoadable } from '../../../core/http/loadable';
 import { NotificationService } from '../../../core/notifications/notification.service';
@@ -28,6 +29,7 @@ import { RequestItem } from '../components/request-item';
 import { parseListQuery, toListParams } from '../data-access/request-list-query';
 import { RequestListStore, isSameQuery } from '../data-access/request-list.store';
 import { RequestDetails, RequestSummary } from '../data-access/request.models';
+import { LanguageService } from '../../../core/language/language.service';
 
 @Component({
   selector: 'app-request-list-page',
@@ -35,6 +37,7 @@ import { RequestDetails, RequestSummary } from '../data-access/request.models';
     HlmButtonImports,
     HlmEmptyImports,
     HlmSkeletonImports,
+    I18NextEagerPipe,
     LoadFailure,
     NgIcon,
     Pager,
@@ -57,6 +60,7 @@ export class RequestListPage implements HasUnsavedChanges {
   protected readonly startup = inject(StartupStore);
 
   private readonly dialogs = inject(FormDialogs);
+  private readonly language = inject(LanguageService);
   private readonly notifications = inject(NotificationService);
 
   private readonly params = toSignal(this.route.queryParamMap, { requireSync: true });
@@ -93,7 +97,7 @@ export class RequestListPage implements HasUnsavedChanges {
   protected async addRequest(): Promise<void> {
     const request = await this.dialogs.open<RequestDetails>(NewRequestDialog);
     if (!request) return;
-    this.notifications.success('Your request was sent.');
+    this.notifications.success(this.language.t('requests.sent'));
     void this.router.navigate(['/requests', request.id]);
   }
 

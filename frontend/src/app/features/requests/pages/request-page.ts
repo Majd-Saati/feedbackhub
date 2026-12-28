@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -14,6 +13,7 @@ import { Router, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideArrowLeft, lucidePencil, lucidePin, lucideTrash2 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { I18NextEagerPipe } from 'angular-i18next';
 import { toPageTitle } from '../../../core/layout/app-title.strategy';
 import { NotificationService } from '../../../core/notifications/notification.service';
 import { StartupStore } from '../../../core/startup/startup.store';
@@ -31,13 +31,16 @@ import { RequestDetailsStore } from '../data-access/request-details.store';
 import { toListParams } from '../data-access/request-list-query';
 import { RequestListStore } from '../data-access/request-list.store';
 import { RequestDetails } from '../data-access/request.models';
+import { LanguageService } from '../../../core/language/language.service';
+import { LocalDatePipe } from '../../../core/language/local-date.pipe';
 
 @Component({
   selector: 'app-request-page',
   imports: [
     CommentsSection,
-    DatePipe,
     HlmButtonImports,
+    I18NextEagerPipe,
+    LocalDatePipe,
     NgIcon,
     RequestLoadState,
     RouterLink,
@@ -58,6 +61,7 @@ export class RequestPage implements HasUnsavedChanges {
   private readonly router = inject(Router);
   private readonly confirm = inject(ConfirmService);
   private readonly dialogs = inject(FormDialogs);
+  private readonly language = inject(LanguageService);
   private readonly notifications = inject(NotificationService);
 
   private readonly comments = viewChild(CommentsSection);
@@ -96,24 +100,24 @@ export class RequestPage implements HasUnsavedChanges {
 
   protected async edit(): Promise<void> {
     const request = await this.dialogs.open<RequestDetails>(EditRequestDialog);
-    if (request) this.notifications.success('Your changes were saved.');
+    if (request) this.notifications.success(this.language.t('common.changesSaved'));
   }
 
   protected async triage(): Promise<void> {
     const isChanged = await this.dialogs.open<boolean>(TriageDialog);
-    if (isChanged) this.notifications.success('The request was updated.');
+    if (isChanged) this.notifications.success(this.language.t('requests.updated'));
   }
 
   protected async remove(): Promise<void> {
     const isOwn = this.isOwn();
     const isConfirmed = await this.confirm.ask({
-      title: 'Delete this request?',
-      description: 'Its votes and comments are deleted too. This cannot be undone.',
-      confirmLabel: 'Delete request',
+      title: this.language.t('requests.deleteTitle'),
+      description: this.language.t('requests.deleteWarning'),
+      confirmLabel: this.language.t('requests.deleteConfirm'),
     });
     if (!isConfirmed || !(await this.store.remove(isOwn))) return;
     this.isDeleted = true;
-    this.notifications.success(isOwn ? 'Your request was deleted.' : 'The request was deleted.');
+    this.notifications.success(this.language.t(isOwn ? 'requests.ownDeleted' : 'requests.deleted'));
     void this.router.navigate(['/requests'], { queryParams: this.listParams, replaceUrl: true });
   }
 }

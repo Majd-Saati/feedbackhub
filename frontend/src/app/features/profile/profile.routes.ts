@@ -4,7 +4,7 @@ import { unsavedChangesGuard } from '../../shared/forms/unsaved-changes.guard';
 export const profileRoutes: Routes = [
   {
     path: '',
-    title: 'Profile',
+    title: 'layout.profile',
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () => import('./pages/profile-page').then((m) => m.ProfilePage),
   },

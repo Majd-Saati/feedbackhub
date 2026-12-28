@@ -8,16 +8,17 @@ import {
   lucideSettings,
   lucideTag,
 } from '@ng-icons/lucide';
+import { I18NextEagerPipe } from 'angular-i18next';
 
 /** Holds the links between the admin pages. */
 @Component({
   selector: 'app-admin-area',
-  imports: [NgIcon, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [I18NextEagerPipe, NgIcon, RouterLink, RouterLinkActive, RouterOutlet],
   providers: [
     provideIcons({ lucideCircleDot, lucideMail, lucideMessageSquare, lucideSettings, lucideTag }),
   ],
   template: `
-    <nav aria-label="Admin">
+    <nav [attr.aria-label]="'admin.navigation' | i18nextEager">
       <ul class="flex flex-wrap gap-1 border-b pb-3">
         @for (link of links; track link.path) {
           <li>
@@ -28,7 +29,7 @@ import {
               [routerLink]="link.path"
             >
               <ng-icon aria-hidden="true" [name]="link.icon" />
-              {{ link.label }}
+              {{ link.label | i18nextEager }}
             </a>
           </li>
         }
@@ -41,10 +42,10 @@ import {
 })
 export class AdminArea {
   protected readonly links = [
-    { path: 'comments', label: 'Comments', icon: 'lucideMessageSquare' },
-    { path: 'categories', label: 'Categories', icon: 'lucideTag' },
-    { path: 'statuses', label: 'Statuses', icon: 'lucideCircleDot' },
-    { path: 'invitations', label: 'Invitations', icon: 'lucideMail' },
-    { path: 'settings', label: 'Settings', icon: 'lucideSettings' },
+    { path: 'comments', label: 'admin.pending.link', icon: 'lucideMessageSquare' },
+    { path: 'categories', label: 'admin.categories.title', icon: 'lucideTag' },
+    { path: 'statuses', label: 'admin.statuses.title', icon: 'lucideCircleDot' },
+    { path: 'invitations', label: 'admin.invitations.title', icon: 'lucideMail' },
+    { path: 'settings', label: 'admin.settings.title', icon: 'lucideSettings' },
   ];
 }

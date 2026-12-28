@@ -2,11 +2,12 @@ import { ChangeDetectionStrategy, Component, booleanAttribute, input, output } f
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideRotateCw } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { I18NextEagerPipe } from 'angular-i18next';
 
 /** Shown in place of content that could not be loaded. */
 @Component({
   selector: 'app-load-failure',
-  imports: [HlmButtonImports, NgIcon],
+  imports: [HlmButtonImports, I18NextEagerPipe, NgIcon],
   providers: [provideIcons({ lucideRotateCw })],
   template: `
     <p role="alert">{{ message() }}</p>
@@ -19,7 +20,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
       (click)="retry()"
     >
       <ng-icon aria-hidden="true" name="lucideRotateCw" />
-      {{ isRetrying() ? 'Trying again…' : 'Try again' }}
+      {{ (isRetrying() ? 'common.tryingAgain' : 'common.tryAgain') | i18nextEager }}
     </button>
   `,
   host: { class: 'block space-y-4 py-6' },

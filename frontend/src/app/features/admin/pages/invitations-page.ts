@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -12,6 +11,7 @@ import { lucideMail, lucideTrash2 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmEmptyImports } from '@spartan-ng/helm/empty';
 import { firstValueFrom } from 'rxjs';
+import { I18NextEagerPipe } from 'angular-i18next';
 import { NotificationService } from '../../../core/notifications/notification.service';
 import { HasUnsavedChanges } from '../../../shared/forms/unsaved-changes.guard';
 import { ConfirmService } from '../../../shared/ui/confirm/confirm.service';
@@ -21,36 +21,38 @@ import { InvitationForm } from '../components/invitation-form';
 import { ListSkeleton } from '../components/list-skeleton';
 import { Invitation, InvitationsApi } from '../data-access/invitations.api';
 import { injectPagedList } from '../data-access/paged-list';
+import { LanguageService } from '../../../core/language/language.service';
+import { LocalDatePipe } from '../../../core/language/local-date.pipe';
 
 @Component({
   selector: 'app-invitations-page',
   imports: [
-    DatePipe,
     HlmButtonImports,
     HlmEmptyImports,
+    I18NextEagerPipe,
     InvitationForm,
     ListSkeleton,
     LoadFailure,
+    LocalDatePipe,
     NgIcon,
     Pager,
   ],
   providers: [provideIcons({ lucideMail, lucideTrash2 })],
   template: `
-    <h1 class="text-2xl font-semibold">Invitations</h1>
+    <h1 class="text-2xl font-semibold">{{ 'admin.invitations.title' | i18nextEager }}</h1>
     <p class="text-sm text-muted-foreground">
-      Invited people can join whatever the registration setting is. FeedbackHub sends them no email,
-      so tell them to create an account with this address.
+      {{ 'admin.invitations.explanation' | i18nextEager }}
     </p>
     <app-invitation-form [save]="add" (saved)="announceAdded($event)" />
     @if (list.state().error) {
       <app-load-failure
-        message="The invitations could not be loaded."
+        [message]="'admin.invitations.loadFailed' | i18nextEager"
         [isRetrying]="list.state().isLoading"
         (retried)="list.reload()"
       />
     } @else if (list.state().value; as page) {
       <p #summary class="text-sm text-muted-foreground" role="status" tabindex="-1">
-        {{ page.total === 1 ? '1 invitation' : page.total + ' invitations' }}
+        {{ 'admin.invitations.total' | i18nextEager: { count: page.total } }}
       </p>
       @if (page.items.length) {
         <ul class="divide-y rounded-lg border bg-card">
@@ -59,11 +61,16 @@ import { injectPagedList } from '../data-access/paged-list';
               <div class="min-w-0 flex-1">
                 <p class="font-medium wrap-anywhere">{{ invitation.email }}</p>
                 <p class="text-xs text-muted-foreground">
-                  Invited {{ invitation.createdAt | date }} ·
+                  {{
+                    'admin.invitations.invitedOn'
+                      | i18nextEager: { date: invitation.createdAt | localDate }
+                  }}
+                  ·
                   {{
                     invitation.acceptedAt
-                      ? 'Joined ' + (invitation.acceptedAt | date)
-                      : 'Not joined yet'
+                      ? ('admin.invitations.joinedOn'
+                        | i18nextEager: { date: invitation.acceptedAt | localDate })
+                      : ('admin.invitations.notJoined' | i18nextEager)
                   }}
                 </p>
               </div>
@@ -72,7 +79,9 @@ import { injectPagedList } from '../data-access/paged-list';
                 variant="ghost"
                 size="icon"
                 type="button"
-                [attr.aria-label]="'Delete the invitation for ' + invitation.email"
+                [attr.aria-label]="
+                  'admin.invitations.deleteFor' | i18nextEager: { email: invitation.email }
+                "
                 (click)="remove(invitation)"
               >
                 <ng-icon aria-hidden="true" name="lucideTrash2" />
@@ -92,13 +101,13 @@ import { injectPagedList } from '../data-access/paged-list';
             <hlm-empty-media variant="icon">
               <ng-icon aria-hidden="true" name="lucideMail" />
             </hlm-empty-media>
-            <h2 hlmEmptyTitle>No invitations yet</h2>
-            <p hlmEmptyDescription>Add an email address above to invite someone.</p>
+            <h2 hlmEmptyTitle>{{ 'admin.invitations.none' | i18nextEager }}</h2>
+            <p hlmEmptyDescription>{{ 'admin.invitations.noneHint' | i18nextEager }}</p>
           </hlm-empty-header>
         </hlm-empty>
       }
     } @else {
-      <app-list-skeleton label="Loading invitations…" />
+      <app-list-skeleton [label]="'admin.invitations.loading' | i18nextEager" />
     }
   `,
   host: { class: 'block max-w-3xl space-y-6' },
@@ -107,6 +116,7 @@ import { injectPagedList } from '../data-access/paged-list';
 export class InvitationsPage implements HasUnsavedChanges {
   private readonly api = inject(InvitationsApi);
   private readonly confirm = inject(ConfirmService);
+  private readonly language = inject(LanguageService);
   private readonly notifications = inject(NotificationService);
   private readonly form = viewChild.required(InvitationForm);
   private readonly summary = viewChild<ElementRef<HTMLElement>>('summary');
@@ -120,24 +130,25 @@ export class InvitationsPage implements HasUnsavedChanges {
   }
 
   protected announceAdded({ email }: Invitation): void {
-    this.notifications.success(`${email} can join now.`);
+    this.notifications.success(this.language.t('admin.invitations.added', { email }));
     this.list.reload();
   }
 
   protected async remove({ id, email, acceptedAt }: Invitation): Promise<void> {
     if (this.isRemoving()) return;
     const isConfirmed = await this.confirm.ask({
-      title: 'Delete this invitation?',
-      description: acceptedAt
-        ? `${email} already joined and keeps the account.`
-        : `${email} can then join only if the registration setting allows it.`,
-      confirmLabel: 'Delete invitation',
+      title: this.language.t('admin.invitations.deleteTitle'),
+      description: this.language.t(
+        acceptedAt ? 'admin.invitations.deleteJoined' : 'admin.invitations.deleteNotJoined',
+        { email },
+      ),
+      confirmLabel: this.language.t('admin.invitations.deleteConfirm'),
     });
     if (!isConfirmed) return;
     this.isRemoving.set(true);
     try {
       await firstValueFrom(this.api.remove(id));
-      this.notifications.success('The invitation was deleted.');
+      this.notifications.success(this.language.t('admin.invitations.deleted'));
       this.focusSummary();
     } catch {
       // The interceptor explains the error. Another admin probably deleted it.

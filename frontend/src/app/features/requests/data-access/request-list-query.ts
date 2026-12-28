@@ -3,7 +3,7 @@ import {
   Preferences,
   RequestSort,
   Taxonomy,
-  sortLabels,
+  requestSorts,
 } from '../../../core/startup/startup.models';
 import { toPageNumber, toPageSize } from '../../../core/http/page';
 import { DEFAULT_PAGE_SIZE } from '../../../shared/ui/pager/page-sizes';
@@ -52,5 +52,5 @@ function findId(items: { id: string }[], id: string | null): string | undefined 
 }
 
 function isSort(value: string | null): value is RequestSort {
-  return value !== null && Object.hasOwn(sortLabels, value);
+  return requestSorts.some((sort) => sort === value);
 }

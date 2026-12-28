@@ -9,6 +9,7 @@ import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { AbstractControl } from '@angular/forms';
 import { DisplayMode, ValdemortConfig, ValdemortModule } from 'ngx-valdemort';
 import { switchMap } from 'rxjs';
+import { I18NextEagerPipe } from 'angular-i18next';
 
 function showOneErrorAtATime(): ValdemortConfig {
   const config = new ValdemortConfig();
@@ -19,10 +20,10 @@ function showOneErrorAtATime(): ValdemortConfig {
   return config;
 }
 
-/** The hint and the error of a field. Every validation message is defined here. */
+/** The hint and the error of a field. Every validation message is chosen here. */
 @Component({
   selector: 'app-field-messages',
-  imports: [ValdemortModule],
+  imports: [I18NextEagerPipe, ValdemortModule],
   providers: [{ provide: ValdemortConfig, useFactory: showOneErrorAtATime }],
   template: `
     <!-- Both always exist, because the control refers to them by ID. -->
@@ -31,19 +32,25 @@ function showOneErrorAtATime(): ValdemortConfig {
     </p>
     <div class="text-sm text-destructive" aria-live="polite" [id]="fieldId() + '-error'">
       <val-errors [control]="control()" [label]="label()">
-        <ng-template valError="required" let-label>{{ label }} is required.</ng-template>
+        <ng-template valError="required" let-label>{{
+          'forms.required' | i18nextEager: { label }
+        }}</ng-template>
         <ng-template valError="maxlength" let-label let-error="error">
-          {{ label }} must be at most {{ error.requiredLength }} characters. It has
-          {{ error.actualLength }}.
+          {{
+            'forms.maxLength'
+              | i18nextEager: { label, limit: error.requiredLength, length: error.actualLength }
+          }}
         </ng-template>
         <ng-template valError="wholeNumber" let-error="error">
-          Enter a whole number from {{ error.min }} to {{ error.max }}.
+          {{ 'forms.wholeNumber' | i18nextEager: { min: error.min, max: error.max } }}
         </ng-template>
         <ng-template valError="email">
-          Enter an email address such as name@example.com.
+          {{ 'forms.email' | i18nextEager }}
         </ng-template>
         <ng-template valError="server" let-error="error">{{ error }}</ng-template>
-        <ng-template valFallback let-label>{{ label }} is not valid.</ng-template>
+        <ng-template valFallback let-label>{{
+          'forms.invalid' | i18nextEager: { label }
+        }}</ng-template>
       </val-errors>
     </div>
   `,

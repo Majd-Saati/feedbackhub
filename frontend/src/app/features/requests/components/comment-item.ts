@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -11,12 +10,14 @@ import {
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideClock, lucidePencil, lucideTrash2 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { I18NextEagerPipe } from 'angular-i18next';
 import { UserAvatar } from '../../../shared/ui/user-avatar/user-avatar';
 import { Comment } from '../data-access/request.models';
+import { LocalDatePipe } from '../../../core/language/local-date.pipe';
 
 @Component({
   selector: 'app-comment-item',
-  imports: [DatePipe, HlmButtonImports, NgIcon, UserAvatar],
+  imports: [HlmButtonImports, I18NextEagerPipe, LocalDatePipe, NgIcon, UserAvatar],
   providers: [provideIcons({ lucideClock, lucidePencil, lucideTrash2 })],
   template: `
     <app-user-avatar [user]="comment().author" />
@@ -25,10 +26,10 @@ import { Comment } from '../data-access/request.models';
         <p class="text-sm font-medium wrap-anywhere">{{ comment().author.displayName }}</p>
         <p class="text-xs text-muted-foreground">
           <time [attr.datetime]="comment().createdAt">{{
-            comment().createdAt | date: 'MMM d, y, h:mm a'
+            comment().createdAt | localDate: 'dayAndTime'
           }}</time>
           @if (comment().isEdited) {
-            <span> · Edited</span>
+            <span> · {{ 'comments.edited' | i18nextEager }}</span>
           }
         </p>
       </div>
@@ -37,21 +38,21 @@ import { Comment } from '../data-access/request.models';
           class="flex items-center gap-2 rounded-lg border border-dashed border-input px-3 py-2 text-xs"
         >
           <ng-icon aria-hidden="true" name="lucideClock" class="shrink-0" />
-          Waiting for approval. Only the author and admins can see it.
+          {{ 'comments.pending' | i18nextEager }}
         </p>
       }
-      <p class="wrap-anywhere whitespace-pre-wrap">{{ comment().body }}</p>
+      <p class="wrap-anywhere whitespace-pre-wrap" dir="auto">{{ comment().body }}</p>
       @if (isOwn() || canDelete()) {
         <div class="flex gap-2">
           @if (isOwn()) {
             <button #edit hlmBtn variant="outline" size="sm" type="button" (click)="edited.emit()">
               <ng-icon aria-hidden="true" name="lucidePencil" />
-              Edit
+              {{ 'common.edit' | i18nextEager }}
             </button>
           }
           <button hlmBtn variant="outline" size="sm" type="button" (click)="removed.emit()">
             <ng-icon aria-hidden="true" name="lucideTrash2" />
-            Delete
+            {{ 'common.delete' | i18nextEager }}
           </button>
         </div>
       }

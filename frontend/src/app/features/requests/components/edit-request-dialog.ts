@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { BrnDialogRef } from '@spartan-ng/brain/dialog';
+import { I18NextEagerPipe } from 'angular-i18next';
 import { StartupStore } from '../../../core/startup/startup.store';
 import { FormDialog } from '../../../shared/ui/form-dialog/form-dialog';
 import { RequestDetailsStore } from '../data-access/request-details.store';
@@ -9,12 +10,16 @@ import { RequestForm } from './request-form';
 /** Edits the request of the page that opened it. Closes with the result. */
 @Component({
   selector: 'app-edit-request-dialog',
-  imports: [FormDialog, RequestForm],
+  imports: [FormDialog, I18NextEagerPipe, RequestForm],
   template: `
-    <app-form-dialog #frame heading="Edit request" [isChanged]="isChanged(form)">
+    <app-form-dialog
+      #frame
+      [heading]="'requests.edit' | i18nextEager"
+      [isChanged]="isChanged(form)"
+    >
       <app-request-form
         #form
-        submitLabel="Save changes"
+        [submitLabel]="'common.saveChanges' | i18nextEager"
         [request]="request"
         [categories]="startup.loaded().taxonomy.categories"
         [save]="update"

@@ -5,6 +5,7 @@ import { environment } from '../../../../environments/environment';
 import { AuthService } from '../../../core/auth/auth.service';
 import { NotificationService } from '../../../core/notifications/notification.service';
 import { StartupData } from '../../../core/startup/startup.models';
+import { LanguageService } from '../../../core/language/language.service';
 import { StartupStore } from '../../../core/startup/startup.store';
 import { ThemeService } from '../../../core/theme/theme.service';
 import { ConfirmService } from '../../../shared/ui/confirm/confirm.service';
@@ -140,25 +141,62 @@ describe('ProfilePage', () => {
   });
 
   it('sends only the changed preferences', async () => {
-    choose('Theme', 'Dark');
+    choose('Category', 'Product');
     choose('Sort by', 'Default');
     click('Save preferences');
     const saved = server.expectOne(preferencesUrl);
-    expect(saved.request.body).toEqual({ theme: 'DARK', defaultSort: null });
+    expect(saved.request.body).toEqual({ defaultCategoryId: 'category-1', defaultSort: null });
     saved.flush({
       ...data.preferences,
-      theme: 'DARK',
+      defaultCategoryId: 'category-1',
       defaultSort: 'NEWEST',
-      customized: ['theme'],
+      customized: [],
     });
     await settle();
-    expect(theme.use).toHaveBeenLastCalledWith('DARK');
-    expect(chosen('Theme')).toBe('Dark');
+    expect(chosen('Category')).toBe('Product');
     expect(chosen('Sort by')).toBe('Default (Newest)');
   });
 
+  it('applies a language or theme at once, without the save button', async () => {
+    choose('Sort by', 'Newest');
+    choose('Theme', 'Dark');
+    choose('Language', 'العربية');
+    const themeSaved = server.expectOne(preferencesUrl);
+    expect(themeSaved.request.body).toEqual({ theme: 'DARK' });
+    themeSaved.flush({ ...data.preferences, theme: 'DARK', customized: ['theme', 'defaultSort'] });
+    await settle();
+    expect(theme.use).toHaveBeenLastCalledWith('DARK');
+
+    // The second choice waited for the first one.
+    const languageSaved = server.expectOne(preferencesUrl);
+    expect(languageSaved.request.body).toEqual({ language: 'ar' });
+    languageSaved.flush({
+      ...data.preferences,
+      theme: 'DARK',
+      language: 'ar',
+      customized: ['theme', 'language', 'defaultSort'],
+    });
+    const language = TestBed.inject(LanguageService);
+    await vi.waitFor(() => expect(language.language()).toBe('ar'));
+    await settle();
+    expect(localStorage.getItem('feedbackhub.language')).toBe('ar');
+    expect(chosen('اللغة')).toBe('العربية');
+    // The other fields still wait for the button.
+    expect(chosen('الترتيب حسب')).toBe('الأحدث');
+    expect(fixture.componentInstance.hasUnsavedChanges()).toBe(true);
+  });
+
+  it('shows the saved language again when a new one cannot be saved', async () => {
+    choose('Language', 'العربية');
+    server.expectOne(preferencesUrl).flush(null, { status: 503, statusText: 'Unavailable' });
+    await settle();
+    expect(TestBed.inject(LanguageService).language()).toBe('en');
+    expect(chosen('Language')).toBe('Default (English)');
+    expect(fixture.componentInstance.hasUnsavedChanges()).toBe(false);
+  });
+
   it('follows a theme chosen in the menu, but keeps unsaved choices', async () => {
-    choose('Email language', 'Arabic');
+    choose('Sort by', 'Newest');
     const change = startup.changeTheme('DARK');
     server
       .expectOne(preferencesUrl)
@@ -166,7 +204,7 @@ describe('ProfilePage', () => {
     await change;
     await settle();
     expect(chosen('Theme')).toBe('Dark');
-    expect(chosen('Email language')).toBe('Arabic');
+    expect(chosen('Sort by')).toBe('Newest');
   });
 
   it('deletes the account after a confirmation, then signs out', async () => {
@@ -193,5 +231,20 @@ describe('ProfilePage', () => {
     await settle();
     expect(auth.signOut).not.toHaveBeenCalled();
     expect(element().textContent).toContain('Delete account');
+  });
+
+  it('shows a chosen color at once, only in this browser, and can undo it', async () => {
+    const page = document.documentElement;
+    type('Main color', '#7c3aed');
+    await settle();
+    expect(page.style.getPropertyValue('--chosen-main')).toBe('#7c3aed');
+    expect(localStorage.getItem('feedbackhub.colors')).toBe('{"main":"#7c3aed"}');
+    expect(fixture.componentInstance.hasUnsavedChanges()).toBe(false);
+
+    click('Use the default colors');
+    await settle();
+    expect(page.style.getPropertyValue('--chosen-main')).toBe('');
+    expect(fieldOf<HTMLInputElement>('Main color').value).toBe('#0f6674');
+    server.verify();
   });
 });

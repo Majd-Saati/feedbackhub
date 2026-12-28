@@ -150,6 +150,6 @@ describe('TaxonomyPage', () => {
       .flush(null, { status: 204, statusText: '' });
     await page.settle();
     expect(names()).toEqual(['Product']);
-    expect(document.activeElement?.textContent).toBe('Categories');
+    expect(document.activeElement?.textContent.trim()).toBe('Categories');
   });
 });

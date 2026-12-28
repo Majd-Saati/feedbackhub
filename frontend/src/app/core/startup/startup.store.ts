@@ -15,6 +15,7 @@ import {
   Status,
   Taxonomy,
 } from './startup.models';
+import { Language, LanguageService } from '../language/language.service';
 
 export interface StartupFailure {
   message: string;
@@ -33,6 +34,7 @@ const REFUSED_ACCOUNT_CODES = [
 export class StartupStore {
   private readonly http = inject(HttpClient);
   private readonly theme = inject(ThemeService);
+  private readonly language = inject(LanguageService);
   private readonly loadedData = signal<StartupData | undefined>(undefined);
   private readonly lastFailure = signal<StartupFailure | undefined>(undefined);
   private readonly loading = signal(false);
@@ -80,10 +82,26 @@ export class StartupStore {
     }
   }
 
+  /** Shows the language at once, and goes back if the account cannot be updated. */
+  async changeLanguage(language: Language): Promise<void> {
+    const previous = this.language.language();
+    if (language === previous) return;
+    await this.language.use(language);
+    // Its texts could not be loaded, or a newer choice won.
+    if (this.language.language() !== language) return;
+    try {
+      await this.patchPreferences({ language });
+    } catch {
+      // The interceptor explains the error. A newer choice stays.
+      if (this.language.language() === language) await this.language.use(previous);
+    }
+  }
+
   /** Rejects on failure, so the form can show the errors. */
   async savePreferences(changes: PreferenceChanges): Promise<Preferences> {
     const preferences = await this.patchPreferences(changes);
     this.theme.use(preferences.theme);
+    await this.language.use(preferences.language);
     return preferences;
   }
 
@@ -118,26 +136,24 @@ export class StartupStore {
           context: new HttpContext().set(SKIP_ERROR_TOAST, true),
         }),
       );
-      // The account's theme wins over the one saved in this browser.
+      // The account's theme and language win over the ones saved in this browser.
       this.theme.use(data.preferences.theme);
+      await this.language.use(data.preferences.language);
       this.loadedData.set(data);
       this.lastFailure.set(undefined);
       this.markReady();
     } catch (error) {
-      this.lastFailure.set(toFailure(error));
+      this.lastFailure.set(this.toFailure(error));
     } finally {
       this.loading.set(false);
     }
   }
-}
 
-function toFailure(error: unknown): StartupFailure {
-  const apiError = readApiError(error);
-  if (apiError && REFUSED_ACCOUNT_CODES.includes(apiError.code)) {
-    return { message: apiError.message, canRetry: false };
+  private toFailure(error: unknown): StartupFailure {
+    const apiError = readApiError(error);
+    if (apiError && REFUSED_ACCOUNT_CODES.includes(apiError.code)) {
+      return { message: apiError.message, canRetry: false };
+    }
+    return { message: this.language.t('session.loadFailed'), canRetry: true };
   }
-  return {
-    message: 'FeedbackHub could not be loaded. Check your connection and try again.',
-    canRetry: true,
-  };
 }

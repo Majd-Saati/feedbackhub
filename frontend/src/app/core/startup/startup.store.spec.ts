@@ -4,6 +4,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { environment } from '../../../environments/environment';
 import { errorInterceptor } from '../errors/error.interceptor';
+import { LanguageService } from '../language/language.service';
 import { NotificationService } from '../notifications/notification.service';
 import { Theme, ThemeService } from '../theme/theme.service';
 import { StartupStore } from './startup.store';
@@ -12,7 +13,10 @@ describe('StartupStore', () => {
   const url = `${environment.apiUrl}/bootstrap`;
   const theme = { theme: signal<Theme>('LIGHT'), use: (value: Theme) => theme.theme.set(value) };
   const notifications = { error: vi.fn() };
-  const data = { user: { displayName: 'Demo User' }, preferences: { theme: 'DARK' } };
+  const data = {
+    user: { displayName: 'Demo User' },
+    preferences: { theme: 'DARK', language: 'en' },
+  };
   let store: StartupStore;
   let server: HttpTestingController;
 
@@ -67,6 +71,27 @@ describe('StartupStore', () => {
     await change;
     expect(theme.theme()).toBe('LIGHT');
     expect(notifications.error).toHaveBeenCalledOnce();
+  });
+
+  it('applies the language of the account, and saves a new choice there', async () => {
+    const language = TestBed.inject(LanguageService);
+    const load = store.load();
+    server.expectOne(url).flush({ ...data, preferences: { theme: 'DARK', language: 'ar' } });
+    await load;
+    expect(language.language()).toBe('ar');
+
+    const change = store.changeLanguage('en');
+    await vi.waitFor(() => expect(language.language()).toBe('en'));
+    const save = await vi.waitFor(() =>
+      server.expectOne(`${environment.apiUrl}/users/me/preferences`),
+    );
+    expect(save.request.body).toEqual({ language: 'en' });
+    save.flush(null, { status: 503, statusText: 'Failed' });
+    await change;
+    // It could not be saved, so the account's language is back.
+    expect(language.language()).toBe('ar');
+    expect(notifications.error).toHaveBeenCalledOnce();
+    await language.use('en');
   });
 
   it('shares one request between simultaneous calls', async () => {

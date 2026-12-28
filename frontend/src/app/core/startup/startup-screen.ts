@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
+import { I18NextEagerPipe } from 'angular-i18next';
 import { SIGNED_OUT_PATH } from '../auth/session.guards';
 import { AuthService } from '../auth/auth.service';
 import { StartupStore } from './startup.store';
@@ -8,7 +9,7 @@ import { StartupStore } from './startup.store';
 /** Shown instead of the app until the startup data is loaded. */
 @Component({
   selector: 'app-startup-screen',
-  imports: [HlmButtonImports, HlmSpinnerImports],
+  imports: [HlmButtonImports, HlmSpinnerImports, I18NextEagerPipe],
   template: `
     <p class="text-lg font-semibold">FeedbackHub</p>
     @if (startup.failure(); as failure) {
@@ -22,15 +23,17 @@ import { StartupStore } from './startup.store';
             [attr.aria-disabled]="startup.isLoading()"
             (click)="startup.load()"
           >
-            {{ startup.isLoading() ? 'Trying again…' : 'Try again' }}
+            {{ (startup.isLoading() ? 'common.tryingAgain' : 'common.tryAgain') | i18nextEager }}
           </button>
         }
-        <button hlmBtn variant="outline" type="button" (click)="signOut()">Sign out</button>
+        <button hlmBtn variant="outline" type="button" (click)="signOut()">
+          {{ 'common.signOut' | i18nextEager }}
+        </button>
       </div>
     } @else {
       <p class="flex items-center gap-2" role="status">
         <hlm-spinner role="presentation" aria-hidden="true" />
-        Loading FeedbackHub…
+        {{ 'session.loading' | i18nextEager }}
       </p>
     }
   `,

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { BrnDialogRef, injectBrnDialogContext } from '@spartan-ng/brain/dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
+import { I18NextEagerPipe } from 'angular-i18next';
 
 export interface Confirmation {
   title: string;
@@ -15,7 +16,7 @@ export interface Confirmation {
 /** Opened by ConfirmService. */
 @Component({
   selector: 'app-confirm-dialog',
-  imports: [HlmButtonImports, HlmDialogImports],
+  imports: [HlmButtonImports, HlmDialogImports, I18NextEagerPipe],
   template: `
     <hlm-dialog-content [showCloseButton]="false">
       <hlm-dialog-header>
@@ -25,7 +26,7 @@ export interface Confirmation {
       <hlm-dialog-footer>
         <!-- Comes first, so it gets the focus and Enter does no harm. -->
         <button hlmBtn variant="outline" type="button" (click)="dialog.close(false)">
-          {{ confirmation.cancelLabel ?? 'Cancel' }}
+          {{ confirmation.cancelLabel ?? ('common.cancel' | i18nextEager) }}
         </button>
         <button hlmBtn variant="destructive" type="button" (click)="dialog.close(true)">
           {{ confirmation.confirmLabel }}

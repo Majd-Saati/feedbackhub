@@ -11,6 +11,7 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
+import { I18NextEagerPipe } from 'angular-i18next';
 import { NotificationService } from '../../../core/notifications/notification.service';
 import { HasUnsavedChanges } from '../../../shared/forms/unsaved-changes.guard';
 import { ConfirmService } from '../../../shared/ui/confirm/confirm.service';
@@ -18,29 +19,19 @@ import { TaxonomyForm } from '../components/taxonomy-form';
 import { RowAction, TaxonomyRow } from '../components/taxonomy-row';
 import { TaxonomyInput, TaxonomyItem, TaxonomyKind } from '../data-access/taxonomy.api';
 import { TaxonomyStore } from '../data-access/taxonomy.store';
-
-const texts: Record<TaxonomyKind, { title: string; noun: string; explanation: string }> = {
-  categories: {
-    title: 'Categories',
-    noun: 'category',
-    explanation:
-      'Retired categories stay on old requests, but nobody can choose them for new ones. At least one must stay active.',
-  },
-  statuses: {
-    title: 'Statuses',
-    noun: 'status',
-    explanation:
-      'New requests get the default status, so it cannot be retired or deleted. Retired statuses stay on old requests, but cannot be chosen again.',
-  },
-};
+import { LanguageService } from '../../../core/language/language.service';
 
 /** Manages the categories or the statuses. The route says which. */
 @Component({
   selector: 'app-taxonomy-page',
-  imports: [TaxonomyForm, TaxonomyRow],
+  imports: [I18NextEagerPipe, TaxonomyForm, TaxonomyRow],
   template: `
-    <h1 #heading class="text-2xl font-semibold" tabindex="-1">{{ text().title }}</h1>
-    <p class="text-sm text-muted-foreground">{{ text().explanation }}</p>
+    <h1 #heading class="text-2xl font-semibold" tabindex="-1">
+      {{ 'admin.' + kind() + '.title' | i18nextEager }}
+    </h1>
+    <p class="text-sm text-muted-foreground">
+      {{ 'admin.' + kind() + '.explanation' | i18nextEager }}
+    </p>
     <p class="sr-only" role="status">{{ announcement() }}</p>
     <ol class="space-y-2">
       @for (item of items(); track item.id; let isFirst = $first, isLast = $last) {
@@ -49,8 +40,8 @@ const texts: Record<TaxonomyKind, { title: string; noun: string; explanation: st
             <app-taxonomy-form
               isEditing
               class="rounded-lg border bg-card p-4"
-              nameLabel="Name"
-              submitLabel="Save"
+              [nameLabel]="'admin.taxonomy.name' | i18nextEager"
+              [submitLabel]="'common.save' | i18nextEager"
               [hasColor]="hasColor()"
               [item]="item"
               [save]="updateOf(item.id)"
@@ -71,13 +62,15 @@ const texts: Record<TaxonomyKind, { title: string; noun: string; explanation: st
       }
     </ol>
     <section class="space-y-4 border-t pt-6" aria-labelledby="add-heading">
-      <h2 id="add-heading" class="text-lg font-semibold">New {{ text().noun }}</h2>
+      <h2 id="add-heading" class="text-lg font-semibold">
+        {{ 'admin.' + kind() + '.new' | i18nextEager }}
+      </h2>
       <app-taxonomy-form
-        nameLabel="Name"
-        [submitLabel]="'Add ' + text().noun"
+        [nameLabel]="'admin.taxonomy.name' | i18nextEager"
+        [submitLabel]="'admin.' + kind() + '.add' | i18nextEager"
         [hasColor]="hasColor()"
         [save]="add"
-        (saved)="notifications.success($event.name + ' was added.')"
+        (saved)="announceAdded($event)"
       />
     </section>
   `,
@@ -86,6 +79,7 @@ const texts: Record<TaxonomyKind, { title: string; noun: string; explanation: st
 })
 export class TaxonomyPage implements HasUnsavedChanges {
   private readonly store = inject(TaxonomyStore);
+  private readonly language = inject(LanguageService);
   private readonly confirm = inject(ConfirmService);
   private readonly injector = inject(Injector);
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
@@ -95,9 +89,8 @@ export class TaxonomyPage implements HasUnsavedChanges {
   /** From the route. */
   readonly kind = input.required<TaxonomyKind>();
 
-  protected readonly notifications = inject(NotificationService);
+  private readonly notifications = inject(NotificationService);
   protected readonly items = computed(() => this.store.itemsOf(this.kind()));
-  protected readonly text = computed(() => texts[this.kind()]);
   protected readonly hasColor = computed(() => this.kind() === 'statuses');
   protected readonly editingId = signal<string | undefined>(undefined);
   protected readonly announcement = signal('');
@@ -111,8 +104,12 @@ export class TaxonomyPage implements HasUnsavedChanges {
     return (input) => this.store.update(this.kind(), id, input);
   }
 
+  protected announceAdded({ name }: TaxonomyItem): void {
+    this.notifications.success(this.language.t('admin.taxonomy.added', { name }));
+  }
+
   protected announceSaved(): void {
-    this.notifications.success('Your changes were saved.');
+    this.notifications.success(this.language.t('common.changesSaved'));
   }
 
   protected closeEditor(id: string): void {
@@ -125,7 +122,9 @@ export class TaxonomyPage implements HasUnsavedChanges {
     // The browser drops the focus of an element that moves.
     this.focusRow(id, step === -1 ? 'up' : 'down');
     const position = this.items().findIndex((item) => item.id === id) + 1;
-    this.announcement.set(`${name} is now ${position} of ${this.items().length}.`);
+    this.announcement.set(
+      this.language.t('admin.taxonomy.moved', { name, position, total: this.items().length }),
+    );
   }
 
   protected async act(item: TaxonomyItem, action: RowAction): Promise<void> {
@@ -138,14 +137,18 @@ export class TaxonomyPage implements HasUnsavedChanges {
         return this.remove(item);
       case 'make-default':
         if (await this.run(() => this.store.makeDefault(id))) {
-          this.notifications.success(`New requests now get the status ${name}.`);
+          this.notifications.success(this.language.t('admin.taxonomy.defaultChanged', { name }));
         }
         return;
       case 'retire':
       case 'restore': {
         const isActive = action === 'restore';
         if (await this.run(() => this.store.update(kind, id, { isActive }))) {
-          this.notifications.success(`${name} was ${isActive ? 'restored' : 'retired'}.`);
+          this.notifications.success(
+            this.language.t(isActive ? 'admin.taxonomy.wasRestored' : 'admin.taxonomy.wasRetired', {
+              name,
+            }),
+          );
         }
       }
     }
@@ -153,12 +156,12 @@ export class TaxonomyPage implements HasUnsavedChanges {
 
   private async remove({ id, name }: TaxonomyItem): Promise<void> {
     const isConfirmed = await this.confirm.ask({
-      title: `Delete ${name}?`,
-      description: 'This works only if no request uses it. It cannot be undone.',
-      confirmLabel: `Delete ${this.text().noun}`,
+      title: this.language.t('admin.taxonomy.deleteTitle', { name }),
+      description: this.language.t('admin.taxonomy.deleteWarning'),
+      confirmLabel: this.language.t(`admin.${this.kind()}.delete`),
     });
     if (!isConfirmed || !(await this.run(() => this.store.remove(this.kind(), id)))) return;
-    this.notifications.success(`${name} was deleted.`);
+    this.notifications.success(this.language.t('admin.taxonomy.wasDeleted', { name }));
     this.heading().nativeElement.focus();
   }
 

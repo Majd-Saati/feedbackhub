@@ -1,8 +1,8 @@
 <div class="flex flex-wrap items-center justify-between gap-2">
-  <h1 class="text-2xl font-semibold">Requests</h1>
+  <h1 class="text-2xl font-semibold">{{ 'requests.title' | i18nextEager }}</h1>
   <button hlmBtn type="button" (click)="addRequest()">
     <ng-icon aria-hidden="true" name="lucidePlus" />
-    New request
+    {{ 'requests.new' | i18nextEager }}
   </button>
 </div>
 
@@ -10,20 +10,20 @@
 
 @if (state().error) {
   <app-load-failure
-    message="The requests could not be loaded. Check your connection and try again."
+    [message]="'requests.loadFailed' | i18nextEager"
     [isRetrying]="state().isLoading"
     (retried)="retry()"
   />
 } @else if (state().value; as page) {
   <section
     class="space-y-4 transition-opacity"
-    aria-label="Results"
+    [attr.aria-label]="'requests.results' | i18nextEager"
     [class.opacity-60]="state().isLoading"
     [attr.aria-busy]="state().isLoading"
   >
     <div class="flex min-h-9 flex-wrap items-center gap-x-4 gap-y-1">
       <p #summary class="text-sm text-muted-foreground" role="status" tabindex="-1">
-        {{ page.total }} {{ page.total === 1 ? 'request' : 'requests' }}
+        {{ 'requests.total' | i18nextEager: { count: page.total } }}
       </p>
       @if (isFiltered()) {
         <a
@@ -35,7 +35,7 @@
           (click)="focusSummary()"
         >
           <ng-icon aria-hidden="true" name="lucideX" />
-          Clear filters
+          {{ 'requests.clearFilters' | i18nextEager }}
         </a>
       }
     </div>
@@ -61,8 +61,8 @@
     } @else if (page.total) {
       <hlm-empty>
         <hlm-empty-header>
-          <h2 hlmEmptyTitle>This page is empty</h2>
-          <p hlmEmptyDescription>There are fewer requests than before.</p>
+          <h2 hlmEmptyTitle>{{ 'requests.pageEmpty' | i18nextEager }}</h2>
+          <p hlmEmptyDescription>{{ 'requests.pageEmptyHint' | i18nextEager }}</p>
         </hlm-empty-header>
         <a
           hlmBtn
@@ -71,7 +71,7 @@
           queryParamsHandling="merge"
           [queryParams]="{ page: null }"
         >
-          Go to the first page
+          {{ 'requests.firstPage' | i18nextEager }}
         </a>
       </hlm-empty>
     } @else if (isFiltered()) {
@@ -80,8 +80,8 @@
           <hlm-empty-media variant="icon"
             ><ng-icon aria-hidden="true" name="lucideSearchX"
           /></hlm-empty-media>
-          <h2 hlmEmptyTitle>No results</h2>
-          <p hlmEmptyDescription>Try other words, or clear the filters.</p>
+          <h2 hlmEmptyTitle>{{ 'requests.noResults' | i18nextEager }}</h2>
+          <p hlmEmptyDescription>{{ 'requests.noResultsHint' | i18nextEager }}</p>
         </hlm-empty-header>
       </hlm-empty>
     } @else {
@@ -90,15 +90,15 @@
           <hlm-empty-media variant="icon"
             ><ng-icon aria-hidden="true" name="lucideMessagesSquare"
           /></hlm-empty-media>
-          <h2 hlmEmptyTitle>No requests yet</h2>
-          <p hlmEmptyDescription>Send the first one to start the discussion.</p>
+          <h2 hlmEmptyTitle>{{ 'requests.none' | i18nextEager }}</h2>
+          <p hlmEmptyDescription>{{ 'requests.noneHint' | i18nextEager }}</p>
         </hlm-empty-header>
       </hlm-empty>
     }
   </section>
 } @else {
   <div class="space-y-3" role="status">
-    <span class="sr-only">Loading requests…</span>
+    <span class="sr-only">{{ 'requests.loading' | i18nextEager }}</span>
     @for (placeholder of placeholders; track placeholder) {
       <div class="space-y-3 rounded-lg border bg-card p-4" aria-hidden="true">
         <hlm-skeleton class="h-5 w-3/4" />
