@@ -16,6 +16,8 @@ const nothingChosen: StoredPreferences = {
   defaultCategoryId: null,
   defaultStatusId: null,
   notifyOnComment: null,
+  mainColor: null,
+  secondaryColor: null,
 };
 
 describe('resolvePreferences', () => {
@@ -26,6 +28,8 @@ describe('resolvePreferences', () => {
         ...defaults,
         defaultCategoryId: null,
         defaultStatusId: null,
+        mainColor: null,
+        secondaryColor: null,
         customized: [],
       });
     },

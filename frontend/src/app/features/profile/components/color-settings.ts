@@ -5,12 +5,16 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideRotateCcw } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { I18NextEagerPipe } from 'angular-i18next';
+import { Subject, concatMap, debounceTime, map, merge, tap } from 'rxjs';
 import { LanguageService } from '../../../core/language/language.service';
 import { NotificationService } from '../../../core/notifications/notification.service';
+import { StartupStore } from '../../../core/startup/startup.store';
 import { ColorName, ColorService, colorNames } from '../../../core/theme/color.service';
 import { ColorField } from '../../../shared/forms/color-field';
 
-/** Every choice is shown and saved at once, so there is nothing to submit. */
+const SAVE_DELAY_MS = 400;
+
+/** Every choice is shown at once and saved by itself, so there is nothing to submit. */
 @Component({
   selector: 'app-color-settings',
   imports: [ColorField, HlmButtonImports, I18NextEagerPipe, NgIcon],
@@ -40,8 +44,10 @@ import { ColorField } from '../../../shared/forms/color-field';
 })
 export class ColorSettings {
   private readonly colors = inject(ColorService);
+  private readonly startup = inject(StartupStore);
   private readonly language = inject(LanguageService);
   private readonly notifications = inject(NotificationService);
+  private readonly resets = new Subject<void>();
 
   protected readonly controls: Record<ColorName, FormControl<string>> = {
     main: new FormControl(this.colors.colorOf('main'), { nonNullable: true }),
@@ -49,18 +55,45 @@ export class ColorSettings {
   };
 
   constructor() {
-    for (const name of colorNames) {
-      this.controls[name].valueChanges
-        .pipe(takeUntilDestroyed())
-        .subscribe((color) => this.colors.use(name, color));
-    }
+    const picked = merge(
+      ...colorNames.map((name) =>
+        this.controls[name].valueChanges.pipe(tap((color) => this.colors.use(name, color))),
+      ),
+    );
+    merge(
+      // The picker reports every color that the pointer passes. Leaving the page ends the
+      // stream, which sends a color that is still waiting.
+      picked.pipe(
+        takeUntilDestroyed(),
+        debounceTime(SAVE_DELAY_MS),
+        map(() => false),
+      ),
+      this.resets.pipe(
+        takeUntilDestroyed(),
+        map(() => true),
+      ),
+    )
+      // One after the other, so the last choice wins.
+      .pipe(concatMap((isReset) => this.save(isReset)))
+      .subscribe();
   }
 
   protected reset(): void {
     this.colors.reset();
+    this.showInFields();
+    this.resets.next();
+  }
+
+  private async save(isReset: boolean): Promise<void> {
+    const isSaved = await this.startup.saveColors();
+    // After a failure these are the colors of the account again.
+    this.showInFields();
+    if (isSaved && isReset) this.notifications.success(this.language.t('profile.colorsReset'));
+  }
+
+  private showInFields(): void {
     for (const name of colorNames) {
       this.controls[name].setValue(this.colors.colorOf(name), { emitEvent: false });
     }
-    this.notifications.success(this.language.t('profile.colorsReset'));
   }
 }

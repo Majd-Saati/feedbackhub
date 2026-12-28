@@ -54,14 +54,19 @@ model User {
 
 /// An empty value means "use the application default".
 model UserPreferences {
-  userId            String       @id @map("user_id") @db.Uuid
-  theme             Theme?
-  language          String?      @db.VarChar(10)
-  defaultSort       RequestSort? @map("default_sort")
-  defaultCategoryId String?      @map("default_category_id") @db.Uuid
-  defaultStatusId   String?      @map("default_status_id") @db.Uuid
-  notifyOnComment   Boolean?     @map("notify_on_comment")
-  updatedAt         DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  userId                  String       @id @map("user_id") @db.Uuid
+  theme                   Theme?
+  language                String?      @db.VarChar(10)
+  defaultSort             RequestSort? @map("default_sort")
+  defaultCategoryId       String?      @map("default_category_id") @db.Uuid
+  defaultStatusId         String?      @map("default_status_id") @db.Uuid
+  notifyOnComment         Boolean?     @map("notify_on_comment")
+  notifyOnVote            Boolean?     @map("notify_on_vote")
+  notifyOnStatusChange    Boolean?     @map("notify_on_status_change")
+  notifyOnAccountDeletion Boolean?     @map("notify_on_account_deletion")
+  mainColor               String?      @map("main_color") @db.VarChar(7)
+  secondaryColor          String?      @map("secondary_color") @db.VarChar(7)
+  updatedAt               DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   defaultCategory Category? @relation(fields: [defaultCategoryId], references: [id], onDelete: SetNull)
@@ -104,15 +109,17 @@ model Status {
 
 /// Vote and comment counts are calculated from their tables, never stored.
 model FeedbackRequest {
-  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  title       String   @db.VarChar(150)
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title       String    @db.VarChar(150)
   description String
-  categoryId  String   @map("category_id") @db.Uuid
-  statusId    String   @map("status_id") @db.Uuid
-  authorId    String   @map("author_id") @db.Uuid
-  isPinned    Boolean  @default(false) @map("is_pinned")
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  categoryId  String    @map("category_id") @db.Uuid
+  statusId    String    @map("status_id") @db.Uuid
+  authorId    String    @map("author_id") @db.Uuid
+  isPinned    Boolean   @default(false) @map("is_pinned")
+  /// When the author was last told about a vote.
+  voteEmailAt DateTime? @map("vote_email_at") @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   category Category  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   status   Status    @relation(fields: [statusId], references: [id], onDelete: Restrict)

@@ -41,7 +41,7 @@ Skills are instruction files that the AI loads when a task needs them, so every 
 | Icons | [Lucide](https://lucide.dev/icons) across the app, with rules in the `ui-ux` skill: one icon for each meaning, always next to text, and only used icons are downloaded |
 | Pictures | No upload for now. The AI compared the options and their cost. A folder in a Docker volume fits best, but details were still unclear to me, so it is recorded in [`SCOPE.md`](SCOPE.md) |
 | Deployment | I asked for the options first. The AI compared clusters, manifest tools and what to run in the cluster. I chose its proposal: Docker Desktop, which already had a cluster running, Kustomize, and everything in the cluster |
-| Languages and colors | English and Arabic with `angular-i18next`, a menu in the header, and two colors chosen by the user, kept in the browser. The AI chose the version that fits Angular 21, wrote the texts, and proposed limiting the lightness of a color so text stays readable |
+| Languages and colors | English and Arabic with `angular-i18next`, a menu in the header, and two colors chosen by the user. The AI first kept the colors in the browser only, as I had asked. After trying it, I had them saved in the account, like the theme. The AI chose the version that fits Angular 21, wrote the texts, and proposed limiting the lightness of a color so text stays readable |
 
 ## 3. Worked examples
 

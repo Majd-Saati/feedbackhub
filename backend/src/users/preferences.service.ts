@@ -40,6 +40,8 @@ export class PreferencesService {
           defaultCategoryId: true,
           defaultStatusId: true,
           notifyOnComment: true,
+          mainColor: true,
+          secondaryColor: true,
         },
       }),
       this.settings.getMany([

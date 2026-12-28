@@ -1,9 +1,18 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsBoolean, IsEnum, IsOptional, IsUUID } from 'class-validator';
+import {
+  IsBoolean,
+  IsEnum,
+  IsOptional,
+  IsUUID,
+  Matches,
+} from 'class-validator';
 import { RequestSort, Theme } from '../../generated/prisma/enums';
 import { Language } from '../../settings/setting-definitions';
 
-/** Null means "follow the application default" or "no filter". */
+const COLOR = /^#[0-9a-f]{6}$/;
+const COLOR_MESSAGE = 'Enter a color such as #2563eb.';
+
+/** Null means "follow the application default", "no filter" or "the default color". */
 export class UpdatePreferencesDto {
   @ApiPropertyOptional({ enum: Theme, enumName: 'Theme', nullable: true })
   @IsEnum(Theme, { message: 'Choose a theme.' })
@@ -38,4 +47,14 @@ export class UpdatePreferencesDto {
   @IsBoolean({ message: 'Choose true or false.' })
   @IsOptional()
   notifyOnComment?: boolean | null;
+
+  @ApiPropertyOptional({ type: String, nullable: true, example: '#2563eb' })
+  @Matches(COLOR, { message: COLOR_MESSAGE })
+  @IsOptional()
+  mainColor?: string | null;
+
+  @ApiPropertyOptional({ type: String, nullable: true, example: '#2563eb' })
+  @Matches(COLOR, { message: COLOR_MESSAGE })
+  @IsOptional()
+  secondaryColor?: string | null;
 }

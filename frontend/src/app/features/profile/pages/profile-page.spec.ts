@@ -29,6 +29,8 @@ describe('ProfilePage', () => {
       notifyOnComment: true,
       defaultCategoryId: 'category-2',
       defaultStatusId: null,
+      mainColor: null,
+      secondaryColor: null,
       customized: ['defaultSort'],
     },
     settings: { commentsRequireApproval: false, features: { voting: true } },
@@ -96,6 +98,7 @@ describe('ProfilePage', () => {
     select.value = [...select.options].find((option) => option.text.trim() === text)!.value;
     select.dispatchEvent(new Event('change'));
   };
+  const shownColor = () => document.documentElement.style.getPropertyValue('--chosen-main');
   const chosen = (label: string) =>
     fieldOf<HTMLSelectElement>(label).selectedOptions[0].text.trim();
 
@@ -233,18 +236,42 @@ describe('ProfilePage', () => {
     expect(element().textContent).toContain('Delete account');
   });
 
-  it('shows a chosen color at once, only in this browser, and can undo it', async () => {
-    const page = document.documentElement;
+  it('shows a color at once, and saves the last one after a pause', async () => {
+    type('Main color', '#111111');
     type('Main color', '#7c3aed');
     await settle();
-    expect(page.style.getPropertyValue('--chosen-main')).toBe('#7c3aed');
+    expect(shownColor()).toBe('#7c3aed');
+    server.expectNone(preferencesUrl);
+
+    const saved = await vi.waitFor(() => server.expectOne(preferencesUrl));
+    expect(saved.request.body).toEqual({ mainColor: '#7c3aed' });
+    saved.flush({ ...data.preferences, mainColor: '#7c3aed' });
+    await settle();
     expect(localStorage.getItem('feedbackhub.colors')).toBe('{"main":"#7c3aed"}');
     expect(fixture.componentInstance.hasUnsavedChanges()).toBe(false);
 
     click('Use the default colors');
+    const reset = server.expectOne(preferencesUrl);
+    expect(reset.request.body).toEqual({ mainColor: null });
+    reset.flush(data.preferences);
     await settle();
-    expect(page.style.getPropertyValue('--chosen-main')).toBe('');
+    expect(shownColor()).toBe('');
     expect(fieldOf<HTMLInputElement>('Main color').value).toBe('#0f6674');
-    server.verify();
+    expect(notifications.success).toHaveBeenCalledWith('The default colors are back.');
+  });
+
+  it('brings back the color of the account when a new one cannot be saved', async () => {
+    type('Main color', '#7c3aed');
+    const saved = await vi.waitFor(() => server.expectOne(preferencesUrl));
+    saved.flush(null, { status: 503, statusText: 'Unavailable' });
+    await settle();
+    expect(shownColor()).toBe('');
+    expect(fieldOf<HTMLInputElement>('Main color').value).toBe('#0f6674');
+  });
+
+  it('still saves a color when the page is left at once', () => {
+    type('Main color', '#7c3aed');
+    fixture.destroy();
+    expect(server.expectOne(preferencesUrl).request.body).toEqual({ mainColor: '#7c3aed' });
   });
 });

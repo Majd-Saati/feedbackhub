@@ -27,11 +27,14 @@ export interface Preferences {
   notifyOnComment: boolean;
   defaultCategoryId: string | null;
   defaultStatusId: string | null;
+  /** Null means the default color. */
+  mainColor: string | null;
+  secondaryColor: string | null;
   /** Chosen by the user. The others follow the application default. */
   customized: ('theme' | 'language' | 'defaultSort' | 'notifyOnComment')[];
 }
 
-/** Null means "follow the application default" or "no filter". */
+/** Null means "follow the application default", "no filter" or "the default color". */
 export type PreferenceChanges = {
   [Name in Exclude<keyof Preferences, 'customized'>]?: Preferences[Name] | null;
 };

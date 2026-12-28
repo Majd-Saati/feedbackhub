@@ -107,8 +107,7 @@ export const ar: Translated<typeof en> & { apiErrors: object } = {
     savePreferences: 'حفظ التفضيلات',
     preferencesSaved: 'حُفظت تفضيلاتك.',
     colors: 'الألوان',
-    colorsHint:
-      'تتغير فورًا، وفي هذا المتصفح فقط. تُضبط درجة اللون عند الحاجة ليبقى النص سهل القراءة.',
+    colorsHint: 'تتغير فورًا وتُحفظ في حسابك. تُضبط درجة اللون عند الحاجة ليبقى النص سهل القراءة.',
     mainColor: 'اللون الأساسي',
     mainColorHint: 'للأزرار الرئيسية والروابط والصفحة الحالية.',
     secondaryColor: 'اللون الثانوي',

@@ -640,14 +640,17 @@ Voting was chosen because switching it off has a visible effect. The API refuses
 
 ### Colors
 
-- Users choose them in the profile. They are saved only in `localStorage`, so they belong to one browser.
+- Users choose them in the profile. They are saved in the account, in `user_preferences`, so they follow the user to every browser. `localStorage` keeps a copy, so the page starts in the right colors.
+- **One request for each choice:** the color picker reports every color that the pointer passes. The app shows each one at once, and sends only the last one after a pause of 0.4 seconds.
+- **The account wins**, as with the language. If a color cannot be saved, the one in the account comes back with a message.
+- **Empty means default:** the default colors stay in the styles, so they can change without touching the database.
 - **Main color:** main buttons, links and the current page. **Secondary color:** other buttons, initials and highlighted rows.
 - **Readable:** CSS keeps the chosen color but limits its lightness for each theme. We calculated 4,096 colors: text always has a contrast of at least 4.5:1.
-- `localStorage` can be edited by hand, so only values like `#2563eb` are accepted.
+- Only values like `#2563eb` are accepted: by the API, by a rule in the database, and when reading `localStorage`, which can be edited by hand.
 
 ### Trade-offs
 
 - Requests, comments, categories and statuses appear in the language they were written in.
 - Keycloak's sign-in page is still in English.
 - A very light or dark color appears in a different shade than the one chosen.
-- Colors do not follow the user to another browser. That would need two new fields in the account.
+- Another browser that is already open shows new colors after a reload.

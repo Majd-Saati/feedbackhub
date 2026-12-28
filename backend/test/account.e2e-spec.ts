@@ -92,6 +92,16 @@ describe('Profile, preferences and account deletion', () => {
       expect(saved.body).toEqual(response.body);
     });
 
+    it('keep the chosen colors, and null brings back the default', async () => {
+      const chosen = { mainColor: '#7c3aed', secondaryColor: '#b45309' };
+      const changed = await change(PREFERENCES, chosen).expect(200);
+      expect(changed.body).toMatchObject(chosen);
+
+      await change(PREFERENCES, { mainColor: null }).expect(200);
+      const saved = await testApp.get(PREFERENCES, token).expect(200);
+      expect(saved.body).toMatchObject({ ...chosen, mainColor: null });
+    });
+
     it.each([
       ['theme', 'BLUE'],
       ['language', 'fr'],
@@ -99,6 +109,9 @@ describe('Profile, preferences and account deletion', () => {
       ['notifyOnComment', 'no'],
       ['defaultCategoryId', randomUUID()],
       ['defaultStatusId', randomUUID()],
+      ['mainColor', 'red'],
+      ['mainColor', '#7C3AED'],
+      ['secondaryColor', '#b45309;}body{display:none'],
       ['userId', randomUUID()],
     ])('reject %s = %s', async (field, value) => {
       const response = await change(PREFERENCES, { [field]: value });

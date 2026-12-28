@@ -43,6 +43,8 @@ describe('Startup request', () => {
         notifyOnComment: true,
         defaultCategoryId: null,
         defaultStatusId: null,
+        mainColor: null,
+        secondaryColor: null,
         customized: [],
       },
       settings: { commentsRequireApproval: false, features: { voting: true } },
@@ -59,7 +61,9 @@ describe('Startup request', () => {
     await testApp.get(PATH, token).expect(200);
     await testApp.prisma.user.update({
       where: { email: claims.email },
-      data: { preferences: { create: { theme: 'LIGHT' } } },
+      data: {
+        preferences: { create: { theme: 'LIGHT', mainColor: '#7c3aed' } },
+      },
     });
     testApp.useSettings({
       'preferences.theme': 'DARK',
@@ -69,7 +73,13 @@ describe('Startup request', () => {
 
     const response = await testApp.get(PATH, token).expect(200);
     expect(response.body).toMatchObject({
-      preferences: { theme: 'LIGHT', language: 'ar', customized: ['theme'] },
+      preferences: {
+        theme: 'LIGHT',
+        language: 'ar',
+        mainColor: '#7c3aed',
+        secondaryColor: null,
+        customized: ['theme'],
+      },
       settings: { features: { voting: false } },
     });
   });

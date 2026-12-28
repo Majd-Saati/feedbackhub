@@ -24,6 +24,9 @@ export type InheritablePreference = (typeof inheritablePreferences)[number];
 export interface EffectivePreferences extends PreferenceDefaults {
   defaultCategoryId: string | null;
   defaultStatusId: string | null;
+  /** Null means the default color of the web app. */
+  mainColor: string | null;
+  secondaryColor: string | null;
   customized: InheritablePreference[];
 }
 
@@ -45,6 +48,8 @@ export function resolvePreferences(
     notifyOnComment: stored?.notifyOnComment ?? defaults.notifyOnComment,
     defaultCategoryId: stored?.defaultCategoryId ?? null,
     defaultStatusId: stored?.defaultStatusId ?? null,
+    mainColor: stored?.mainColor ?? null,
+    secondaryColor: stored?.secondaryColor ?? null,
     customized: inheritablePreferences.filter(
       (name) => (stored?.[name] ?? null) !== null,
     ),

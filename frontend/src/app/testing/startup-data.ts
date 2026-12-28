@@ -15,6 +15,8 @@ export const startupData: StartupData = {
     notifyOnComment: true,
     defaultCategoryId: 'category-1',
     defaultStatusId: null,
+    mainColor: null,
+    secondaryColor: null,
     customized: [],
   },
   settings: { commentsRequireApproval: false, features: { voting: true } },

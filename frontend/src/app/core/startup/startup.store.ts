@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { readApiError } from '../errors/api-error';
 import { SKIP_ERROR_TOAST } from '../errors/error.interceptor';
+import { ColorService, Colors } from '../theme/color.service';
 import { Theme, ThemeService } from '../theme/theme.service';
 import {
   Category,
@@ -34,6 +35,7 @@ const REFUSED_ACCOUNT_CODES = [
 export class StartupStore {
   private readonly http = inject(HttpClient);
   private readonly theme = inject(ThemeService);
+  private readonly colors = inject(ColorService);
   private readonly language = inject(LanguageService);
   private readonly loadedData = signal<StartupData | undefined>(undefined);
   private readonly lastFailure = signal<StartupFailure | undefined>(undefined);
@@ -102,6 +104,26 @@ export class StartupStore {
     }
   }
 
+  /**
+   * Saves the colors that are shown, and returns whether that worked. If not, the ones of the
+   * account come back, except after the session ended, as with `changeTheme`.
+   */
+  async saveColors(): Promise<boolean> {
+    const shown = this.colors.colors();
+    const changes = toColorChanges(shown, this.loaded().preferences);
+    if (!Object.keys(changes).length) return true;
+    try {
+      await this.patchPreferences(changes);
+      return true;
+    } catch (error) {
+      // A newer choice stays, because it is saved next.
+      if (!isSessionEnded(error) && this.colors.colors() === shown) {
+        this.colors.replace(toColors(this.loaded().preferences));
+      }
+      return false;
+    }
+  }
+
   /** Rejects on failure, so the form can show the errors. */
   async savePreferences(changes: PreferenceChanges): Promise<Preferences> {
     const preferences = await this.patchPreferences(changes);
@@ -141,8 +163,9 @@ export class StartupStore {
           context: new HttpContext().set(SKIP_ERROR_TOAST, true),
         }),
       );
-      // The account's theme and language win over the ones saved in this browser.
+      // The account's theme, colors and language win over the ones saved in this browser.
       this.theme.use(data.preferences.theme);
+      this.colors.replace(toColors(data.preferences));
       await this.language.use(data.preferences.language);
       this.loadedData.set(data);
       this.lastFailure.set(undefined);
@@ -161,6 +184,23 @@ export class StartupStore {
     }
     return { message: this.language.t('session.loadFailed'), canRetry: true };
   }
+}
+
+function toColors({ mainColor, secondaryColor }: Preferences): Partial<Colors> {
+  return {
+    ...(mainColor && { main: mainColor }),
+    ...(secondaryColor && { secondary: secondaryColor }),
+  };
+}
+
+/** Only what differs, so a color chosen in another browser is not undone. */
+function toColorChanges(shown: Partial<Colors>, saved: Preferences): PreferenceChanges {
+  const mainColor = shown.main ?? null;
+  const secondaryColor = shown.secondary ?? null;
+  return {
+    ...(mainColor !== saved.mainColor && { mainColor }),
+    ...(secondaryColor !== saved.secondaryColor && { secondaryColor }),
+  };
 }
 
 function isSessionEnded(error: unknown): boolean {

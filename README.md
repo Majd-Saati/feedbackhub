@@ -176,7 +176,7 @@ npm test -- --watch=false
 - The web app loads its startup data with one request, and offers a retry when that fails.
 - The web app works on phones and desktops, in light, dark and system themes. The chosen theme is saved in the account.
 - The web app is in English and Arabic, with a right-to-left layout. The language is chosen in the header or the profile, and saved in the browser and the account.
-- Users can choose a main and a secondary color in their profile, saved in the browser.
+- Users can choose a main and a secondary color in their profile, saved in the account.
 - In the web app, users can search, filter, sort and page through requests, and share the result as a link.
 - **My requests** shows only the requests of the signed-in user, with the same search, filters and sorting.
 - They can submit, edit and delete their own requests, vote, and comment. The app asks before unsaved text is lost and before anything is deleted.

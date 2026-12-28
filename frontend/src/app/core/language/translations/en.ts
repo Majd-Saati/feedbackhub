@@ -100,7 +100,7 @@ export const en = {
     preferencesSaved: 'Your preferences were saved.',
     colors: 'Colors',
     colorsHint:
-      'They change at once, and only in this browser. The shade is adjusted where needed, so text stays easy to read.',
+      'They change at once, and are saved in your account. The shade is adjusted where needed, so text stays easy to read.',
     mainColor: 'Main color',
     mainColorHint: 'Main buttons, links and the current page.',
     secondaryColor: 'Secondary color',

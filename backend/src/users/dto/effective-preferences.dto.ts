@@ -26,6 +26,12 @@ export class EffectivePreferencesDto implements EffectivePreferences {
   @ApiProperty({ type: String, format: 'uuid', nullable: true })
   defaultStatusId!: string | null;
 
+  @ApiProperty({ type: String, nullable: true, example: '#2563eb' })
+  mainColor!: string | null;
+
+  @ApiProperty({ type: String, nullable: true, example: '#2563eb' })
+  secondaryColor!: string | null;
+
   @ApiProperty({
     enum: inheritablePreferences,
     isArray: true,

@@ -6,6 +6,7 @@ import { environment } from '../../../environments/environment';
 import { errorInterceptor } from '../errors/error.interceptor';
 import { LanguageService } from '../language/language.service';
 import { NotificationService } from '../notifications/notification.service';
+import { ColorService } from '../theme/color.service';
 import { Theme, ThemeService } from '../theme/theme.service';
 import { StartupStore } from './startup.store';
 
@@ -71,6 +72,32 @@ describe('StartupStore', () => {
     await change;
     expect(theme.theme()).toBe('LIGHT');
     expect(notifications.error).toHaveBeenCalledOnce();
+  });
+
+  it('shows the colors of the account instead of the ones in this browser', async () => {
+    const colors = TestBed.inject(ColorService);
+    colors.replace({ main: '#111111', secondary: '#222222' });
+    const load = store.load();
+    const preferences = { ...data.preferences, mainColor: '#7c3aed', secondaryColor: null };
+    server.expectOne(url).flush({ ...data, preferences });
+    await load;
+    expect(colors.colors()).toEqual({ main: '#7c3aed' });
+  });
+
+  it('keeps chosen colors when the session has ended', async () => {
+    const load = store.load();
+    const preferences = { ...data.preferences, mainColor: null, secondaryColor: null };
+    server.expectOne(url).flush({ ...data, preferences });
+    await load;
+
+    const colors = TestBed.inject(ColorService);
+    colors.use('main', '#7c3aed');
+    const save = store.saveColors();
+    server
+      .expectOne(`${environment.apiUrl}/users/me/preferences`)
+      .flush(null, { status: 401, statusText: 'Unauthorized' });
+    expect(await save).toBe(false);
+    expect(colors.colors()).toEqual({ main: '#7c3aed' });
   });
 
   it('keeps a chosen theme and language when the session has ended', async () => {
