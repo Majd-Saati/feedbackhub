@@ -97,6 +97,7 @@ Prompts are shortened and reworded for clarity. The first three are the main exa
 | **Dialog stayed open** after **Back** and **Leave page**, while all tests passed | The AI found it in the browser, fixed it and added a test | Tests only cover the cases someone thought of |
 | **Overloaded computer:** the AI built an image while the cluster and Docker Compose were running, and Docker stopped answering | It stopped, explained the cause and asked before restarting Docker. The build now uses fewer workers, and the README says what to stop first | Check the memory before heavy tasks |
 | **Two languages at once:** two quick changes could leave texts in Arabic and dates in English | A test that failed by accident showed it. Changes now run one after the other, with a test | Look for the cause of a strange failure before correcting the test |
+| **Theme went back to dark:** choosing Light in the header did nothing after the session had ended, because the refused save undid it silently | I reported it with a screenshot. The AI could not reproduce it until it noticed the "session ended" strip above the header. The choice now stays in the browser, with a test | Test every action after the session has ended, too |
 | **Lost keyboard focus:** opening a page told screen readers nothing, while all tests passed | Found in the final browser review, fixed for every page, with tests | Use the app with the keyboard alone |
 
 ## 5. Rejections

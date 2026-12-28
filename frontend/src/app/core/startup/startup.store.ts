@@ -1,4 +1,4 @@
-import { HttpClient, HttpContext } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -69,20 +69,24 @@ export class StartupStore {
     return this.loaded().taxonomy.statuses.find((status) => status.id === id);
   }
 
-  /** Shows the theme at once, and goes back if the account cannot be updated. */
+  /**
+   * Shows the theme at once, and goes back if the account cannot be updated. After the session
+   * ended it stays, in this browser only.
+   */
   async changeTheme(theme: Theme): Promise<void> {
     const previous = this.theme.theme();
     if (theme === previous) return;
     this.theme.use(theme);
     try {
       await this.patchPreferences({ theme });
-    } catch {
+    } catch (error) {
+      if (isSessionEnded(error)) return;
       // The interceptor explains the error. A newer choice stays.
       if (this.theme.theme() === theme) this.theme.use(previous);
     }
   }
 
-  /** Shows the language at once, and goes back if the account cannot be updated. */
+  /** Works like `changeTheme`. */
   async changeLanguage(language: Language): Promise<void> {
     const previous = this.language.language();
     if (language === previous) return;
@@ -91,7 +95,8 @@ export class StartupStore {
     if (this.language.language() !== language) return;
     try {
       await this.patchPreferences({ language });
-    } catch {
+    } catch (error) {
+      if (isSessionEnded(error)) return;
       // The interceptor explains the error. A newer choice stays.
       if (this.language.language() === language) await this.language.use(previous);
     }
@@ -156,4 +161,8 @@ export class StartupStore {
     }
     return { message: this.language.t('session.loadFailed'), canRetry: true };
   }
+}
+
+function isSessionEnded(error: unknown): boolean {
+  return error instanceof HttpErrorResponse && error.status === HttpStatusCode.Unauthorized;
 }

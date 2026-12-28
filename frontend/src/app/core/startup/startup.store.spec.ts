@@ -73,6 +73,22 @@ describe('StartupStore', () => {
     expect(notifications.error).toHaveBeenCalledOnce();
   });
 
+  it('keeps a chosen theme and language when the session has ended', async () => {
+    const preferencesUrl = `${environment.apiUrl}/users/me/preferences`;
+    const ended = { status: 401, statusText: 'Unauthorized' };
+    const themeChange = store.changeTheme('DARK');
+    server.expectOne(preferencesUrl).flush(null, ended);
+    await themeChange;
+    expect(theme.theme()).toBe('DARK');
+
+    const language = TestBed.inject(LanguageService);
+    const languageChange = store.changeLanguage('ar');
+    (await vi.waitFor(() => server.expectOne(preferencesUrl))).flush(null, ended);
+    await languageChange;
+    expect(language.language()).toBe('ar');
+    await language.use('en');
+  });
+
   it('applies the language of the account, and saves a new choice there', async () => {
     const language = TestBed.inject(LanguageService);
     const load = store.load();

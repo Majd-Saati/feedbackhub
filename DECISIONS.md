@@ -630,7 +630,8 @@ Voting was chosen because switching it off has a visible effect. The API refuses
 ### Language
 
 - A menu in the header and the preferences in the profile change the same setting. Both work at once, without a save button. The choice is saved in `localStorage` and in the account, and also used for emails.
-- **The account wins** when the app starts. If a change cannot be saved in the account, the previous language comes back.
+- **The account wins** when the app starts. If a change cannot be saved in the account, the previous language comes back with a message.
+- **After the session ended**, a theme or language chosen in the header stays in this browser. The next sign-in brings back the one in the account.
 - English is part of the app. The Arabic texts are a separate file, downloaded only by people who use them.
 - **Complete:** the compiler refuses a missing Arabic text. Tests check the plural forms, and fail when a page uses a key without a text.
 - **Errors from the API** stay in English there. The web app translates them by their stable `code`, or by the name of the field. An unknown code shows the English message.
