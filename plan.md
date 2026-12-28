@@ -129,11 +129,4 @@ Already done: repository, Angular and NestJS starter projects, and initial decis
 
 **Done when:** a new clone runs using only the README.
 
-## Ordering risks
 
-- **Admin before user features:** admin work needs existing requests and comments, so it relies on the sample data from step 4. The submission limit and comment approval are configured in phase 3 and take effect in phase 4.
-- **Frontend last:** UI time could be squeezed, and user experience is part of the evaluation. No new API features are added after phase 5.
-
-## If time runs short
-
-Simplify email notifications, invite-only registration and multiple languages first, and record it in `SCOPE.md`. Never cut permissions, tests or documentation.
