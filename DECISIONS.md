@@ -24,6 +24,7 @@ Each section starts with the **decision**, followed by its context, the options,
 | [16](#16-deployment-kubernetes) | Deployment | Kubernetes with Kustomize | Plain manifests, with the differences between environments in one place |
 | [17](#17-caching) | Caching | In the browser only, no Redis | Fast enough, and changes apply at once |
 | [18](#18-request-limits-and-scripts) | Request limits and scripts | Limits for each user, and a browser check | Stops floods and simple scripts without another service |
+| [19](#19-languages-and-colors) | Languages and colors | `angular-i18next`, and two colors chosen by the user | The language changes without a reload, and text stays readable in any color |
 
 All of them are in use. The [README](README.md) describes the current status, and [SCOPE.md](SCOPE.md) what was simplified or left out.
 
@@ -419,11 +420,11 @@ Voting was chosen because switching it off has a visible effect. The API refuses
 
 ### Sign-in library
 
-| Option | Strength | Weakness |
-|---|---|---|
-| **`keycloak-js`** | Official, small, PKCE included | Works with Keycloak only |
-| `keycloak-angular` | Ready Angular guards and interceptor | One more package around code we can write in a few lines |
-| `angular-auth-oidc-client` | Works with any provider | More settings than we need |
+| Option                     | Strength                             | Weakness                                                 |
+| -------------------------- | ------------------------------------ | -------------------------------------------------------- |
+| `keycloak-js`              | Official, small, PKCE included       | Works with Keycloak only                                 |
+| `keycloak-angular`         | Ready Angular guards and interceptor | One more package around code we can write in a few lines |
+| `angular-auth-oidc-client` | Works with any provider              | More settings than we need                               |
 
 - **Tokens in memory:** a script or extension cannot read them from browser storage later. After a reload, Keycloak signs the user in again without a password.
 - **Only our API gets the token:** the address is parsed and compared, so a look-alike address does not receive it.
@@ -439,7 +440,7 @@ Voting was chosen because switching it off has a visible effect. The API refuses
 
 - **Errors:** one interceptor shows the API's message as a toast, except field errors, which belong to the form, and 401, which belongs to sign-in.
 - **Forms:** `ngx-valdemort` 15 decides which message to show. All messages are in one component that every field uses. Version 16 requires Angular 22.
-- **Theme:** the theme saved in the account wins over the one saved in the browser.
+- **Theme and language:** the ones saved in the account win over the ones saved in the browser.
 
 ### Trade-offs
 
@@ -549,7 +550,7 @@ Voting was chosen because switching it off has a visible effect. The API refuses
 |---|---|---|
 | User, preferences, settings, categories and statuses | Memory of the web app (signals) | One request at startup serves every page |
 | The last list of requests | Memory of the web app | Going back shows the same place at once, while a new list loads |
-| Theme | `localStorage` | The right colors appear before the account is loaded |
+| Theme, language and chosen colors | `localStorage` | The page looks right before the account is loaded |
 | Scripts, styles and fonts | Browser, for one year | Their names contain a hash, so a new version has new names |
 | `index.html` and `settings.js` | Checked on every visit | A new release arrives at once |
 | Keycloak's public keys | Memory of the API | Tokens are checked without calling Keycloak each time |
@@ -594,7 +595,7 @@ Voting was chosen because switching it off has a visible effect. The API refuses
 ### Browser check
 
 - Every current browser adds the header `Sec-Fetch-Site` by itself, and code on a page cannot change it. Without it, the API answers 403 `BROWSER_REQUIRED`.
-- **Why not `User-Agent`:** many scripts already send the name of a browser there.
+- **Why not** `User-Agent`**:** many scripts already send the name of a browser there.
 - `BROWSERS_ONLY` switches the check. It is on by default, in Docker and on Kubernetes. `.env.example` switches it off for development with Node.js, so tools such as curl can call the API.
 - Health checks are not affected, because Docker and Kubernetes are not browsers.
 
@@ -606,3 +607,45 @@ Voting was chosen because switching it off has a visible effect. The API refuses
 - Browsers send the header only over HTTPS or on `localhost`, so a deployment needs HTTPS. Browsers from before 2023, such as Safari 16.3, are refused.
 - Another program that should use the API would need the check to be off.
 - There is no general request limit. It belongs in the proxy in front of the API, with numbers based on real use.
+
+---
+
+## 19. Languages and colors
+
+> **Decision:** Translate the web app into English and Arabic with `angular-i18next`, and let each user choose a main and a secondary color.
+
+**Context:** The account could already store Arabic, but only emails used it. Arabic also needs a right-to-left layout and six plural forms.
+
+### Library
+
+| Option             | Strengths                                                                                                  | Why not                                                      |
+| ------------------ | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `angular-i18next`  | Changes the language without a reload, plural rules for every language, based on the widely used `i18next` | Chosen                                                       |
+| Angular's own i18n | Official, no extra code                                                                                    | Needs one build for each language, and a reload to change it |
+| Own service        | Smallest                                                                                                   | We would write and maintain the plural rules ourselves       |
+
+- **Versions:** `angular-i18next` 21 with `i18next` 25. Version 22 requires Angular 22.
+- **Cost:** about 50 kB more in the first download before compression, so the warning limit of the build went from 500 to 600 kB.
+
+### Language
+
+- A menu in the header and the preferences in the profile change the same setting. Both work at once, without a save button. The choice is saved in `localStorage` and in the account, and also used for emails.
+- **The account wins** when the app starts. If a change cannot be saved in the account, the previous language comes back.
+- English is part of the app. The Arabic texts are a separate file, downloaded only by people who use them.
+- **Complete:** the compiler refuses a missing Arabic text. Tests check the plural forms, and fail when a page uses a key without a text.
+- **Errors from the API** stay in English there. The web app translates them by their stable `code`, or by the name of the field. An unknown code shows the English message.
+- Dates use the browser's `Intl`, because Angular's date pipe keeps the language that the app started with.
+
+### Colors
+
+- Users choose them in the profile. They are saved only in `localStorage`, so they belong to one browser.
+- **Main color:** main buttons, links and the current page. **Secondary color:** other buttons, initials and highlighted rows.
+- **Readable:** CSS keeps the chosen color but limits its lightness for each theme. We calculated 4,096 colors: text always has a contrast of at least 4.5:1.
+- `localStorage` can be edited by hand, so only values like `#2563eb` are accepted.
+
+### Trade-offs
+
+- Requests, comments, categories and statuses appear in the language they were written in.
+- Keycloak's sign-in page is still in English.
+- A very light or dark color appears in a different shade than the one chosen.
+- Colors do not follow the user to another browser. That would need two new fields in the account.

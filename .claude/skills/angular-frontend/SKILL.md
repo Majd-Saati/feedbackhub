@@ -20,10 +20,11 @@ description: Angular 21 architecture and code conventions for the FeedbackHub fr
 src/app/
 ├── core/                # one-time, app-wide code
 │   ├── auth/            # auth service, guards, token interceptor
-│   ├── errors/          # error interceptor, API error model
+│   ├── errors/          # error interceptors, API error model
+│   ├── language/        # English and Arabic texts, language service, date pipe
 │   ├── notifications/   # toast wrapper
 │   ├── startup/         # user, settings and taxonomy loading
-│   ├── theme/           # light, dark and system themes
+│   ├── theme/           # light, dark and system themes, chosen colors
 │   ├── layout/          # shell, header, navigation
 │   └── pages/           # signed out, access denied, not found
 ├── shared/              # reusable, no business logic, no API calls
@@ -105,7 +106,15 @@ export const routes: Routes = [
 
 ## Libraries
 
-`ngx-valdemort` stays on 15, because version 16 requires Angular 22. Install a library only when it is first needed. Never use `--force` or `--legacy-peer-deps`. Record new libraries in `DECISIONS.md`.
+`ngx-valdemort` stays on 15, because version 16 requires Angular 22. `angular-i18next` stays on 21 with `i18next` 25 for the same reason. Install a library only when it is first needed. Never use `--force` or `--legacy-peer-deps`. Record new libraries in `DECISIONS.md`.
+
+## Texts and languages (angular-i18next)
+- Never write a text in a component. Add it to `core/language/translations/en.ts` and `ar.ts`. Both need it, or the build fails.
+- In templates use `{{ 'common.save' | i18nextEager }}`. In classes use `LanguageService.t()`, inside `computed` if the text stays on the page. `shared` uses the library directly, because it cannot import `core`.
+- Plurals use `count`: `_one` and `_other` in English, all six forms in Arabic. Never join parts of a sentence.
+- Route titles are translation keys. Dates use the `localDate` pipe.
+- Text written by users gets `<bdi>` or `dir="auto"`, because it can be in the other language.
+- Add an Arabic text to `apiErrors` for each new error code of the API.
 
 ## Backend errors and toasts (Spartan Sonner)
 
@@ -146,7 +155,7 @@ Use typed reactive forms everywhere. Do not mix in template-driven or signal for
 `shared/forms` holds the only fields used in the app: `app-text-field`, `app-textarea-field`, `app-select-field`, `app-checkbox-field`, `app-number-field`, `app-color-field`. Create each one when first needed.
 
 ```html
-<app-text-field label="Title" [control]="form.controls.title" />
+<app-text-field [label]="'requests.titleField' | i18nextEager" [control]="form.controls.title" />
 ```
 
 - The fields extend `Field` and wrap Spartan's controls. `FieldLabel` and `FieldMessages` are shared by all of them.
@@ -160,7 +169,9 @@ Every validation message is defined once, in `shared/forms/field-messages.ts`:
 
 ```html
 <val-errors [control]="control()" [label]="label()">
-  <ng-template valError="required" let-label>{{ label }} is required.</ng-template>
+  <ng-template valError="required" let-label>
+    {{ 'forms.required' | i18nextEager: { label } }}
+  </ng-template>
   ...
 </val-errors>
 ```

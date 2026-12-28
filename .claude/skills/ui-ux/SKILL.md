@@ -30,10 +30,11 @@ The interface is a calm, clear work tool. Content comes first, and every element
 - Do not use see-through colors, such as `bg-primary/80`, for text, controls or focus rings. Their contrast depends on what is behind them.
 - Use neutral colors for most of the interface and one primary color for main actions, links and selection.
 - Every color has a light and a dark value. Contrast is at least 4.5:1 for text and 3:1 for control borders, icons and focus rings.
+- Users can choose the main and secondary color. `src/styles/custom-colors.css` makes the shades and keeps the contrast, so use `--primary`, `--secondary` and `--accent` by role, and check a new use with an unusual color in both themes.
 - Never communicate by color alone. Statuses always show their name.
 
 ## Typography
-- One font family everywhere: **IBM Plex Sans**, with **IBM Plex Sans Arabic** if Arabic is supported. Self-host it, load only the weights used, set `font-display: swap` and keep a system fallback.
+- One font family everywhere: **IBM Plex Sans**, with **IBM Plex Sans Arabic** for Arabic. Self-host it, load only the weights used, set `font-display: swap` and keep a system fallback.
 - Use only these sizes, defined as variables in `rem`:
 
 | Use | Size | Weight | Line height |
@@ -89,6 +90,7 @@ The interface is a calm, clear work tool. Content comes first, and every element
 | Admin area | `ShieldCheck` | Settings | `Settings` |
 | Categories | `Tag` | Statuses | `CircleDot` |
 | Invitations | `Mail` | More actions | `EllipsisVertical` |
+| Language | `Languages` | Back to the defaults | `RotateCcw` |
 
 - Add a new meaning to this table before using a new icon.
 - An icon stands before its text, and has `aria-hidden="true"`. Only "next" stands after it.
@@ -112,4 +114,4 @@ The interface is a calm, clear work tool. Content comes first, and every element
 - Long lists show the range (`21–40 of 41`) and let the user choose the page and how many items it shows.
 
 ## Before finishing
-Review each changed screen in the browser: mobile and desktop widths, both themes, keyboard only, long text, and loading, empty and error states. Fix problems, then report what was checked and what was not.
+Review each changed screen in the browser: mobile and desktop widths, both themes, both languages, keyboard only, long text, and loading, empty and error states. Fix problems, then report what was checked and what was not.

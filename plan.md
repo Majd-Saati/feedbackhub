@@ -106,6 +106,7 @@ Already done: repository, Angular and NestJS starter projects, and initial decis
     - [x] 1. Keyboard: a new page takes the focus and tells screen readers its name
     - [x] 2. Mobile: larger touch areas, no zoom on page choices, aligned admin forms
     - [x] 3. Loading, empty and error states, with the API paused and stopped
+    - [x] 4. English and Arabic with a right-to-left layout, and a main and secondary color chosen by the user
 
 **Done when:** both journeys work in the browser.
 

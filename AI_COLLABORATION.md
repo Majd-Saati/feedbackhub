@@ -41,6 +41,7 @@ Skills are instruction files that the AI loads when a task needs them, so every 
 | Icons | [Lucide](https://lucide.dev/icons) across the app, with rules in the `ui-ux` skill: one icon for each meaning, always next to text, and only used icons are downloaded |
 | Pictures | No upload for now. The AI compared the options and their cost. A folder in a Docker volume fits best, but details were still unclear to me, so it is recorded in [`SCOPE.md`](SCOPE.md) |
 | Deployment | I asked for the options first. The AI compared clusters, manifest tools and what to run in the cluster. I chose its proposal: Docker Desktop, which already had a cluster running, Kustomize, and everything in the cluster |
+| Languages and colors | English and Arabic with `angular-i18next`, a menu in the header, and two colors chosen by the user, kept in the browser. The AI chose the version that fits Angular 21, wrote the texts, and proposed limiting the lightness of a color so text stays readable |
 
 ## 3. Worked examples
 
@@ -79,13 +80,6 @@ Prompts are shortened and reworded for clarity. The first three are the main exa
 - **Changed:** I left the API alone and dropped FilePond. I also noticed that Enter did not send the form. The AI tried real keys and found that it worked only in the title. Now it works in every field, and Shift + Enter starts a new line. On touch screens Enter still does, because phone keyboards have no Shift + Enter.
 - **Verified:** the check in the browser found a bug that the tests had missed ([details](#4-failures)).
 
-**Database design** (`204caaa`)
-
-- **Prompts:** "PostgreSQL or MySQL, and is Prisma a good choice? Compare them." Later: "Show me the design."
-- **Output:** a comparison, then nine tables with reasons, before any code. The key of a vote is user + request, so the database itself refuses a second vote.
-- **Changed:** nothing in the design. I chose PostgreSQL and Prisma, and approved two rules: deleting a request is permanent, and content of deleted accounts stays as "Deleted user".
-- **Verified:** tests check the main data rules in a real database.
-
 **Approving a comment that changed** (`31bdd51`)
 
 - **Prompt:** "Carry out steps 19 and 20." Step 19 was the security review in my plan.
@@ -102,6 +96,7 @@ Prompts are shortened and reworded for clarity. The first three are the main exa
 | **Wrong comment approved:** a test script clicked the first **Approve** button and published a sample comment | The AI noticed it, set the comment back in the local database and reported it | Select test data by name, not by position |
 | **Dialog stayed open** after **Back** and **Leave page**, while all tests passed | The AI found it in the browser, fixed it and added a test | Tests only cover the cases someone thought of |
 | **Overloaded computer:** the AI built an image while the cluster and Docker Compose were running, and Docker stopped answering | It stopped, explained the cause and asked before restarting Docker. The build now uses fewer workers, and the README says what to stop first | Check the memory before heavy tasks |
+| **Two languages at once:** two quick changes could leave texts in Arabic and dates in English | A test that failed by accident showed it. Changes now run one after the other, with a test | Look for the cause of a strange failure before correcting the test |
 | **Lost keyboard focus:** opening a page told screen readers nothing, while all tests passed | Found in the final browser review, fixed for every page, with tests | Use the app with the keyboard alone |
 
 ## 5. Rejections

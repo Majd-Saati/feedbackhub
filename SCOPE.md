@@ -29,7 +29,8 @@ Where the brief left room, the project assumes:
 |---|---|---|
 | Email notifications | Only the author of a request is told, and only about new comments. A failed email is logged, not sent again | A stored queue, and emails about status changes |
 | Invitations | The email address is recorded, but the admin tells the person | Send the invitation by email |
-| Languages | The web app is in English. Arabic can be chosen in the account, but only changes emails | Translate the web app, with a right-to-left layout |
+| Languages | The web app and emails are in English and Arabic. Keycloak's sign-in page, and the names of categories and statuses, have one language | Translate the sign-in page, and store a name for each language |
+| Colors | The user's two colors are saved in one browser | Save them in the account |
 | Live updates | Changes by other people appear after a reload | Push changes to open pages |
 | Deployment | A local Kubernetes cluster | An overlay for production, with certificates, private secrets, managed databases, backups and a real mail server |
 
