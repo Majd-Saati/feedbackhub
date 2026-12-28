@@ -1,6 +1,6 @@
 # Scope
 
-What FeedbackHub covers, what it assumes, and what was left out on purpose.
+What FeedbackHub covers, what it assumes, what was left out on purpose, and what could come next.
 
 ## Covered
 
@@ -67,3 +67,17 @@ Security limits are listed in [DECISIONS.md](DECISIONS.md#known-limits).
 | S3-compatible object storage, such as AWS S3 or Cloudflare R2 | Best for production with several servers. Locally it needs one more service; SeaweedFS is a candidate, but it is not tested here |
 | Pictures in the database | Makes the database and its backups grow quickly |
 | A hosted picture service, such as Cloudinary | Everyone who runs the project would need an account and keys |
+
+## Future directions
+
+None of these is built yet.
+
+### 1. A server, with CI/CD through GitHub Actions
+
+- **On every push:** check the code, run all tests and build the images.
+- **On** `main`**, after the checks pass:** publish the images and update the server.
+- **Needed first:** a server, a domain with a certificate, a real mail server, backups, and secrets kept outside the repository.
+
+### 2. Browser tests with Playwright
+
+Today's tests cover the API and the web app separately. Playwright would test them together in a real browser: sign in, submit a request, vote, change its status as an admin, and check the result in English and Arabic. These tests could also run in GitHub Actions.
