@@ -19,6 +19,11 @@ export const routes: Routes = [
           import('./features/requests/requests.routes').then((m) => m.requestRoutes),
       },
       {
+        path: 'my-requests',
+        loadChildren: () =>
+          import('./features/requests/requests.routes').then((m) => m.ownRequestRoutes),
+      },
+      {
         path: 'profile',
         loadChildren: () =>
           import('./features/profile/profile.routes').then((m) => m.profileRoutes),

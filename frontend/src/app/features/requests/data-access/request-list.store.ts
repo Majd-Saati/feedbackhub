@@ -1,33 +1,37 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { Page } from '../../../core/http/page';
-import { RequestListQuery, RequestSummary } from './request.models';
+import { RequestListQuery, RequestScope, RequestSummary } from './request.models';
 import { RequestsApi } from './requests.api';
+
+interface LastList {
+  scope: RequestScope;
+  query: RequestListQuery;
+  page?: Page<RequestSummary>;
+}
 
 /** Remembers the last list, so returning to it shows the same place at once. */
 @Injectable({ providedIn: 'root' })
 export class RequestListStore {
   private readonly api = inject(RequestsApi);
-  private readonly last = signal<
-    { query: RequestListQuery; page?: Page<RequestSummary> } | undefined
-  >(undefined);
+  private readonly lastList = signal<LastList | undefined>(undefined);
 
-  load(query: RequestListQuery): Observable<Page<RequestSummary>> {
-    return this.api.list(query).pipe(tap((page) => this.last.set({ query, page })));
+  readonly last = this.lastList.asReadonly();
+
+  load(scope: RequestScope, query: RequestListQuery): Observable<Page<RequestSummary>> {
+    return this.api
+      .list(scope, query)
+      .pipe(tap((page) => this.lastList.set({ scope, query, page })));
   }
 
-  recall(query: RequestListQuery): Page<RequestSummary> | undefined {
-    const last = this.last();
-    return last && isSameQuery(last.query, query) ? last.page : undefined;
+  recall(scope: RequestScope, query: RequestListQuery): Page<RequestSummary> | undefined {
+    const last = this.lastList();
+    return last?.scope === scope && isSameQuery(last.query, query) ? last.page : undefined;
   }
 
   /** Keeps the place, but not the items, because one of them is gone. */
   forgetResults(): void {
-    this.last.update((last) => last && { query: last.query });
-  }
-
-  lastQuery(): RequestListQuery | undefined {
-    return this.last()?.query;
+    this.lastList.update((last) => last && { scope: last.scope, query: last.query });
   }
 }
 

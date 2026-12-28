@@ -48,6 +48,9 @@ export interface Comment {
   updatedAt: string;
 }
 
+/** All requests, or only those of the signed-in user. */
+export type RequestScope = 'all' | 'own';
+
 export interface RequestListQuery {
   search?: string;
   categoryId?: string;

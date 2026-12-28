@@ -77,8 +77,8 @@ export class RequestPage implements HasUnsavedChanges {
   );
   protected readonly user = computed(() => this.startup.loaded().user);
   protected readonly isOwn = computed(() => this.store.request()?.author.id === this.user().id);
-  /** Back to the same place in the list. */
-  protected readonly listParams = toOptionalParams(inject(RequestListStore).lastQuery());
+  /** Back to the same place in the list that was open last. */
+  protected readonly list = toListLink(inject(RequestListStore).last());
 
   constructor() {
     const title = inject(Title);
@@ -118,10 +118,16 @@ export class RequestPage implements HasUnsavedChanges {
     if (!isConfirmed || !(await this.store.remove(isOwn))) return;
     this.isDeleted = true;
     this.notifications.success(this.language.t(isOwn ? 'requests.ownDeleted' : 'requests.deleted'));
-    void this.router.navigate(['/requests'], { queryParams: this.listParams, replaceUrl: true });
+    void this.router.navigate([this.list.path], {
+      queryParams: this.list.params,
+      replaceUrl: true,
+    });
   }
 }
 
-function toOptionalParams(query: ReturnType<RequestListStore['lastQuery']>) {
-  return query && toListParams(query);
+function toListLink(last: ReturnType<RequestListStore['last']>) {
+  const params = last && toListParams(last.query);
+  return last?.scope === 'own'
+    ? { path: '/my-requests', params, label: 'requests.backToOwn' }
+    : { path: '/requests', params, label: 'requests.back' };
 }

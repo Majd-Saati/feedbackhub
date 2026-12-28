@@ -8,6 +8,7 @@ import {
   RequestDetails,
   RequestInput,
   RequestListQuery,
+  RequestScope,
   RequestSummary,
   TriageChanges,
   TriagedRequest,
@@ -21,11 +22,16 @@ const shownByPage = () => new HttpContext().set(SKIP_ERROR_TOAST, true);
 export class RequestsApi {
   private readonly http = inject(HttpClient);
   private readonly url = `${environment.apiUrl}/requests`;
+  private readonly ownUrl = `${environment.apiUrl}/users/me/requests`;
   private readonly adminUrl = `${environment.apiUrl}/admin/requests`;
 
-  list({ sort, page, pageSize, ...filters }: RequestListQuery): Observable<Page<RequestSummary>> {
+  list(
+    scope: RequestScope,
+    { sort, page, pageSize, ...filters }: RequestListQuery,
+  ): Observable<Page<RequestSummary>> {
     const { search, categoryId, statusId } = filters;
-    return this.http.get<Page<RequestSummary>>(this.url, {
+    // The API knows from the token whose requests are "own".
+    return this.http.get<Page<RequestSummary>>(scope === 'own' ? this.ownUrl : this.url, {
       params: {
         ...(search && { search }),
         ...(categoryId && { categoryId }),

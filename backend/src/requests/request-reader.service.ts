@@ -35,23 +35,20 @@ export class RequestReaderService {
     private readonly commentCounts: CommentCountsService,
   ) {}
 
-  async list(
+  list(
     query: ListRequestsQueryDto,
     viewerId: string,
   ): Promise<RequestsPageDto> {
-    const { page, pageSize, sort } = query;
-    const where = toWhere(query);
-    const [rows, total] = await Promise.all([
-      this.prisma.feedbackRequest.findMany({
-        where,
-        select: summaryFields(viewerId),
-        orderBy: toOrderBy(sort),
-        skip: (page - 1) * pageSize,
-        take: pageSize,
-      }),
-      this.prisma.feedbackRequest.count({ where }),
-    ]);
-    return { items: await this.toSummaries(rows), total, page, pageSize };
+    return this.findPage(toWhere(query), query, viewerId);
+  }
+
+  /** Only the requests that the user wrote. */
+  listOwn(
+    query: ListRequestsQueryDto,
+    userId: string,
+  ): Promise<RequestsPageDto> {
+    const where = { ...toWhere(query), authorId: userId };
+    return this.findPage(where, query, userId);
   }
 
   async getDetails(id: string, viewerId: string): Promise<RequestDetailsDto> {
@@ -63,6 +60,24 @@ export class RequestReaderService {
 
     const [summary] = await this.toSummaries([row]);
     return { ...summary, description: row.description };
+  }
+
+  private async findPage(
+    where: Prisma.FeedbackRequestWhereInput,
+    { page, pageSize, sort }: ListRequestsQueryDto,
+    viewerId: string,
+  ): Promise<RequestsPageDto> {
+    const [rows, total] = await Promise.all([
+      this.prisma.feedbackRequest.findMany({
+        where,
+        select: summaryFields(viewerId),
+        orderBy: toOrderBy(sort),
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+      this.prisma.feedbackRequest.count({ where }),
+    ]);
+    return { items: await this.toSummaries(rows), total, page, pageSize };
   }
 
   /** Loads authors and comment counts once for the whole list. */

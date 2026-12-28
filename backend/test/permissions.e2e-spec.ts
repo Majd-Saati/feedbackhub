@@ -18,6 +18,7 @@ const USER_ROUTES = [
   'delete /api/users/me',
   'get /api/users/me/preferences',
   'patch /api/users/me/preferences',
+  'get /api/users/me/requests',
   'get /api/requests',
   'post /api/requests',
   'get /api/requests/{id}',

@@ -5,8 +5,8 @@ import { toInitials } from '../../shared/ui/user-avatar/user-avatar';
 
 describe('Navigation', () => {
   it.each([
-    [false, ['Requests', 'Profile']],
-    [true, ['Requests', 'Profile', 'Admin']],
+    [false, ['Requests', 'My requests', 'Profile']],
+    [true, ['Requests', 'My requests', 'Profile', 'Admin']],
   ])('shows the links for isAdmin = %s', async (isAdmin, expected) => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(Navigation);

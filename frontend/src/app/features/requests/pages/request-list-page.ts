@@ -28,7 +28,7 @@ import { FilterChange, RequestFilters } from '../components/request-filters';
 import { RequestItem } from '../components/request-item';
 import { parseListQuery, toListParams } from '../data-access/request-list-query';
 import { RequestListStore, isSameQuery } from '../data-access/request-list.store';
-import { RequestDetails, RequestSummary } from '../data-access/request.models';
+import { RequestDetails, RequestScope, RequestSummary } from '../data-access/request.models';
 import { LanguageService } from '../../../core/language/language.service';
 
 @Component({
@@ -63,6 +63,8 @@ export class RequestListPage implements HasUnsavedChanges {
   private readonly language = inject(LanguageService);
   private readonly notifications = inject(NotificationService);
 
+  private readonly scope = this.route.snapshot.data['scope'] as RequestScope;
+  protected readonly isOwn = this.scope === 'own';
   private readonly params = toSignal(this.route.queryParamMap, { requireSync: true });
   private readonly summary = viewChild<ElementRef<HTMLElement>>('summary');
   private readonly retries = new Subject<void>();
@@ -77,9 +79,9 @@ export class RequestListPage implements HasUnsavedChanges {
   >(
     combineLatest([toObservable(this.query), this.retries.pipe(startWith(undefined))]).pipe(
       map(([query]) => query),
-      toLoadable((query) => this.store.load(query), this.store.recall(this.query())),
+      toLoadable((query) => this.store.load(this.scope, query), this.recall()),
     ),
-    { initialValue: { value: this.store.recall(this.query()), isLoading: true } },
+    { initialValue: { value: this.recall(), isLoading: true } },
   );
   protected readonly isFiltered = computed(() => {
     const { search, categoryId, statusId } = this.query();
@@ -111,6 +113,10 @@ export class RequestListPage implements HasUnsavedChanges {
 
   protected retry(): void {
     this.retries.next();
+  }
+
+  private recall(): Page<RequestSummary> | undefined {
+    return this.store.recall(this.scope, this.query());
   }
 
   protected focusSummary(): void {

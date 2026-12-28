@@ -91,6 +91,7 @@ The interface is a calm, clear work tool. Content comes first, and every element
 | Categories | `Tag` | Statuses | `CircleDot` |
 | Invitations | `Mail` | More actions | `EllipsisVertical` |
 | Language | `Languages` | Back to the defaults | `RotateCcw` |
+| My requests | `ClipboardList` | | |
 
 - Add a new meaning to this table before using a new icon.
 - An icon stands before its text, and has `aria-hidden="true"`. Only "next" stands after it.

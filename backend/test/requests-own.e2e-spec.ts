@@ -47,6 +47,57 @@ describe('Own requests', () => {
       data: { key: 'submissions.dailyLimit', value },
     });
 
+  describe('listing', () => {
+    const OWN = '/api/users/me/requests';
+    const titles = async (query = '', as = token) => {
+      const response = await testApp.get(`${OWN}?${query}`, as).expect(200);
+      const { items, total } = response.body as {
+        items: { title: string }[];
+        total: number;
+      };
+      return { titles: items.map(({ title }) => title), total };
+    };
+
+    it('shows only the requests of the user in the token', async () => {
+      const otherToken = await testApp.tokens.issue(testApp.newClaims());
+      await submit(input({ title: 'Mine' })).expect(201);
+      await submit(input({ title: 'Theirs' }), otherToken).expect(201);
+
+      expect(await titles()).toEqual({ titles: ['Mine'], total: 1 });
+      expect(await titles('', otherToken)).toEqual({
+        titles: ['Theirs'],
+        total: 1,
+      });
+    });
+
+    it('is also limited for admins', async () => {
+      const adminToken = await testApp.tokens.issue(
+        testApp.newClaims(adminRole),
+      );
+      await submit().expect(201);
+      expect(await titles('', adminToken)).toEqual({ titles: [], total: 0 });
+    });
+
+    it('keeps the search and filters inside the own requests', async () => {
+      const otherToken = await testApp.tokens.issue(testApp.newClaims());
+      const otherCategory = await testApp.addCategory('Feature');
+      await submit(input({ title: 'Export A' })).expect(201);
+      await submit(
+        input({ title: 'Export B', categoryId: otherCategory }),
+      ).expect(201);
+      await submit(input({ title: 'Export C' }), otherToken).expect(201);
+
+      expect((await titles('search=export')).total).toBe(2);
+      expect(await titles(`search=export&categoryId=${otherCategory}`)).toEqual(
+        { titles: ['Export B'], total: 1 },
+      );
+      expect(await titles('pageSize=1&page=2')).toMatchObject({ total: 2 });
+    });
+
+    it('refuses to list the requests of someone else', () =>
+      testApp.get(`${OWN}?authorId=${randomUUID()}`, token).expect(400));
+  });
+
   describe('submitting', () => {
     it('requires sign-in', () =>
       request(testApp.server).post(PATH).send(input()).expect(401));

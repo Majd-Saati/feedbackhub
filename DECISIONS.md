@@ -462,6 +462,7 @@ Voting was chosen because switching it off has a visible effect. The API refuses
 |---|---|---|
 | Request list | Search, filters, sorting and page are in the address | The address is longer |
 | Saved filters | Apply when the list is opened from the menu. **Clear filters** shows everything | A saved filter can hide new requests, so the filters are always visible |
+| My requests | The same page as the full list, with its own API route, `GET /api/users/me/requests`. The API takes the user from the token and refuses any other author. Saved filters do not apply, because they could hide some of the user's requests | One page serves two lists, so it has to know which one it shows |
 | New and edited requests | A dialog over the page, so the user keeps their place. It asks before written text is lost | A request form has no address of its own. Old links open the page behind it |
 | Page size | 10, 20, 50 or 100, kept in the address. Changing it stays at the same place in the list | The choice is not remembered after opening the list from the menu |
 | Filters | One category and one status at a time, although the API accepts several | Comparing two categories takes two searches |

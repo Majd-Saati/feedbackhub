@@ -1,5 +1,7 @@
 <div class="flex flex-wrap items-center justify-between gap-2">
-  <h1 class="text-2xl font-semibold">{{ 'requests.title' | i18nextEager }}</h1>
+  <h1 class="text-2xl font-semibold">
+    {{ (isOwn ? 'requests.ownTitle' : 'requests.title') | i18nextEager }}
+  </h1>
   <button hlmBtn type="button" (click)="addRequest()">
     <ng-icon aria-hidden="true" name="lucidePlus" />
     {{ 'requests.new' | i18nextEager }}
@@ -47,6 +49,7 @@
             <app-request-item
               [request]="request"
               [status]="startup.findStatus(request.statusId)"
+              [showAuthor]="!isOwn"
               [categoryName]="startup.findCategory(request.categoryId)?.name"
             />
           </li>
@@ -90,8 +93,10 @@
           <hlm-empty-media variant="icon"
             ><ng-icon aria-hidden="true" name="lucideMessagesSquare"
           /></hlm-empty-media>
-          <h2 hlmEmptyTitle>{{ 'requests.none' | i18nextEager }}</h2>
-          <p hlmEmptyDescription>{{ 'requests.noneHint' | i18nextEager }}</p>
+          <h2 hlmEmptyTitle>{{ (isOwn ? 'requests.ownNone' : 'requests.none') | i18nextEager }}</h2>
+          <p hlmEmptyDescription>
+            {{ (isOwn ? 'requests.ownNoneHint' : 'requests.noneHint') | i18nextEager }}
+          </p>
         </hlm-empty-header>
       </hlm-empty>
     }

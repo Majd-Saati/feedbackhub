@@ -40,7 +40,9 @@ import { LocalDatePipe } from '../../../core/language/local-date.pipe';
         <ng-icon aria-hidden="true" name="lucideMessageSquare" />
         {{ 'requests.comments' | i18nextEager: { count: request().commentCount } }}
       </span>
-      <span class="min-w-0 wrap-anywhere">{{ request().author.displayName }}</span>
+      @if (showAuthor()) {
+        <span class="min-w-0 wrap-anywhere">{{ request().author.displayName }}</span>
+      }
       <time [attr.datetime]="request().createdAt">{{ request().createdAt | localDate }}</time>
     </div>
   `,
@@ -55,4 +57,5 @@ export class RequestItem {
   /** Missing when an admin added it after this page was opened. */
   readonly status = input<Status>();
   readonly categoryName = input<string>();
+  readonly showAuthor = input(true);
 }

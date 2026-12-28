@@ -178,6 +178,7 @@ npm test -- --watch=false
 - The web app is in English and Arabic, with a right-to-left layout. The language is chosen in the header or the profile, and saved in the browser and the account.
 - Users can choose a main and a secondary color in their profile, saved in the browser.
 - In the web app, users can search, filter, sort and page through requests, and share the result as a link.
+- **My requests** shows only the requests of the signed-in user, with the same search, filters and sorting.
 - They can submit, edit and delete their own requests, vote, and comment. The app asks before unsaved text is lost and before anything is deleted.
 - They can change their name, avatar and preferences, and delete their account.
 - The admin area is hidden from other users, and its code is not downloaded for them.
@@ -189,7 +190,7 @@ npm test -- --watch=false
 - Admins can change the status of a request, and pin or unpin it.
 - Admins can review pending comments, approve or delete them, and delete any request.
 - Admins can change the application settings, and invite people by email address.
-- Everyone signed in can search, filter, sort and page through requests, and open one.
+- Everyone signed in can search, filter, sort and page through requests, and open one. `GET /api/users/me/requests` does the same for their own requests, and takes the user from the token.
 - Users can submit requests up to the limit set by an admin, and edit or delete their own.
 - Users can vote once for each request and withdraw the vote, unless an admin switches voting off.
 - Users can comment up to 10 times per minute, and edit or delete their own comments. With approval on, others see a comment only after an admin approves it.

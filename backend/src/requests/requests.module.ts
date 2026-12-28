@@ -4,6 +4,7 @@ import { SettingsModule } from '../settings/settings.module';
 import { TaxonomyModule } from '../taxonomy/taxonomy.module';
 import { AdminRequestsController } from './admin-requests.controller';
 import { UsersModule } from '../users/users.module';
+import { OwnRequestsController } from './own-requests.controller';
 import { RequestReaderService } from './request-reader.service';
 import { RequestsController } from './requests.controller';
 import { RequestsService } from './requests.service';
@@ -13,7 +14,12 @@ import { VotesService } from './votes.service';
 
 @Module({
   imports: [CommentsModule, SettingsModule, TaxonomyModule, UsersModule],
-  controllers: [RequestsController, VotesController, AdminRequestsController],
+  controllers: [
+    RequestsController,
+    OwnRequestsController,
+    VotesController,
+    AdminRequestsController,
+  ],
   providers: [
     RequestReaderService,
     RequestsService,
