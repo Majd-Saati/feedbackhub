@@ -207,7 +207,6 @@ npm test -- --watch=false
 
 - The Kubernetes setup is for one computer. There is no production overlay, certificate or automatic release yet.
 - Invitations are not sent by email. The admin has to tell the person.
-- Keycloak's sign-in page is in English only. Categories, statuses and what users write are not translated.
 
 [SCOPE.md](SCOPE.md) lists the assumptions, and what was simplified or left out.
 
