@@ -109,3 +109,10 @@ Prompts are shortened and reworded for clarity. The first three are the main exa
 ## 5. Rejections
 
 - **Four frontend skills:** the AI split the rules into architecture, errors, forms and UI. I kept two, one for the frontend and one for UI/UX, because fewer files are simpler and easier to maintain.
+- **Frontend before the API:** the AI's plan built the screens early, and user features before admin ones. I moved the frontend to the end, to prove the logic first, and put admin features before user ones.
+- **GitHub sign-in:** I replaced it with Google, because company employees are more likely to have an account there.
+- **Handwritten components and SCSS:** I chose Tailwind CSS and Spartan UI, for faster development and a consistent design.
+- **A full page for a new request:** I asked for a dialog instead, and for dialogs on actions like pin.
+- **An API change for picture upload:** the AI asked to add it for FilePond. I kept the API as it was and dropped FilePond.
+- **Keycloak's default sign-in page:** the AI had left it as it was. I asked for a new design with the look of the app, and kept Keycloak for the sign-in itself.
+- **"You are signed out" page:** an extra step with no use. Signing out now opens the sign-in page directly.
