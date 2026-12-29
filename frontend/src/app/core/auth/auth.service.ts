@@ -45,7 +45,11 @@ export class AuthService {
 
   /** Leaves the app, and returns to the given path afterwards. */
   async signIn(returnPath: string): Promise<void> {
-    await this.keycloak.login({ redirectUri: this.toAddress(returnPath) });
+    await this.keycloak.login({
+      redirectUri: this.toAddress(returnPath),
+      // Keycloak's page opens in the language that the app shows.
+      locale: this.document.documentElement.lang,
+    });
   }
 
   async signOut(returnPath: string): Promise<void> {

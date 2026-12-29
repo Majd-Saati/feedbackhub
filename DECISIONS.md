@@ -222,7 +222,18 @@ Our development environment runs Node.js 22.14. Angular 21 and NestJS 11 avoid a
 - **Real enforcement:** permissions are checked in the API; the UI only reflects them.
 - **Reproducible:** realm configuration will be versioned and imported at startup.
 
+### The look of the sign-in pages
+
+- A small Keycloak theme in `infra/keycloak/themes/feedbackhub` gives them the font, colors and dark mode of the app. It adds only CSS, fonts and texts to Keycloak's own theme.
+- **Why not our own page:** passwords would pass through our app. This way, forms, security checks and updates stay with Keycloak.
+- **Why not our own HTML:** it would have to be compared with Keycloak's after every update.
+- They are in English and Arabic, and open in the language that the app shows. The theme adds the Arabic texts that Keycloak lacks on these pages.
+- On Kubernetes, the theme is split into two ConfigMaps, because `kubectl apply` refuses one of more than 256 KB.
+
 ### Trade-offs
+
+- The sign-in pages show the default colors, and follow the light or dark mode of the computer. Keycloak does not know a user's choices before sign-in.
+- The default colors exist twice, in the app and in the theme.
 
 - One more service to run, with noticeable memory use and initial configuration.
 - Social provider secrets must be supplied separately, because they stay outside Git.
@@ -660,6 +671,5 @@ Voting was chosen because switching it off has a visible effect. The API refuses
 ### Trade-offs
 
 - Requests, comments, categories and statuses appear in the language they were written in.
-- Keycloak's sign-in page is still in English.
 - A very light or dark color appears in a different shade than the one chosen.
 - Another browser that is already open shows new colors after a reload.

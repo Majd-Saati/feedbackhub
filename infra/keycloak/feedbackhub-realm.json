@@ -1,6 +1,10 @@
 {
   "realm": "feedbackhub",
   "displayName": "FeedbackHub",
+  "loginTheme": "feedbackhub",
+  "internationalizationEnabled": true,
+  "supportedLocales": ["en", "ar"],
+  "defaultLocale": "en",
   "enabled": true,
   "sslRequired": "external",
   "registrationAllowed": true,

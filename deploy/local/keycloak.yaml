@@ -66,9 +66,31 @@ spec:
             timeoutSeconds: 3
           volumeMounts:
             - { name: realm, mountPath: /opt/keycloak/data/import }
+            - { name: theme, mountPath: /opt/keycloak/themes/feedbackhub }
       volumes:
         - name: realm
           configMap: { name: keycloak-realm }
+        - name: theme
+          projected:
+            sources:
+              - configMap:
+                  name: keycloak-theme
+                  items:
+                    - { key: messages_ar.properties, path: login/messages/messages_ar.properties }
+                    - { key: messages_en.properties, path: login/messages/messages_en.properties }
+                    - { key: feedbackhub.css, path: login/resources/css/feedbackhub.css }
+                    - { key: LICENSE.txt, path: login/resources/fonts/LICENSE.txt }
+                    - { key: ibm-plex-sans-latin-400-normal.woff2, path: login/resources/fonts/ibm-plex-sans-latin-400-normal.woff2 }
+                    - { key: ibm-plex-sans-latin-500-normal.woff2, path: login/resources/fonts/ibm-plex-sans-latin-500-normal.woff2 }
+                    - { key: ibm-plex-sans-latin-600-normal.woff2, path: login/resources/fonts/ibm-plex-sans-latin-600-normal.woff2 }
+                    - { key: favicon.ico, path: login/resources/img/favicon.ico }
+                    - { key: theme.properties, path: login/theme.properties }
+              - configMap:
+                  name: keycloak-theme-arabic
+                  items:
+                    - { key: ibm-plex-sans-arabic-arabic-400-normal.woff2, path: login/resources/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2 }
+                    - { key: ibm-plex-sans-arabic-arabic-500-normal.woff2, path: login/resources/fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2 }
+                    - { key: ibm-plex-sans-arabic-arabic-600-normal.woff2, path: login/resources/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2 }
 ---
 apiVersion: v1
 kind: Service

@@ -43,10 +43,13 @@ describe('AuthService', () => {
     expect(auth.status()).toBe('failed');
   });
 
-  it('returns to the requested page after sign-in', async () => {
+  it('returns to the requested page after sign-in, and keeps the language', async () => {
+    document.documentElement.lang = 'ar';
     await auth.signIn('/requests?page=2');
+    document.documentElement.lang = 'en';
     expect(keycloak.login).toHaveBeenCalledWith({
       redirectUri: `${location.origin}/requests?page=2`,
+      locale: 'ar',
     });
   });
 

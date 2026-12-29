@@ -43,6 +43,7 @@ Skills are instruction files that the AI loads when a task needs them, so every 
 | Deployment | I asked for the options first. The AI compared clusters, manifest tools and what to run in the cluster. I chose its proposal: Docker Desktop, which already had a cluster running, Kustomize, and everything in the cluster |
 | Languages and colors | English and Arabic with `angular-i18next`, a menu in the header, and two colors chosen by the user. The AI first kept the colors in the browser only, as I had asked. After trying it, I had them saved in the account, like the theme. The AI chose the version that fits Angular 21, wrote the texts, and proposed limiting the lightness of a color so text stays readable |
 | Emails | A switch for each kind of email: comments, votes and account deletion. The AI added status changes, which [`SCOPE.md`](SCOPE.md) listed as missing, and proposed at most one vote email per hour for each request, so nobody can fill an inbox |
+| Sign-in page | The look of the app, while Keycloak keeps doing the work. The AI compared three ways, and I chose the smallest: a theme with only CSS, fonts and texts. Its check found that the theme was too large for one Kubernetes ConfigMap, so it is split in two |
 
 ## 3. Worked examples
 
@@ -99,6 +100,10 @@ Prompts are shortened and reworded for clarity. The first three are the main exa
 | **Overloaded computer:** the AI built an image while the cluster and Docker Compose were running, and Docker stopped answering | It stopped, explained the cause and asked before restarting Docker. The build now uses fewer workers, and the README says what to stop first | Check the memory before heavy tasks |
 | **Two languages at once:** two quick changes could leave texts in Arabic and dates in English | A test that failed by accident showed it. Changes now run one after the other, with a test | Look for the cause of a strange failure before correcting the test |
 | **Theme went back to dark:** choosing Light in the header did nothing after the session had ended, because the refused save undid it silently | I reported it with a screenshot. The AI could not reproduce it until it noticed the "session ended" strip above the header. The choice now stays in the browser, with a test | Test every action after the session has ended, too |
+| **Language did nothing:** choosing one in the profile changed nothing until the form was saved, unlike the menu in the header | I reported it with a screenshot. Language and theme in the profile now work and save at once, with a test | The same setting should behave the same everywhere |
+| **Colors stayed in one browser:** they were kept in `localStorage`, as I had asked, but the theme next to them was saved in the account | I noticed that no request was sent. They are now saved in the account, and a pause turns many picks into one request | Ask early where a user's choice should be kept |
+| **New email choices refused:** the page sent `notifyOnVote`, and the API answered "This field is not allowed" | The running API had kept its old build after a change. The AI tested the new code in a separate copy, and a restart fixed it | Check which build is running before searching the code |
+| **Mixed commit:** the database change for the emails became part of the commit about colors (`922d84a`) | The AI had started the next feature before the last one was committed. It noticed this later, and the next commit message says so | Commit one feature before starting the next |
 | **Lost keyboard focus:** opening a page told screen readers nothing, while all tests passed | Found in the final browser review, fixed for every page, with tests | Use the app with the keyboard alone |
 
 ## 5. Rejections

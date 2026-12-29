@@ -1,6 +1,24 @@
-# Lets Kubernetes use the same realm as Docker Compose.
+# Lets Kubernetes use the same realm and sign-in theme as Docker Compose.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 configMapGenerator:
   - name: keycloak-realm
     files: [feedbackhub-realm.json]
+  # Without folders, so deploy/local/keycloak.yaml puts each file in its place.
+  # Two parts, because kubectl cannot apply one of more than 256 KB.
+  - name: keycloak-theme
+    files:
+      - themes/feedbackhub/login/messages/messages_ar.properties
+      - themes/feedbackhub/login/messages/messages_en.properties
+      - themes/feedbackhub/login/resources/css/feedbackhub.css
+      - themes/feedbackhub/login/resources/fonts/LICENSE.txt
+      - themes/feedbackhub/login/resources/fonts/ibm-plex-sans-latin-400-normal.woff2
+      - themes/feedbackhub/login/resources/fonts/ibm-plex-sans-latin-500-normal.woff2
+      - themes/feedbackhub/login/resources/fonts/ibm-plex-sans-latin-600-normal.woff2
+      - themes/feedbackhub/login/resources/img/favicon.ico
+      - themes/feedbackhub/login/theme.properties
+  - name: keycloak-theme-arabic
+    files:
+      - themes/feedbackhub/login/resources/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2
+      - themes/feedbackhub/login/resources/fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2
+      - themes/feedbackhub/login/resources/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2

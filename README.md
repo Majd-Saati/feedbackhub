@@ -57,6 +57,8 @@ docker compose down -v
 docker compose up -d --wait
 ```
 
+To see the sign-in design in an older installation without a reset, run `docker compose up -d`. Then open the `feedbackhub` realm in the Keycloak admin console. Under **Realm settings**, choose the login theme `feedbackhub` in **Themes**, and turn on internationalization with English and Arabic in **Localization**.
+
 **Google sign-in (optional).** The Google button stays hidden until you add your own keys:
 
 1. In [Google Cloud Console](https://console.cloud.google.com), open **Google Auth Platform** and create an **External** app.
