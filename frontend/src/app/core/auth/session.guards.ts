@@ -3,7 +3,7 @@ import { CanActivateFn, CanMatchFn, GuardResult, RedirectCommand, Router } from 
 import { StartupStore } from '../startup/startup.store';
 import { AuthService } from './auth.service';
 
-export const SIGNED_OUT_PATH = '/signed-out';
+export const SIGN_IN_FAILED_PATH = '/sign-in-failed';
 export const ACCESS_DENIED_PATH = '/access-denied';
 
 // Guards only improve the experience. The API checks every permission itself.
@@ -26,7 +26,7 @@ async function requireSession(): Promise<GuardResult> {
   const startup = inject(StartupStore);
 
   // Trying again by itself could send the user back and forth to Keycloak forever.
-  if (auth.status() === 'failed') return showInstead(router, SIGNED_OUT_PATH);
+  if (auth.status() === 'failed') return showInstead(router, SIGN_IN_FAILED_PATH);
   if (auth.status() === 'signed-out') {
     await auth.signIn(router.currentNavigation()?.extractedUrl.toString() ?? '/');
     return false;

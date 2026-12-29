@@ -12,8 +12,8 @@ class RequestsPage {}
 class AdminPage {}
 @Component({ template: 'denied' })
 class DeniedPage {}
-@Component({ template: 'signed out' })
-class SignedOutPage {}
+@Component({ template: 'sign-in failed' })
+class SignInFailedPage {}
 
 describe('session guards', () => {
   const auth = { status: signal<SessionStatus>('signed-in'), signIn: vi.fn() };
@@ -30,7 +30,7 @@ describe('session guards', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
-          { path: 'signed-out', component: SignedOutPage },
+          { path: 'sign-in-failed', component: SignInFailedPage },
           {
             path: '',
             canActivate: [authGuard],
@@ -74,7 +74,7 @@ describe('session guards', () => {
 
   it.each(['/requests', '/admin'])('does not retry a failed sign-in by itself: %s', async (url) => {
     setUp('failed', false);
-    expect(await open(url)).toBe('signed out');
+    expect(await open(url)).toBe('sign-in failed');
     expect(auth.signIn).not.toHaveBeenCalled();
   });
 

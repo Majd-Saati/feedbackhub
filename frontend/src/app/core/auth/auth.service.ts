@@ -52,8 +52,9 @@ export class AuthService {
     });
   }
 
-  async signOut(returnPath: string): Promise<void> {
-    await this.keycloak.logout({ redirectUri: this.toAddress(returnPath) });
+  /** Comes back to the start page, which opens Keycloak's sign-in page. */
+  async signOut(): Promise<void> {
+    await this.keycloak.logout({ redirectUri: this.toAddress('/') });
   }
 
   /**

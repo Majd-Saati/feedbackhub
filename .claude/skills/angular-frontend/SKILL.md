@@ -26,7 +26,7 @@ src/app/
 │   ├── startup/         # user, settings and taxonomy loading
 │   ├── theme/           # light, dark and system themes, chosen colors
 │   ├── layout/          # shell, header, navigation
-│   └── pages/           # signed out, access denied, not found
+│   └── pages/           # sign-in failed, access denied, not found
 ├── shared/              # reusable, no business logic, no API calls
 │   ├── ui/              # Spartan components: button, dialog, avatar, ...
 │   └── forms/           # unified fields, default messages, server errors

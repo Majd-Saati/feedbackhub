@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { I18NextEagerPipe } from 'angular-i18next';
-import { SIGNED_OUT_PATH } from '../auth/session.guards';
 import { AuthService } from '../auth/auth.service';
 import { StartupStore } from './startup.store';
 
@@ -45,6 +44,6 @@ export class StartupScreen {
   protected readonly startup = inject(StartupStore);
 
   protected signOut(): void {
-    void this.auth.signOut(SIGNED_OUT_PATH);
+    void this.auth.signOut();
   }
 }

@@ -228,6 +228,7 @@ Our development environment runs Node.js 22.14. Angular 21 and NestJS 11 avoid a
 - **Why not our own page:** passwords would pass through our app. This way, forms, security checks and updates stay with Keycloak.
 - **Why not our own HTML:** it would have to be compared with Keycloak's after every update.
 - They are in English and Arabic, and open in the language that the app shows. The theme adds the Arabic texts that Keycloak lacks on these pages.
+- Signing out opens the sign-in page directly. A page of our own appears only when sign-in fails, because trying again automatically could repeat forever.
 - On Kubernetes, the theme is split into two ConfigMaps, because `kubectl apply` refuses one of more than 256 KB.
 
 ### Trade-offs

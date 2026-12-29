@@ -3,9 +3,9 @@ import { adminGuard, authGuard } from './core/auth/session.guards';
 
 export const routes: Routes = [
   {
-    path: 'signed-out',
-    title: 'session.signedOutTitle',
-    loadComponent: () => import('./core/pages/signed-out-page').then((m) => m.SignedOutPage),
+    path: 'sign-in-failed',
+    title: 'session.signInFailed',
+    loadComponent: () => import('./core/pages/sign-in-failed-page').then((m) => m.SignInFailedPage),
   },
   {
     path: '',

@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, viewChild } from '@angular/core';
 import { I18NextEagerPipe } from 'angular-i18next';
 import { AuthService } from '../../../core/auth/auth.service';
-import { SIGNED_OUT_PATH } from '../../../core/auth/session.guards';
 import { HasUnsavedChanges } from '../../../shared/forms/unsaved-changes.guard';
 import { DeleteAccount } from '../components/delete-account';
 import { PreferencesForm } from '../components/preferences-form';
@@ -54,6 +53,6 @@ export class ProfilePage implements HasUnsavedChanges {
   protected leave(): void {
     this.profile().form.markAsPristine();
     this.preferences().form.markAsPristine();
-    void this.auth.signOut(SIGNED_OUT_PATH);
+    void this.auth.signOut();
   }
 }

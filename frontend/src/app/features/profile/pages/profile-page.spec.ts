@@ -239,7 +239,7 @@ describe('ProfilePage', () => {
     await settle();
     server.expectOne({ method: 'DELETE', url: meUrl }).flush(null, { status: 204, statusText: '' });
     await settle();
-    expect(auth.signOut).toHaveBeenCalledWith('/signed-out');
+    expect(auth.signOut).toHaveBeenCalled();
     expect(fixture.componentInstance.hasUnsavedChanges()).toBe(false);
   });
 

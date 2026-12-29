@@ -54,7 +54,7 @@ describe('AuthService', () => {
   });
 
   it('ends the Keycloak session on sign-out', async () => {
-    await auth.signOut('/');
+    await auth.signOut();
     expect(keycloak.logout).toHaveBeenCalledWith({ redirectUri: `${location.origin}/` });
   });
 

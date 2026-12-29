@@ -18,7 +18,6 @@ import { HlmSheetImports } from '@spartan-ng/helm/sheet';
 import { distinctUntilChanged, filter, map, skip } from 'rxjs';
 import { I18NextEagerPipe } from 'angular-i18next';
 import { AuthService } from '../auth/auth.service';
-import { SIGNED_OUT_PATH } from '../auth/session.guards';
 import { StartupStore } from '../startup/startup.store';
 import { Theme, ThemeService } from '../theme/theme.service';
 import { Navigation } from './navigation';
@@ -84,7 +83,7 @@ export class Shell {
   }
 
   protected signOut(): void {
-    void this.auth.signOut(SIGNED_OUT_PATH);
+    void this.auth.signOut();
   }
 
   /** The used link can be gone, and then the browser would drop the focus without a word. */
